@@ -131,7 +131,7 @@ class MigrationPathTest {
         val schema = SchemaMap()
         schema["version"] = "4.0.0"
 
-        val error = assertFailsWith<IllegalStateException> {
+        val error = assertFailsWith<VersionException> {
             engine.migrate(schema, Type.GRAPH_SPEC, "4.1.0", Type.GRAPH_SPEC)
         }
 
@@ -167,7 +167,7 @@ class MigrationPathTest {
         val schema = SchemaMap()
         schema["not-a-version"] = "1.0.0"
 
-        val exception = assertFailsWith<IllegalStateException> {
+        val exception = assertFailsWith<VersionException> {
             engine.migrate(schema, "type", "1.1.0", "type")
         }
         assertTrue(exception.message!!.contains("Version must be specified"))
@@ -179,8 +179,19 @@ class MigrationPathTest {
         val schema = SchemaMap()
         schema["version"] = "1.0.0"
 
-        assertFailsWith<IllegalStateException> {
+        assertFailsWith<VersionException> {
             engine.migrate(schema, "type", "2.0.0", "type")
+        }
+    }
+
+    @Test
+    fun `migrate - unparseable schema url throws version exception`() {
+        val engine = createPath()
+        val schema = SchemaMap()
+        schema["schema"] = "/"
+
+        assertFailsWith<VersionException> {
+            engine.migrate(schema, Type.GRAPH_SPEC, "1.0.0", Type.GRAPH_SPEC)
         }
     }
 

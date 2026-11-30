@@ -65,7 +65,7 @@ class End2EndMigrationTest {
         """.trimIndent(),
     ).map { (graphSpec, input) ->
         dynamicTest(graphSpec.configuration.format.javaClass.toString()) {
-            val failure = assertFailsWith<IllegalStateException> {
+            val failure = assertFailsWith<org.neo4j.spec.graph.migrate.VersionException> {
                 graphSpec.decodeFromString(input, Type.GRAPH_SPEC)
             }
 

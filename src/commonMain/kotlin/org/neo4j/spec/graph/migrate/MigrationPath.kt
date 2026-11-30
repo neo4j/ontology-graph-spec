@@ -26,7 +26,7 @@ class MigrationPath(val migrations: Map<String, List<Migration>>) {
     fun migrate(schema: SchemaMap, type: String, targetVersion: String, targetType: String): SchemaMap {
         val from = version(schema, sourceType(schema, type))
         val to = version(targetVersion, targetType)
-        val path = findPath(from, to) ?: error("Unsupported migration from $from to $to")
+        val path = findPath(from, to) ?: throw VersionException("Unsupported migration from $from to $to")
         var map = schema
         for (migration in path) {
             map = migration.migrate(map)
@@ -58,11 +58,16 @@ class MigrationPath(val migrations: Map<String, List<Migration>>) {
      */
     private fun version(schema: SchemaMap, type: String): String {
         if (type == Type.GRAPH_SPEC) {
-            val url = schema.stringOrNull("schema") ?: error("Schema must be specified")
-            return version(Version.parseSchemaVersion(url), type)
+            val url = schema.stringOrNull("schema") ?: throw VersionException("Schema must be specified")
+            val parsed = try {
+                Version.parseSchemaVersion(url)
+            } catch (e: IllegalArgumentException) {
+                throw VersionException(e.message ?: "Invalid schema '$url'")
+            }
+            return version(parsed, type)
         }
         val versioned = if (type == Type.DATA_MODEL_WRAPPED) schema.map(DataModelWrapper.DATA_MODEL) else schema
-        val version = versioned.stringOrNull("version") ?: error("Version must be specified")
+        val version = versioned.stringOrNull("version") ?: throw VersionException("Version must be specified")
         return version(version, type)
     }
 
