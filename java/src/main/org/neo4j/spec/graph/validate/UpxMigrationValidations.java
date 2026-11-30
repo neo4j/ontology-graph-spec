@@ -19,7 +19,6 @@ package org.neo4j.spec.graph.validate;
 import java.util.List;
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies;
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage;
-import org.neo4j.spec.graph.validate.node.NodeIndexConstraintNameConflict;
 import org.neo4j.spec.graph.validate.node.NodeIndexProperties;
 import org.neo4j.spec.graph.validate.node.NodeLabel;
 import org.neo4j.spec.graph.validate.node.NodeLabelToken;
@@ -67,7 +66,7 @@ public final class UpxMigrationValidations {
             NodeConstraintProperties.INSTANCE,
             NodeConstraintDuplicatePropertySet.INSTANCE,
             NodeExistenceCompositeConflict.INSTANCE,
-            NodeIndexConstraintNameConflict.INSTANCE,
+            IndexOrConstraintNameConflict.INSTANCE,
             TableColumnEmptyName.INSTANCE,
             TableColumnDuplicateName.INSTANCE,
             TableColumnType.INSTANCE,

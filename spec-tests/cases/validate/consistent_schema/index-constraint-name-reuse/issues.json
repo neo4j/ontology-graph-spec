@@ -1,32 +1,52 @@
 [
     {
-        "code": "duplicate_node_index_constraint_name",
+        "code": "duplicate_index_or_constraint_name",
         "path": "/nodes/company/constraints/name_unique/name",
         "details": {}
     },
     {
-        "code": "duplicate_node_index_constraint_name",
+        "code": "duplicate_index_or_constraint_name",
         "path": "/nodes/company/extensions/indexes/name_range/name",
         "details": {}
     },
     {
-        "code": "duplicate_node_index_constraint_name",
+        "code": "duplicate_index_or_constraint_name",
         "path": "/nodes/person/constraints/email_unique/name",
         "details": {}
     },
     {
-        "code": "duplicate_node_index_constraint_name",
+        "code": "duplicate_index_or_constraint_name",
         "path": "/nodes/person/constraints/name_unique/name",
         "details": {}
     },
     {
-        "code": "duplicate_node_index_constraint_name",
+        "code": "duplicate_index_or_constraint_name",
         "path": "/nodes/person/extensions/indexes/email_range/name",
         "details": {}
     },
     {
-        "code": "duplicate_node_index_constraint_name",
+        "code": "duplicate_index_or_constraint_name",
         "path": "/nodes/person/extensions/indexes/name_range/name",
+        "details": {}
+    },
+    {
+        "code": "duplicate_index_or_constraint_name",
+        "path": "/nodes/person/extensions/indexes/name_text/name",
+        "details": {}
+    },
+    {
+        "code": "duplicate_index_or_constraint_name",
+        "path": "/relationships/follows/constraints/since_unique/name",
+        "details": {}
+    },
+    {
+        "code": "duplicate_index_or_constraint_name",
+        "path": "/relationships/knows/constraints/since_unique/name",
+        "details": {}
+    },
+    {
+        "code": "duplicate_index_or_constraint_name",
+        "path": "/relationships/knows/extensions/indexes/since_range/name",
         "details": {}
     }
 ]

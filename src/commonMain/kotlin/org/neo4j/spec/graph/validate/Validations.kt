@@ -21,7 +21,6 @@ import org.neo4j.spec.graph.validate.mapping.MappingDependencies
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage
 import org.neo4j.spec.graph.validate.node.NodeConstraints
-import org.neo4j.spec.graph.validate.node.NodeIndexConstraintNameConflict
 import org.neo4j.spec.graph.validate.node.NodeIndexLabelDuplicate
 import org.neo4j.spec.graph.validate.node.NodeIndexOptions
 import org.neo4j.spec.graph.validate.node.NodeIndexProperties
@@ -142,7 +141,7 @@ class Validations {
             NodeConstraintDuplicatePropertySet,
             RelationshipConstraintDuplicatePropertySet,
             NodeExistenceCompositeConflict,
-            NodeIndexConstraintNameConflict
+            IndexOrConstraintNameConflict
         )
 
         // Node mappings have a key, mapping ids are unique and dependencies resolve without cycles, and data source

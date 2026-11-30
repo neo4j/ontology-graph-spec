@@ -1,7 +1,7 @@
 schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
 version: "1"
 id: "index-constraint-name-reuse"
-description: "Index and constraint names reused across indexes, across constraints and across nodes (a company constraint and index reuse the names of the person ones). Blank names and names shared only with a relationship constraint are not reported."
+description: "Index and constraint names reused across indexes, across constraints, across nodes and across relationships (a company constraint and index reuse the names of the person ones, a person index shares a name with a knows constraint and a knows index shares a name with a follows constraint). Blank names and names used once are not reported."
 nodes:
   person:
     properties:
@@ -68,3 +68,26 @@ relationships:
         type: "UNIQUE"
         properties: ["since"]
         name: "shared_with_relationship"
+    extensions:
+      indexes:
+        since_range:
+          type: "RANGE"
+          properties: ["since"]
+          name: "shared_between_relationships"
+  follows:
+    type: "FOLLOWS"
+    from: {}
+    to: {}
+    properties:
+      since: { type: "DATE", name: "since" }
+    constraints:
+      since_unique:
+        type: "UNIQUE"
+        properties: ["since"]
+        name: "shared_between_relationships"
+    extensions:
+      indexes:
+        since_range:
+          type: "RANGE"
+          properties: ["since"]
+          name: "follows_since"
