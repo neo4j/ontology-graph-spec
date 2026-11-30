@@ -62,3 +62,12 @@ func TestGraphSpecLatestMatchesSchemaID(t *testing.T) {
 		"ModelVersionGraphSpecLatest must match the spec version in the schema $id",
 	)
 }
+
+func TestUnsupportedVersionReturnsVersionError(t *testing.T) {
+	input := `{"version": "9.0.0"}`
+
+	_, err := migration.ToGraphSpec(input, migration.ModelTypeDataModel)
+
+	var versionErr *migration.VersionError
+	require.ErrorAs(t, err, &versionErr)
+}
