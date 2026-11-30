@@ -25,7 +25,6 @@ import org.neo4j.spec.graph.validate.mapping.MappingDependencies;
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate;
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage;
 import org.neo4j.spec.graph.validate.node.NodeConstraints;
-import org.neo4j.spec.graph.validate.node.NodeIndexConstraintNameConflict;
 import org.neo4j.spec.graph.validate.node.NodeIndexLabelDuplicate;
 import org.neo4j.spec.graph.validate.node.NodeIndexOptions;
 import org.neo4j.spec.graph.validate.node.NodeIndexProperties;
@@ -124,7 +123,7 @@ public final class Validations {
             NodeConstraintDuplicatePropertySet.INSTANCE,
             RelationshipConstraintDuplicatePropertySet.INSTANCE,
             NodeExistenceCompositeConflict.INSTANCE,
-            NodeIndexConstraintNameConflict.INSTANCE);
+            IndexOrConstraintNameConflict.INSTANCE);
 
     private static final List<Validation> MAPPABLE = List.of(
             NodeMappingKey.INSTANCE,

@@ -27,6 +27,15 @@ nodes:
           properties: [released]
 ----
 
+== Names
+
+Neo4j has a single namespace for every index and constraint in a database, on nodes and relationships alike. A model
+whose indexes and constraints share a `name` can't be created in Neo4j, so each `name` should be used by only one index
+or constraint in the model. Casing is taken into account, so names that differ in case are distinct. An index or
+constraint without a `name` is given one by a Neo4j database so duplication is just checked across explicitly set names.
+
+TIP: The xref:libraries:validation.adoc[Consistent Schema] validators check names are unique.
+
 == Node constraint
 
 A constraint on a node.
