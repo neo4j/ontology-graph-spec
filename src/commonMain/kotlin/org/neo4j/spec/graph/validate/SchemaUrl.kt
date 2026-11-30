@@ -20,13 +20,13 @@ import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.Version
 
 /**
- * The model's `schema` url must be the url of a released graph spec version. Surrounding whitespace, trailing slashes
- * and a missing `schema.json` are tolerated, as they are by [Version.parseSchemaVersion].
+ * The model's `schema` url must be the url of a released graph spec version. Trailing slashes and a missing
+ * `schema.json` are tolerated, but surrounding whitespace is not.
  */
 object SchemaUrl : Validation {
     override fun validate(model: GraphModel, issues: MutableList<Issue>) {
         val schema = model.schema
-        val base = schema.trim().trimEnd('/').removeSuffix(Version.SCHEMA_FILE).trimEnd('/')
+        val base = schema.trimEnd('/').removeSuffix(Version.SCHEMA_FILE).trimEnd('/')
         if (Version.GRAPH_SPEC_VERSIONS.none { "${Version.SCHEMA_BASE}$it" == base }) {
             issues.add(
                 Issue(

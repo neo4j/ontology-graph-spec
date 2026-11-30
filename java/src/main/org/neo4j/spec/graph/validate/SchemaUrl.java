@@ -21,8 +21,8 @@ import org.neo4j.spec.graph.model.GraphModel;
 import org.neo4j.spec.graph.model.Version;
 
 /**
- * The model's {@code schema} url must be the url of a released graph spec version. Surrounding whitespace, trailing
- * slashes and a missing {@code schema.json} are tolerated, as they are by the version parsing.
+ * The model's {@code schema} url must be the url of a released graph spec version. Trailing slashes and a missing
+ * {@code schema.json} are tolerated, but surrounding whitespace is not.
  */
 public final class SchemaUrl implements Validation {
     public static final SchemaUrl INSTANCE = new SchemaUrl();
@@ -32,7 +32,7 @@ public final class SchemaUrl implements Validation {
     @Override
     public void validate(GraphModel model, List<Issue> issues) {
         String schema = model.getSchema();
-        String base = stripTrailingSlashes(schema.trim());
+        String base = stripTrailingSlashes(schema);
         if (base.endsWith(Version.SCHEMA_FILE)) {
             base = base.substring(0, base.length() - Version.SCHEMA_FILE.length());
         }

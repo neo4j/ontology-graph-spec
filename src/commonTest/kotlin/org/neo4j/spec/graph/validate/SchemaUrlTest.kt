@@ -34,12 +34,23 @@ class SchemaUrlTest {
     }
 
     @Test
-    fun `whitespace trailing slashes and missing file name are tolerated`() {
+    fun `trailing slashes and missing file name are tolerated`() {
         val url = Version.schemaUrl(Version.V1)
-        for (schema in listOf("$url/", " $url ", url.removeSuffix("/schema.json"), url.removeSuffix("schema.json"))) {
+        for (schema in listOf("$url/", url.removeSuffix("/schema.json"), url.removeSuffix("schema.json"))) {
             val issues = mutableListOf<Issue>()
             SchemaUrl.validate(GraphModel(version = "1", id = "test", schema = schema), issues)
             assertTrue(issues.isEmpty(), "Expected no issues for '$schema'")
+        }
+    }
+
+    @Test
+    fun `surrounding whitespace is rejected`() {
+        val url = Version.schemaUrl(Version.V1)
+        for (schema in listOf(" $url", "$url ", " $url ")) {
+            val issues = mutableListOf<Issue>()
+            SchemaUrl.validate(GraphModel(version = "1", id = "test", schema = schema), issues)
+            assertEquals(1, issues.size, "Expected an issue for '$schema'")
+            assertEquals("invalid_schema_url", issues.first().code)
         }
     }
 
