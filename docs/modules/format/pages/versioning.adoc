@@ -9,6 +9,7 @@ A model document carries two versions, which mean different things.
 
 | `schema` | The version of the specification the document follows, identified by the URL of that version's JSON Schema.
 For example, `https://neo4j.com/docs/ontology-graph-spec/1.0.0/schema.json` for version 1.0.0.
+The URL must match a released version. A trailing slash or a missing `schema.json` is tolerated, but surrounding whitespace is rejected.
 | `version` | The author's own version of the model, such as a revision number or label. The specification doesn't
 interpret it.
 |===

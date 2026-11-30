@@ -16,6 +16,9 @@
  */
 package org.neo4j.spec.graph.codec.format;
 
+import java.io.IOException;
+import java.io.Reader;
+import java.io.StringReader;
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
 import java.util.List;
@@ -93,11 +96,35 @@ public final class YamlFormat implements Format {
 
     @Override
     public SchemaElement decodeFromString(String string) {
-        try (JsonParser parser = yaml.createParser(string)) {
+        try (JsonParser parser = yaml.createParser(new ChunkedReader(new StringReader(string)))) {
             JsonToken token = parser.nextToken();
             return token == null ? new SchemaNull("") : element(parser, token);
         } catch (JacksonException e) {
             throw new IllegalArgumentException(e.getOriginalMessage(), e);
+        }
+    }
+
+    /**
+     * Caps each read well below SnakeYAML Engine's 1025 char buffer. When a read fills that buffer and ends on a high
+     * surrogate (an emoji at the boundary of a long string), the engine reads one more char past the end of the buffer
+     * and fails with an {@link IndexOutOfBoundsException}.
+     */
+    private static final class ChunkedReader extends Reader {
+        private static final int MAX_CHUNK = 512;
+        private final Reader delegate;
+
+        ChunkedReader(Reader delegate) {
+            this.delegate = delegate;
+        }
+
+        @Override
+        public int read(char[] buffer, int offset, int length) throws IOException {
+            return delegate.read(buffer, offset, Math.min(length, MAX_CHUNK));
+        }
+
+        @Override
+        public void close() throws IOException {
+            delegate.close();
         }
     }
 
