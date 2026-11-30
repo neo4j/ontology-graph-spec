@@ -19,7 +19,7 @@ model's `version` field for the Aura Data Importer formats.
 == Version errors
 
 When a document's version is missing, can't be parsed, or has no migration path to the requested version, the JVM
-libraries (Java and Kotlin) throw `org.neo4j.spec.graph.migrate.VersionException`. It extends `IllegalArgumentException`
+libraries (Java and Kotlin) throw `org.neo4j.spec.graph.model.VersionException`. It extends `IllegalArgumentException`
 and lets you filter version problems apart from other validation and migration failures:
 
 [source,kotlin]

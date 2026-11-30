@@ -20,6 +20,7 @@ import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.migrate.migration.dataModel.DataModelWrapper
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
+import org.neo4j.spec.graph.model.VersionException
 
 class MigrationPath(val migrations: Map<String, List<Migration>>) {
 
@@ -59,12 +60,7 @@ class MigrationPath(val migrations: Map<String, List<Migration>>) {
     private fun version(schema: SchemaMap, type: String): String {
         if (type == Type.GRAPH_SPEC) {
             val url = schema.stringOrNull("schema") ?: throw VersionException("Schema must be specified")
-            val parsed = try {
-                Version.parseSchemaVersion(url)
-            } catch (e: IllegalArgumentException) {
-                throw VersionException(e.message ?: "Invalid schema '$url'")
-            }
-            return version(parsed, type)
+            return version(Version.parseSchemaVersion(url), type)
         }
         val versioned = if (type == Type.DATA_MODEL_WRAPPED) schema.map(DataModelWrapper.DATA_MODEL) else schema
         val version = versioned.stringOrNull("version") ?: throw VersionException("Version must be specified")

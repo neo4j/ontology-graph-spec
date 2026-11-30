@@ -24,7 +24,7 @@ import kotlinx.cinterop.plus
 import kotlinx.cinterop.set
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
-import org.neo4j.spec.graph.migrate.VersionException
+import org.neo4j.spec.graph.model.VersionException
 import platform.posix.getenv
 import platform.posix.memcpy
 import kotlin.native.runtime.GC

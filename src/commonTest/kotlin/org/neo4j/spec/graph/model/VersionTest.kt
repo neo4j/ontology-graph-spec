@@ -37,7 +37,7 @@ class VersionTest {
 
     @Test
     fun `blank schema is rejected`() {
-        assertFailsWith<IllegalArgumentException> { Version.parseSchemaVersion("") }
-        assertFailsWith<IllegalArgumentException> { Version.parseSchemaVersion("/") }
+        assertFailsWith<VersionException> { Version.parseSchemaVersion("") }
+        assertFailsWith<VersionException> { Version.parseSchemaVersion("/") }
     }
 }

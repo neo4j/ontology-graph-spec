@@ -14,14 +14,14 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.neo4j.spec.graph.migrate;
+package org.neo4j.spec.graph.model;
 
 import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
 import org.neo4j.spec.graph.codec.schema.SchemaMap;
-import org.neo4j.spec.graph.model.Type;
+import org.neo4j.spec.graph.migrate.MigrationPath;
 
 class VersionExceptionTest {
 

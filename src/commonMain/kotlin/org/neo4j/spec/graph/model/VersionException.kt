@@ -14,10 +14,10 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.neo4j.spec.graph.migrate
+package org.neo4j.spec.graph.model
 
 /**
- * Thrown when a model can't be decoded or migrated because of its spec version: the version is missing, malformed, or
- * there's no migration path between it and the requested version.
+ * Thrown when a model can't be decoded, encoded or migrated because of its spec version: the version is missing,
+ * malformed, or there's no migration path between it and the requested version.
  */
 class VersionException(message: String) : IllegalArgumentException(message)

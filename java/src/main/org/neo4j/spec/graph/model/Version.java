@@ -63,7 +63,7 @@ public final class Version {
         String version = trimTrailingSlashes(path);
         version = version.substring(version.lastIndexOf('/') + 1);
         if (version.isBlank()) {
-            throw new IllegalArgumentException("Unable to determine version from schema '" + schema + "'");
+            throw new VersionException("Unable to determine version from schema '" + schema + "'");
         }
         return version;
     }

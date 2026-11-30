@@ -27,6 +27,7 @@ import java.util.Set;
 import org.neo4j.spec.graph.codec.schema.SchemaMap;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
+import org.neo4j.spec.graph.model.VersionException;
 
 public final class MigrationPath {
     private final Map<String, List<Migration>> migrations;
@@ -88,13 +89,7 @@ public final class MigrationPath {
             if (url == null) {
                 throw new VersionException("Schema must be specified");
             }
-            String parsed;
-            try {
-                parsed = Version.parseSchemaVersion(url);
-            } catch (IllegalArgumentException e) {
-                throw new VersionException(e.getMessage());
-            }
-            return version(parsed, type);
+            return version(Version.parseSchemaVersion(url), type);
         }
         String version = schema.stringOrNull("version");
         if (version == null) {

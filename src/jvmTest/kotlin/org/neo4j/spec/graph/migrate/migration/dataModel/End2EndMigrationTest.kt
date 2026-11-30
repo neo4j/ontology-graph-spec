@@ -7,7 +7,7 @@ import org.neo4j.spec.graph.model.Version
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
-import org.neo4j.spec.graph.migrate.VersionException
+import org.neo4j.spec.graph.model.VersionException
 import org.neo4j.spec.graph.resourceAsString
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse

@@ -19,6 +19,7 @@ package org.neo4j.spec.graph.migrate
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
 import org.neo4j.spec.graph.model.Type
+import org.neo4j.spec.graph.model.VersionException
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith

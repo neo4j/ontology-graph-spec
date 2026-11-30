@@ -72,7 +72,9 @@ object Version {
     @JvmStatic
     fun parseSchemaVersion(schema: String): String {
         val version = schema.trim().trimEnd('/').removeSuffix(SCHEMA_FILE).trimEnd('/').substringAfterLast('/')
-        require(version.isNotBlank()) { "Unable to determine version from schema '$schema'" }
+        if (version.isBlank()) {
+            throw VersionException("Unable to determine version from schema '$schema'")
+        }
         return version
     }
 }
