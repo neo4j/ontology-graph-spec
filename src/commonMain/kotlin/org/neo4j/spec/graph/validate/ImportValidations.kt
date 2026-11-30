@@ -18,7 +18,6 @@ package org.neo4j.spec.graph.validate
 
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage
-import org.neo4j.spec.graph.validate.node.NodeIndexConstraintNameConflict
 import org.neo4j.spec.graph.validate.node.NodeIndexProperties
 import org.neo4j.spec.graph.validate.node.NodeIndexPropertyDuplicate
 import org.neo4j.spec.graph.validate.node.NodeIndexVectorDimension
@@ -113,7 +112,7 @@ class ImportValidations {
             NodeConstraintProperties,
             NodeConstraintDuplicatePropertySet,
             NodeExistenceCompositeConflict,
-            NodeIndexConstraintNameConflict,
+            IndexOrConstraintNameConflict,
             TableColumnEmptyName,
             TableColumnDuplicateName,
             TableColumnType,
