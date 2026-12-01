@@ -32,7 +32,8 @@ class ValidationTreeTest {
     @Test
     void combinedSetsThatShareValidatorsReportEachIssueOnce() {
         GraphModel model = GraphModel.builder("1.0", "test")
-                .nodes(Map.of("person", Node.builder().aliases(List.of("p", "p")).build()))
+                .nodes(Map.of(
+                        "person", Node.builder().aliases(List.of("p", "p")).build()))
                 .relationships(Map.of())
                 .build();
         List<Validation> combined = new ArrayList<>(Validations.core());
