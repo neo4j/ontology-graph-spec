@@ -15,11 +15,23 @@ const (
 	// Status bytes written to the first entry in the output buffer. The payload/error message follows this (buf[1:res])
 	statusOK    byte = 0
 	statusError byte = 1
+	// statusVersionError marks a missing, malformed or unsupported spec version
+	statusVersionError byte = 2
 
 	// Non-retryable error response codes when the native lib could not write to the output buffer
 	invalidInputError = -1
 	internalError     = math.MinInt32
 )
+
+// VersionError is returned when a model's spec version is missing, malformed, or has no migration path to the requested
+// version. Use errors.As to filter it apart from other validation and migration errors.
+type VersionError struct {
+	Message string
+}
+
+func (e *VersionError) Error() string {
+	return "received error from library: " + e.Message
+}
 
 type Op string
 
@@ -76,6 +88,9 @@ func Call(op Op, model []byte, args ...string) ([]byte, error) {
 	status, payload := buf[0], buf[1:res]
 	if status == statusError {
 		return nil, fmt.Errorf("received error from library: %s", payload)
+	}
+	if status == statusVersionError {
+		return nil, &VersionError{Message: string(payload)}
 	}
 	if status != statusOK {
 		return nil, fmt.Errorf("bridge returned unknown status byte %d", status)

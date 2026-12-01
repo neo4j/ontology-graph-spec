@@ -54,6 +54,7 @@ class ModelCodecFieldsTest {
     private static final Set<String> NOT_SERIALISED = Set.of(
             // Utility and metadata classes
             "org.neo4j.spec.graph.model.Version",
+            "org.neo4j.spec.graph.model.VersionException",
             "org.neo4j.spec.graph.model.NameFormat",
             "org.neo4j.spec.graph.model.Notation");
 

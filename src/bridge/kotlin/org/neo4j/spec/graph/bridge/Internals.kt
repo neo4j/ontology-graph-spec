@@ -24,6 +24,7 @@ import kotlinx.cinterop.plus
 import kotlinx.cinterop.set
 import kotlinx.cinterop.toKString
 import kotlinx.cinterop.usePinned
+import org.neo4j.spec.graph.model.VersionException
 import platform.posix.getenv
 import platform.posix.memcpy
 import kotlin.native.runtime.GC
@@ -32,6 +33,7 @@ import kotlin.native.runtime.NativeRuntimeApi
 // Status bytes written to output buffer indicating success or failure
 const val STATUS_OK: Byte = 0
 const val STATUS_ERROR: Byte = 1
+const val STATUS_VERSION_ERROR: Byte = 2 // missing, malformed or unsupported spec version
 
 // Error response codes returned if output buffer cannot be written to
 const val INVALID_INPUTS = -1
@@ -76,7 +78,7 @@ fun invokeBridge(
         check(runtimeConfigured)
         action(BridgeInput(input)).encodeToByteArray()
     } catch (failure: Throwable) {
-        status = STATUS_ERROR
+        status = if (failure is VersionException) STATUS_VERSION_ERROR else STATUS_ERROR
         try {
             (failure.message ?: "Unknown Kotlin error").encodeToByteArray()
         } catch (_: Throwable) {

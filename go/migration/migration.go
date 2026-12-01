@@ -8,6 +8,13 @@ import (
 	"github.com/neo4j/ontology-graph-spec/go/model"
 )
 
+// VersionError is returned, wrapped or not, when a model's spec version is missing, malformed, or has no migration
+// path to the requested version. Detect it with errors.As:
+//
+//	var versionErr *migration.VersionError
+//	if errors.As(err, &versionErr) { ... }
+type VersionError = bridge.VersionError
+
 type ModelType string
 type ModelVersion string
 

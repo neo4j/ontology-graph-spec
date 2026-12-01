@@ -27,6 +27,7 @@ import java.util.Set;
 import org.neo4j.spec.graph.codec.schema.SchemaMap;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
+import org.neo4j.spec.graph.model.VersionException;
 
 public final class MigrationPath {
     private final Map<String, List<Migration>> migrations;
@@ -44,7 +45,7 @@ public final class MigrationPath {
         String to = version(targetVersion, targetType);
         List<Migration> path = findPath(from, to);
         if (path == null) {
-            throw new IllegalStateException("Unsupported migration from " + from + " to " + to);
+            throw new VersionException("Unsupported migration from " + from + " to " + to);
         }
         SchemaMap map = schema;
         for (var migration : path) {
@@ -86,13 +87,13 @@ public final class MigrationPath {
         if (Objects.equals(type, Type.GRAPH_SPEC)) {
             String url = schema.stringOrNull("schema");
             if (url == null) {
-                throw new IllegalStateException("Schema must be specified");
+                throw new VersionException("Schema must be specified");
             }
             return version(Version.parseSchemaVersion(url), type);
         }
         String version = schema.stringOrNull("version");
         if (version == null) {
-            throw new IllegalStateException("Version must be specified");
+            throw new VersionException("Version must be specified");
         }
         return version(version, type);
     }

@@ -7,6 +7,7 @@ import org.neo4j.spec.graph.model.Version
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
+import org.neo4j.spec.graph.model.VersionException
 import org.neo4j.spec.graph.resourceAsString
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -65,7 +66,7 @@ class End2EndMigrationTest {
         """.trimIndent(),
     ).map { (graphSpec, input) ->
         dynamicTest(graphSpec.configuration.format.javaClass.toString()) {
-            val failure = assertFailsWith<IllegalStateException> {
+            val failure = assertFailsWith<VersionException> {
                 graphSpec.decodeFromString(input, Type.GRAPH_SPEC)
             }
 
