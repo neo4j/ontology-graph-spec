@@ -57,6 +57,11 @@ jobs:
           # Run tests with verbose output to verify the Kotlin/Native bridge links correctly
           go test -v ./...
 
+      - name: Run Go Spec Tests
+        if: steps.non-docs.outputs.changed == 'true'
+        run: go test -v ./...
+        working-directory: spec-tests/runners/go
+
       - name: Run Go Generation and Check Sync
         if: steps.non-docs.outputs.changed == 'true'
         shell: bash
