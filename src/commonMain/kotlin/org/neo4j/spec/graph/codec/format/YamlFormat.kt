@@ -39,7 +39,8 @@ class YamlFormat(private val yaml: Yaml, private val json: JsonFormat, options: 
 
     override fun encodeToString(element: SchemaElement) = writer.write(element)
 
-    private val regex = Regex(": (-[0-9.]+)")
+    private val negative =
+        Regex("""(: |^\s*- )(-[0-9.]+(?:[eE][-+]?[0-9]+)?)(?=\s*(?:$|[,}\]#]))""", RegexOption.MULTILINE)
 
     override fun decodeFromString(string: String): SchemaElement {
         /*
@@ -53,7 +54,7 @@ class YamlFormat(private val yaml: Yaml, private val json: JsonFormat, options: 
               2. Write our own multi-platform yaml library
               3. Drop yaml support
          */
-        val amended = markQuotedScalars(string).replace(regex, ": \"$1\"")
+        val amended = markQuotedScalars(string).replace(negative, "$1\"$2\"")
         val yaml = yaml.decodeYamlFromString(amended)
         return schemaElement(yaml)
     }
