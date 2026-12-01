@@ -1,0 +1,62 @@
+# The same model as model.json with every number written another way: whole numbers without a decimal point,
+# exponents in lower and upper case, and small numbers spelled out.
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+version: "1"
+id: float-formats
+name: Float formats
+description: "Floats are written the way Java writes a Double: scientific notation from 1.0E7 and below 1.0E-3."
+nodes:
+  thing:
+    labels:
+      identifier: Thing
+    properties:
+      location: { type: POINT }
+      embedding: { type: "VECTOR<FLOAT32>", dimension: 4 }
+    extensions:
+      indexes:
+        thing-location-point:
+          type: POINT
+          labels: [Thing]
+          properties: [location]
+          options:
+            type: POINT
+            spatial.cartesian.min: [-9999999.5, 0.0001]
+            spatial.cartesian.max: [12345678, 1e2]
+            spatial.wgs-84.min: [-180, -90]
+            spatial.wgs-84.max: [1.8e2, 9E1]
+        thing-embedding-vector:
+          type: VECTOR
+          labels: [Thing]
+          properties: [embedding]
+          options:
+            type: VECTOR
+            vector.default_search_expansion_factor: 0.0001
+      display:
+        x: 12345678
+        y: 0.00001
+      custom:
+        acme:
+          million: 1e7
+          just_below_million: 9999999.5
+          ten_million_and_change: 12345678.9
+          negative_large: -9999999.25
+          tiny: 1e-5
+          just_above_tiny: 1e-3
+          just_below_tiny: 0.0001
+          negative_tiny: -1e-5
+          negative_large_sci: -12345678.5
+          huge: 1.5e300
+          huge_long: 9223372036854775808
+          tiny_denormal: 5e-324
+          repeating: 0.30000000000000004
+          list: [1e7, 0.0001, 0.5]
+  whole:
+    labels:
+      identifier: Whole
+    extensions:
+      display: { x: 100, y: 0 }
+  small:
+    labels:
+      identifier: Small
+    extensions:
+      display: { x: 9999999, y: 1e-3 }

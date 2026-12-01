@@ -27,6 +27,12 @@ optional other JSON/YAML files in the same directoy, representing the same model
 * The reference (Kotlin) runner checks each JSON file against the JSON Schema
 
 > [!NOTE]
+> `float-formats` pins the number text: floats are written as Java writes a Double (`1.2345678E7`, `1.0E-4`) in 
+> JSON and YAML, except that YAML drops the `.0` from a whole number. `lenient-scalars` has no JSON alternative as
+> the JSON Schema rejects numbers for strings and strings for numbers; YAML reads both. Decode errors can't be 
+> written as cases, they're unit tests in `ScalarDecodingTest`.
+
+> [!NOTE]
 > The `sample-*` cases are the sample models shown in the UI. Each `shorthand.json` is a verbatim copy from the 
 > upx project. 
 
