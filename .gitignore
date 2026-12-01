@@ -33,3 +33,9 @@ node_modules/
 
 ### Yarn ###
 yarn.lock
+
+### Rust ###
+target/
+Cargo.lock
+!rust/Cargo.lock
+!spec-tests/runners/rust/Cargo.lock
