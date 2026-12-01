@@ -17,6 +17,7 @@
 package org.neo4j.spec.graph.model;
 
 import java.util.List;
+import java.util.regex.Pattern;
 
 public final class Version {
 
@@ -31,6 +32,8 @@ public final class Version {
     public static final String SCHEMA_BASE = "https://neo4j.com/docs/ontology-graph-spec/";
 
     public static final String SCHEMA_FILE = "schema.json";
+
+    private static final Pattern VERSION_FORMAT = Pattern.compile("[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?");
 
     private Version() {}
 
@@ -62,7 +65,7 @@ public final class Version {
         }
         String version = trimTrailingSlashes(path);
         version = version.substring(version.lastIndexOf('/') + 1);
-        if (version.isBlank()) {
+        if (!VERSION_FORMAT.matcher(version).matches()) {
             throw new VersionException("Unable to determine version from schema '" + schema + "'");
         }
         return version;

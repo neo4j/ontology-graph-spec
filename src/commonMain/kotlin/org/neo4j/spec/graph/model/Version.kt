@@ -69,10 +69,12 @@ object Version {
     @JvmStatic
     fun schemaUrl(version: String): String = "$SCHEMA_BASE$version/$SCHEMA_FILE"
 
+    private val VERSION_FORMAT = Regex("[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?")
+
     @JvmStatic
     fun parseSchemaVersion(schema: String): String {
         val version = schema.trim().trimEnd('/').removeSuffix(SCHEMA_FILE).trimEnd('/').substringAfterLast('/')
-        if (version.isBlank()) {
+        if (!VERSION_FORMAT.matches(version)) {
             throw VersionException("Unable to determine version from schema '$schema'")
         }
         return version

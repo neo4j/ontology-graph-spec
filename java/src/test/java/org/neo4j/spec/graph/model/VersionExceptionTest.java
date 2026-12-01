@@ -20,6 +20,8 @@ import static org.junit.jupiter.api.Assertions.assertThrows;
 
 import java.util.Map;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.ValueSource;
 import org.neo4j.spec.graph.codec.schema.SchemaMap;
 import org.neo4j.spec.graph.migrate.MigrationPath;
 
@@ -45,6 +47,12 @@ class VersionExceptionTest {
         SchemaMap schema = new SchemaMap();
         schema.set("schema", "https://neo4j.com/docs/ontology-graph-spec/9.0.0/schema.json");
         assertThrows(VersionException.class, () -> path.migrate(schema, Type.GRAPH_SPEC, "1.1.0", Type.GRAPH_SPEC));
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"", "/", "schema.json", "not-a-version", "https://example.com/1.0/schema.json", "1.0.x"})
+    void parseSchemaVersionRejectsMalformedVersions(String input) {
+        assertThrows(VersionException.class, () -> Version.parseSchemaVersion(input));
     }
 
     @Test

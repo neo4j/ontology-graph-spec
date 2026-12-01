@@ -40,4 +40,11 @@ class VersionTest {
         assertFailsWith<VersionException> { Version.parseSchemaVersion("") }
         assertFailsWith<VersionException> { Version.parseSchemaVersion("/") }
     }
+
+    @Test
+    fun `malformed versions are rejected`() {
+        listOf("schema.json", "not-a-version", "https://example.com/1.0/schema.json", "1.0.x").forEach {
+            assertFailsWith<VersionException> { Version.parseSchemaVersion(it) }
+        }
+    }
 }
