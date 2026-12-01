@@ -174,6 +174,7 @@ pub struct FulltextIndexOption {
         default = "one",
         skip_serializing_if = "is_one"
     )]
+    #[serde(deserialize_with = "crate::model::de::i64_lenient")]
     pub eventually_consistent_apply_parallelism: i64,
     /// How often an eventually consistent index is refreshed.
     #[serde(
@@ -189,6 +190,7 @@ pub struct FulltextIndexOption {
         default = "one",
         skip_serializing_if = "is_one"
     )]
+    #[serde(deserialize_with = "crate::model::de::i64_lenient")]
     pub eventually_consistent_refresh_parallelism: i64,
     /// Maximum number of pending updates queued for an eventually consistent index.
     #[serde(
@@ -196,6 +198,7 @@ pub struct FulltextIndexOption {
         default = "ten_thousand",
         skip_serializing_if = "is_ten_thousand"
     )]
+    #[serde(deserialize_with = "crate::model::de::i64_lenient")]
     pub eventually_consistent_update_queue_max_length: i64,
 }
 
@@ -217,6 +220,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_cartesian_2d_min"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub cartesian_min: Vec<f64>,
     /// Upper bounds of the 2D cartesian space.
     #[serde(
@@ -225,6 +229,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_cartesian_2d_max"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub cartesian_max: Vec<f64>,
     /// Lower bounds of the 3D cartesian space.
     #[serde(
@@ -233,6 +238,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_cartesian_3d_min"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub cartesian_3d_min: Vec<f64>,
     /// Upper bounds of the 3D cartesian space.
     #[serde(
@@ -241,6 +247,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_cartesian_3d_max"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub cartesian_3d_max: Vec<f64>,
     /// Lower bounds of the 2D WGS-84 space.
     #[serde(
@@ -249,6 +256,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_wgs84_2d_min"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub wgs84_min: Vec<f64>,
     /// Upper bounds of the 2D WGS-84 space.
     #[serde(
@@ -257,6 +265,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_wgs84_2d_max"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub wgs84_max: Vec<f64>,
     /// Lower bounds of the 3D WGS-84 space.
     #[serde(
@@ -265,6 +274,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_wgs84_3d_min"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub wgs84_3d_min: Vec<f64>,
     /// Upper bounds of the 3D WGS-84 space.
     #[serde(
@@ -273,6 +283,7 @@ pub struct PointIndexOption {
         skip_serializing_if = "is_wgs84_3d_max"
     )]
     #[serde(serialize_with = "serialize_finite_f64s")]
+    #[serde(deserialize_with = "crate::model::de::f64_vec_lenient")]
     pub wgs84_3d_max: Vec<f64>,
 }
 
@@ -349,6 +360,7 @@ pub struct VectorIndexOption {
         default,
         skip_serializing_if = "Option::is_none"
     )]
+    #[serde(deserialize_with = "crate::model::de::option_i64_lenient")]
     pub dimensions: Option<i64>,
     /// Function used to compare vectors, e.g. cosine or euclidean.
     #[serde(
@@ -365,6 +377,7 @@ pub struct VectorIndexOption {
         skip_serializing_if = "Option::is_none",
         serialize_with = "serialize_shortest_f32"
     )]
+    #[serde(deserialize_with = "crate::model::de::option_f32_lenient")]
     pub default_search_expansion_factor: Option<f32>,
     /// Whether vector quantization is enabled.
     #[serde(
@@ -387,6 +400,7 @@ pub struct VectorIndexOption {
         default = "sixteen",
         skip_serializing_if = "is_sixteen"
     )]
+    #[serde(deserialize_with = "crate::model::de::i64_lenient")]
     pub hnsw_m: i64,
     /// Number of nearest neighbours considered when building the HNSW graph.
     #[serde(
@@ -394,6 +408,7 @@ pub struct VectorIndexOption {
         default = "hundred",
         skip_serializing_if = "is_hundred"
     )]
+    #[serde(deserialize_with = "crate::model::de::i64_lenient")]
     pub hnsw_ef_construction: i64,
 }
 

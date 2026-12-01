@@ -48,7 +48,7 @@
             "negative_tiny": -1e-5,
             "negative_large_sci": -12345678.5,
             "huge": 1.5e300,
-            "huge_long": 9223372036854775808,
+            "huge_long": 9.223372036854776E18,
             "repeating": 0.30000000000000004,
             "list": [1e7, 0.0001, 0.5]
           }

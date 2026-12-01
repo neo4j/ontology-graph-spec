@@ -35,9 +35,14 @@ import kotlinx.serialization.json.JsonNull
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.JsonPrimitive
 import kotlinx.serialization.json.booleanOrNull
+import org.neo4j.spec.graph.codec.format.encodeJavaDouble
+import kotlin.math.abs
 
 // Maximum nesting in custom values to guard against stack overflows
 internal const val MAX_CUSTOM_DEPTH = 128
+
+// Doubles from here up are written in scientific notation, as Java writes them
+private const val JAVA_SCIENTIFIC_FROM = 1.0E7
 
 /**
  * Serializes an untyped custom extension value with an implicit type:
@@ -60,7 +65,15 @@ object AnyValueSerializer : KSerializer<Any> {
             is Boolean -> encoder.encodeBoolean(value)
             is Long -> encoder.encodeLong(value)
             // Checked before other numbers as on Kotlin/JS all numbers pass `is Int`
-            is Double, is Float -> encoder.encodeDouble((value as Number).toDouble())
+            is Double, is Float -> {
+                val number = (value as Number).toDouble()
+                // Kotlin/JS can't tell a whole Double from an Int, so a small whole number is still written as one
+                if (value is Int && number % 1.0 == 0.0 && abs(number) < JAVA_SCIENTIFIC_FROM) {
+                    encoder.encodeDouble(number)
+                } else {
+                    encoder.encodeJavaDouble(number)
+                }
+            }
             is Number -> encoder.encodeLong(value.toLong())
             // Checked before lists and maps as JsonArray and JsonObject are also a List and Map
             is JsonElement -> throw unsupported(value)

@@ -74,12 +74,15 @@ pub struct RelationshipTarget {
     pub label: String,
     /// Exact number of relationships per node at this end. Null when unconstrained.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(deserialize_with = "crate::model::de::option_i64_lenient")]
     pub count: Option<i64>,
     /// Minimum number of relationships per node at this end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(deserialize_with = "crate::model::de::option_i64_lenient")]
     pub min_count: Option<i64>,
     /// Maximum number of relationships per node at this end.
     #[serde(default, skip_serializing_if = "Option::is_none")]
+    #[serde(deserialize_with = "crate::model::de::option_i64_lenient")]
     pub max_count: Option<i64>,
 }
 

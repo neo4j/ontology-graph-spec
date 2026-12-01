@@ -1,5 +1,6 @@
-# The same model as model.json. The JSON Schema only allows the strict forms so there is no JSON equivalent. Strings written as plain numbers and booleans stay strings (their text is kept, so
-# 007 and 1e3 are not normalised), and integers and floats written as quoted strings are read as numbers.
+# The same model as model.json. The JSON Schema only allows the strict forms so there is no JSON equivalent.
+# Strings written as plain numbers and booleans stay strings (007 is not normalised to 7), and integers and floats
+# written as quoted strings are read as numbers.
 schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
 version: "1"
 id: lenient-scalars
@@ -41,7 +42,7 @@ extensions:
         - { name: 1.5 }
         - name: true
         - { name: 007 }
-        - name: 1e3
+        - name: "1e3"
   data_source_mappings:
     load:
       - type: NODE

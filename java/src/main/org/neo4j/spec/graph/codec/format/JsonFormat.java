@@ -265,8 +265,24 @@ public final class JsonFormat implements Format {
     }
 
     /**
-     * The schema of an encoded model. Decimals are written without trailing zeros or exponents, so {@code 10.0} becomes
-     * {@code 10}.
+     * The text of a decimal as Kotlin/JVM writes it: a float as {@link Float#toString(float)} and a double as
+     * {@link Double#toString(double)}, i.e. {@code 1.2345678E7} and {@code 1.0E-4}. A decimal that a double can't hold
+     * exactly keeps its written digits.
+     */
+    private static String javaNumber(JsonNode node) {
+        if (node.isFloat()) return Float.toString(node.floatValue());
+        if (!node.isBigDecimal()) return Double.toString(node.doubleValue());
+        BigDecimal decimal = node.decimalValue();
+        double value = decimal.doubleValue();
+        if (Double.isInfinite(value)) return decimal.toPlainString();
+        return new BigDecimal(Double.toString(value)).compareTo(decimal) == 0
+                ? Double.toString(value)
+                : decimal.stripTrailingZeros().toPlainString();
+    }
+
+    /**
+     * The schema of an encoded model. Decimals are written as Kotlin/JVM writes them, see {@link #javaNumber}; the YAML
+     * writer then drops the {@code .0} of a whole number.
      */
     private static SchemaElement normalised(JsonNode node) {
         if (node.isArray()) {
@@ -281,11 +297,7 @@ public final class JsonFormat implements Format {
             }
             return new SchemaMap(content, "");
         }
-        if (node.isFloatingPointNumber()) {
-            BigDecimal decimal = node.isBigDecimal() ? node.decimalValue() : BigDecimal.valueOf(node.doubleValue());
-            decimal = decimal.signum() == 0 ? BigDecimal.ZERO : decimal.stripTrailingZeros();
-            return new SchemaLiteral(decimal.toPlainString(), "", false);
-        }
+        if (node.isFloatingPointNumber()) return new SchemaLiteral(javaNumber(node), "", false);
         return schemaElement(node, "");
     }
 
