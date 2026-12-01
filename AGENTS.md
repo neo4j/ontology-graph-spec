@@ -4,8 +4,10 @@
 
 - Any change to this repository that would make the docs pages stale MUST update the pages under `docs/` in the same change.
 - Any change that alters what the format covers (fields, constraints, cardinality, validation behavior) MUST update the coverage tables in `docs/modules/format/pages/interoperability.adoc` and the interoperability summary in `README.md` in the same change.
-- All libraries should be kept in sync. Any change to a single library (e.g. the `java/` library) MUST also be implemented in the other libraries. 
+- A new feature or behaviour change in one library MUST land in every library in the same change. This covers anything a spec-test can observe: decoding, encoding, and validation codes, paths and details. Refactors and language-specific API choices do not need to be mirrored. Kotlin (`src/`), native Java (`java/`) and Rust (`rust/`) are separate implementations. Go (`go/`) and JS are built from Kotlin, so they need the Kotlin/Native libs rebuilt or the Go models regenerated, not hand-written logic.
 - Any change to `spec-tests/` or to any library (`src/`, `java/`, `go/`, `rust/`) MUST be followed by running every spec-tests runner, not just the one for the language you changed. All of them must pass before the change is done. See [Running the spec-tests](#running-the-spec-tests).
+- If the schema changes and its current version is already released, bump the spec version. See `docs/RELEASING.md`.
+- Before finishing, run the same checks CI runs for every library you changed (see `.github/workflows/validate-*.yaml`), including `cargo fmt --check` and `cargo clippy --all-targets -- -D warnings` for Rust.
 
 ## Running the spec-tests
 
