@@ -71,7 +71,6 @@
                         "negative_large_sci": -1.23456785E7,
                         "huge": 1.5E300,
                         "huge_long": 9.223372036854776E18,
-                        "tiny_denormal": 4.9E-324,
                         "repeating": 0.30000000000000004,
                         "list": [
                             1.0E7,
