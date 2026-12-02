@@ -1,0 +1,56 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+version: "1"
+id: "mapping-references"
+description: "Mappings that refer to nodes, relationships, tables and properties that don't exist."
+nodes:
+  person:
+    properties:
+      id: { type: "STRING" }
+  company:
+    properties:
+      id: { type: "STRING" }
+relationships:
+  worksFor:
+    type: "WORKS_FOR"
+    from: { node: "person" }
+    to: { node: "company" }
+extensions:
+  data_source_tables:
+    people:
+      source: "local"
+      columns:
+        - name: "id"
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "missingNode"
+        table: "people"
+        properties:
+          id: { column: "id" }
+      - type: "NODE"
+        node: "person"
+        table: "missingTable"
+        properties:
+          id: { column: "id" }
+          unknown: { column: "x" }
+      - type: "RELATIONSHIP"
+        relationship: "missingRelationship"
+        table: "people"
+        from_node:
+          {}
+        to_node:
+          {}
+      - type: "RELATIONSHIP"
+        relationship: "worksFor"
+        table: "missingTable"
+        from_node:
+          properties:
+            id: { column: "id" }
+        to_node:
+          properties:
+            bogus: { column: "id" }
+        properties:
+          unknown: { column: "x" }
+      - type: "QUERY"
+        table: "missingTable"
+        query: "RETURN 1"
