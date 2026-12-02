@@ -17,7 +17,7 @@
 
 //! The validators that walk the relationship mappings of a model's data sources.
 
-use crate::model::mapping::Mapping;
+use crate::model::mapping::{Mapping, TargetMapping};
 use crate::model::relationship::Relationship;
 use crate::model::GraphModel;
 
@@ -124,3 +124,136 @@ impl RelationshipValidation for RelationshipMappingKeyDuplicate {
 }
 
 relationship_walk!(RelationshipMappingKeyDuplicate);
+
+pub(crate) struct RelationshipMappingReferences;
+
+impl Validation for RelationshipMappingReferences {
+    fn name(&self) -> &'static str {
+        "RelationshipMappingReferences"
+    }
+
+    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
+        for (list_id, mappings) in &model.extensions.data_source_mappings {
+            for (index, mapping) in mappings.iter().enumerate() {
+                let Mapping::Relationship(mapping) = mapping else {
+                    continue;
+                };
+                match model.relationships.get(&mapping.relationship) {
+                    None => issues.push(Issue::new(
+                        "missing_relationship_mapping_relationship",
+                        format!(
+                            "Missing relationship with id '{}' for relationship mapping",
+                            mapping.relationship
+                        ),
+                        ptr![
+                            "extensions",
+                            "data_source_mappings",
+                            list_id,
+                            index,
+                            "relationship"
+                        ],
+                    )),
+                    Some(relationship) => {
+                        for property_id in mapping.properties.keys() {
+                            if !relationship.properties.contains_key(property_id) {
+                                issues.push(Issue::with_details(
+                                    "invalid_relationship_mapping_property",
+                                    format!(
+                                        "Mapping property '{property_id}' is not a property of \
+                                         relationship '{}'",
+                                        mapping.relationship
+                                    ),
+                                    ptr![
+                                        "extensions",
+                                        "data_source_mappings",
+                                        list_id,
+                                        index,
+                                        "properties",
+                                        property_id
+                                    ],
+                                    [
+                                        ("relationship", mapping.relationship.clone()),
+                                        ("property", property_id.clone()),
+                                    ],
+                                ));
+                            }
+                        }
+                        validate_target(
+                            model,
+                            &relationship.from.node,
+                            &mapping.from_node,
+                            list_id,
+                            index,
+                            "from_node",
+                            issues,
+                        );
+                        validate_target(
+                            model,
+                            &relationship.to.node,
+                            &mapping.to_node,
+                            list_id,
+                            index,
+                            "to_node",
+                            issues,
+                        );
+                    }
+                }
+                if !model
+                    .extensions
+                    .data_source_tables
+                    .contains_key(&mapping.table)
+                {
+                    issues.push(Issue::new(
+                        "missing_relationship_mapping_table",
+                        format!(
+                            "Missing table with id '{}' for relationship mapping",
+                            mapping.table
+                        ),
+                        ptr![
+                            "extensions",
+                            "data_source_mappings",
+                            list_id,
+                            index,
+                            "table"
+                        ],
+                    ));
+                }
+            }
+        }
+    }
+}
+
+fn validate_target(
+    model: &GraphModel,
+    node_id: &str,
+    target: &TargetMapping,
+    list_id: &str,
+    index: usize,
+    end: &str,
+    issues: &mut Vec<Issue>,
+) {
+    let Some(node) = model.nodes.get(node_id) else {
+        return;
+    };
+    for property_id in target.properties.keys() {
+        if !node.properties.contains_key(property_id) {
+            issues.push(Issue::with_details(
+                "invalid_relationship_mapping_property",
+                format!("Mapping property '{property_id}' is not a property of node '{node_id}'"),
+                ptr![
+                    "extensions",
+                    "data_source_mappings",
+                    list_id,
+                    index,
+                    end,
+                    "properties",
+                    property_id
+                ],
+                [
+                    ("node", node_id.to_owned()),
+                    ("property", property_id.clone()),
+                ],
+            ));
+        }
+    }
+}
