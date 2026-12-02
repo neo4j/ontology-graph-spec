@@ -1,0 +1,30 @@
+[
+    {
+        "code": "invalid_node_mapping_key",
+        "path": "/extensions/data_source_mappings/load/0/key/1",
+        "details": {
+            "node": "person",
+            "property": "missing_prop"
+        }
+    },
+    {
+        "code": "missing_node_mapping_column",
+        "path": "/extensions/data_source_mappings/load/0/properties/name/column",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_column",
+        "path": "/extensions/data_source_mappings/load/1/from_node/properties/id/column",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_column",
+        "path": "/extensions/data_source_mappings/load/1/properties/since/column",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_column",
+        "path": "/extensions/data_source_mappings/load/1/to_node/properties/id/column",
+        "details": {}
+    }
+]
