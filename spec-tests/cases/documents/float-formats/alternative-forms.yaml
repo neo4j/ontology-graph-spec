@@ -1,10 +1,11 @@
 # The same model as model.json with every number written another way: whole numbers without a decimal point,
-# exponents in lower and upper case, and small numbers spelled out.
+# exponents in lower and upper case, negative numbers and exponents in block and flow lists. Numbers of 10 million or
+# more and below 0.001 are left out as libraries write them differently (see the libraries docs).
 schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
 version: "1"
 id: float-formats
 name: Float formats
-description: "Floats are written the way Java writes a Double: scientific notation from 1.0E7 and below 1.0E-3."
+description: "Floats from 0.001 up to but not including 10 million, which every library writes the same way."
 nodes:
   thing:
     labels:
@@ -20,9 +21,13 @@ nodes:
           properties: [location]
           options:
             type: POINT
-            spatial.cartesian.min: [-9999999.5, 0.0001]
-            spatial.cartesian.max: [12345678, 1e2]
-            spatial.wgs-84.min: [-180, -90]
+            spatial.cartesian.min: [-9999999.5, 1e-3]
+            spatial.cartesian.max:
+              - 2.5E3
+              - 1e2
+            spatial.wgs-84.min:
+              - -1.8e2
+              - -90
             spatial.wgs-84.max: [1.8e2, 9E1]
         thing-embedding-vector:
           type: VECTOR
@@ -30,25 +35,20 @@ nodes:
           properties: [embedding]
           options:
             type: VECTOR
-            vector.default_search_expansion_factor: 0.0001
+            vector.default_search_expansion_factor: 1E-1
       display:
-        x: 12345678
-        y: 0.00001
+        x: 1.2345e3
+        y: -2.5e-2 # a negative exponent
       custom:
         acme:
-          million: 1e7
-          just_below_million: 9999999.5
-          ten_million_and_change: 12345678.9
+          just_below_ten_million: 9999999.5
           negative_large: -9999999.25
-          tiny: 1e-5
-          just_above_tiny: 1e-3
-          just_below_tiny: 0.0001
-          negative_tiny: -1e-5
-          negative_large_sci: -12345678.5
-          huge: 1.5e300
-          huge_long: 9.223372036854776E18
+          smallest: 1e-3
+          negative_small: -1.5E-3
+          upper_exponent: 2.5E0
+          negative_exponent: -2.5e-1
           repeating: 0.30000000000000004
-          list: [1e7, 0.0001, 0.5]
+          list: [2.5e-1, -1e-3, 0.5]
   whole:
     labels:
       identifier: Whole

@@ -1,6 +1,5 @@
 # The same model as model.json. The JSON Schema only allows the strict forms so there is no JSON equivalent.
-# Strings written as plain numbers and booleans stay strings (007 is not normalised to 7), and integers and floats
-# written as quoted strings are read as numbers.
+# Strings written as plain numbers and booleans stay strings (007 is not normalised to 7).
 schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
 version: "1"
 id: lenient-scalars
@@ -16,11 +15,11 @@ nodes:
         description: 2024
         one_of: [2024, 1.5, true, false, -5]
       sku: { type: STRING, pattern: 007 }
-      embedding: { type: "VECTOR<FLOAT32>", dimension: "4" }
+      embedding: { type: "VECTOR<FLOAT32>", dimension: 4 }
     extensions:
       display:
-        x: "2024"
-        y: '12.5'
+        x: 2024
+        y: 12.5
   2024:
     labels:
       identifier: Year
@@ -29,10 +28,10 @@ nodes:
 relationships:
   in-year:
     type: IN_YEAR
-    from: { node: item, min_count: '1', max_count: "3" }
+    from: { node: item, min_count: 1, max_count: 3 }
     to:
       node: 2024
-      count: "2"
+      count: 2
 extensions:
   data_source_tables:
     items:

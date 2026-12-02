@@ -18,7 +18,6 @@ package org.neo4j.spec.graph.model.index
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.neo4j.spec.graph.codec.format.JavaDoubleSerializer
 import org.neo4j.spec.graph.model.type.IndexType
 import org.neo4j.spec.graph.schema.Description
 import kotlin.js.JsExport
@@ -34,54 +33,28 @@ import kotlin.jvm.JvmOverloads
 data class PointIndexOption @JvmOverloads constructor(
     @SerialName("spatial.cartesian.min")
     @Description("Lower bounds of the 2D cartesian space.")
-    val cartesianMin: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > = listOf(-1000000.0, -1000000.0),
+    val cartesianMin: List<Double> = listOf(-1000000.0, -1000000.0),
     @SerialName("spatial.cartesian.max")
     @Description("Upper bounds of the 2D cartesian space.")
-    val cartesianMax: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > = listOf(1000000.0, 1000000.0),
+    val cartesianMax: List<Double> = listOf(1000000.0, 1000000.0),
     @SerialName("spatial.cartesian-3d.min")
     @Description("Lower bounds of the 3D cartesian space.")
-    val cartesian3DMin: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > =
-        listOf(-1000000.0, -1000000.0, -1000000.0),
+    val cartesian3DMin: List<Double> = listOf(-1000000.0, -1000000.0, -1000000.0),
     @SerialName("spatial.cartesian-3d.max")
     @Description("Upper bounds of the 3D cartesian space.")
-    val cartesian3DMax: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > =
-        listOf(1000000.0, 1000000.0, 1000000.0),
+    val cartesian3DMax: List<Double> = listOf(1000000.0, 1000000.0, 1000000.0),
     @SerialName("spatial.wgs-84.min")
     @Description("Lower bounds of the 2D WGS-84 space.")
-    val wgs84Min: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > = listOf(-180.0, -90.0),
+    val wgs84Min: List<Double> = listOf(-180.0, -90.0),
     @SerialName("spatial.wgs-84.max")
     @Description("Upper bounds of the 2D WGS-84 space.")
-    val wgs84Max: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > = listOf(180.0, 90.0),
+    val wgs84Max: List<Double> = listOf(180.0, 90.0),
     @SerialName("spatial.wgs-84-3d.min")
     @Description("Lower bounds of the 3D WGS-84 space.")
-    val wgs843DMin: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > = listOf(-180.0, -90.0, -1000000.0),
+    val wgs843DMin: List<Double> = listOf(-180.0, -90.0, -1000000.0),
     @SerialName("spatial.wgs-84-3d.max")
     @Description("Upper bounds of the 3D WGS-84 space.")
-    val wgs843DMax: List<
-        @Serializable(with = JavaDoubleSerializer::class)
-        Double
-        > = listOf(180.0, 90.0, 1000000.0)
+    val wgs843DMax: List<Double> = listOf(180.0, 90.0, 1000000.0)
 ) : IndexOption {
     override val type: IndexType get() = IndexType.POINT
 }

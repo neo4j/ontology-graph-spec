@@ -86,6 +86,66 @@ class YamlFormatTest {
     }
 
     @Test
+    fun `negative numbers are numbers`() {
+        val yaml = """
+            a: -5
+            b: -1.5e-3
+            c: [-1, -2.5E2]
+            d:
+              - -0.5
+        """.trimIndent()
+
+        val schema = yamlFormat.decodeFromString(yaml) as SchemaMap
+
+        assertEquals(
+            listOf("-5", "-1.5e-3", "-1", "-2.5E2", "-0.5"),
+            listOf(
+                schema.content["a"],
+                schema.content["b"],
+                schema.list("c")[0],
+                schema.list("c")[1],
+                schema.list("d")[0]
+            ).map {
+                assertIs<SchemaLiteral>(it)
+                assertEquals(false, it.isString)
+                it.string
+            }
+        )
+    }
+
+    @Test
+    fun `multi-line strings keep negative numbers and quotes as written`() {
+        val yaml = """
+            literal: |
+              min: -10
+              - -5
+              say "hi": 'x'
+            folded: >-
+              -2.5e3
+              and -1
+            quoted: "range
+              - -5 to -1"
+            plain: -5
+              apples
+
+              "and" pears
+            dash: -x
+            after: -1
+        """.trimIndent()
+
+        val schema = yamlFormat.decodeFromString(yaml) as SchemaMap
+
+        assertEquals("min: -10\n- -5\nsay \"hi\": 'x'\n", schema.string("literal"))
+        assertEquals("-2.5e3 and -1", schema.string("folded"))
+        assertEquals("range - -5 to -1", schema.string("quoted"))
+        assertEquals("-5 apples\n\"and\" pears", schema.string("plain"))
+        assertEquals("-x", schema.string("dash"))
+        val after = schema.literal("after")
+        assertEquals("-1", after.string)
+        assertEquals(false, after.isString)
+    }
+
+    @Test
     fun `test delegation to json for schema encoding`() {
         val model = GraphModel(version = "v2", id = "test")
 

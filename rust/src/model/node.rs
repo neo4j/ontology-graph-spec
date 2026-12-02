@@ -102,11 +102,9 @@ pub struct NodeExtensions {
 pub struct NodeDisplay {
     /// Horizontal position.
     #[serde(serialize_with = "serialize_finite_f64")]
-    #[serde(deserialize_with = "crate::model::de::f64_lenient")]
     pub x: f64,
     /// Vertical position.
     #[serde(serialize_with = "serialize_finite_f64")]
-    #[serde(deserialize_with = "crate::model::de::f64_lenient")]
     pub y: f64,
     /// Display colour of the node as a hex string, e.g. #FF8800.
     #[serde(default, skip_serializing_if = "Option::is_none")]

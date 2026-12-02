@@ -71,7 +71,6 @@ pub struct TableColumn {
     pub nullable: bool,
     /// Dimension of the column when it holds vectors.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::model::de::option_i64_lenient")]
     pub dimension: Option<i64>,
     /// User-defined arbitrary data.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]

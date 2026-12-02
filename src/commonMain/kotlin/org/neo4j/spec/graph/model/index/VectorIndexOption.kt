@@ -18,7 +18,6 @@ package org.neo4j.spec.graph.model.index
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.neo4j.spec.graph.codec.format.JavaFloatSerializer
 import org.neo4j.spec.graph.model.type.IndexType
 import org.neo4j.spec.graph.schema.Description
 import kotlin.js.JsExport
@@ -40,7 +39,6 @@ data class VectorIndexOption @JvmOverloads constructor(
     val similarityFunction: String = "cosine",
     @SerialName("vector.default_search_expansion_factor")
     @Description("Default expansion factor applied to searches of the index.")
-    @Serializable(with = JavaFloatSerializer::class)
     val defaultSearchExpansionFactor: Float? = null,
     @SerialName("vector.quantization.enabled")
     @Description("Whether vector quantization is enabled.")

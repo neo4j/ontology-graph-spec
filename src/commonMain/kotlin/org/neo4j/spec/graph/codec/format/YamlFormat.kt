@@ -39,23 +39,17 @@ class YamlFormat(private val yaml: Yaml, private val json: JsonFormat, options: 
 
     override fun encodeToString(element: SchemaElement) = writer.write(element)
 
-    private val negative =
-        Regex("""(: |^\s*- )(-[0-9.]+(?:[eE][-+]?[0-9]+)?)(?=\s*(?:$|[,}\]#]))""", RegexOption.MULTILINE)
-
     override fun decodeFromString(string: String): SchemaElement {
         /*
-            The current YAML library fails to parse negative numbers correctly i.e. `: -100`
-            Becomes [100] instead of -100.
-            Luckily strings get auto interpreted as doubles/integers so we can do a basic find and replace to wrap
-            quotation marks around all negative numbers in maps to make it processable.
-            This is likely to miss edge-cases especially regarding extensions.
+            The current YAML library fails to parse negative numbers correctly i.e. `: -100` becomes [100] instead of
+            -100, so [markQuotedScalars] wraps plain negative numbers in quotes, outside of quoted and block scalars,
+            and quoted numbers without the marker are still read as numbers.
             This is a short-term hack as the library is no longer maintained so longer term either:
               1. We'll need to fork and maintain ourselves
               2. Write our own multi-platform yaml library
               3. Drop yaml support
          */
-        val amended = markQuotedScalars(string).replace(negative, "$1\"$2\"")
-        val yaml = yaml.decodeYamlFromString(amended)
+        val yaml = yaml.decodeYamlFromString(markQuotedScalars(string))
         return schemaElement(yaml)
     }
 

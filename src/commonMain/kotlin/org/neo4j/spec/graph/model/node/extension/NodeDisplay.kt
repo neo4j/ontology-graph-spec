@@ -18,7 +18,6 @@ package org.neo4j.spec.graph.model.node.extension
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.neo4j.spec.graph.codec.format.JavaDoubleSerializer
 import org.neo4j.spec.graph.model.extension.CustomExtensions
 import org.neo4j.spec.graph.model.extension.custom.CustomMapSerializer
 import org.neo4j.spec.graph.schema.Description
@@ -31,10 +30,8 @@ import kotlin.jvm.JvmOverloads
 @Description("Visual information for a node.")
 data class NodeDisplay @JvmOverloads constructor(
     @Description("Horizontal position.")
-    @Serializable(with = JavaDoubleSerializer::class)
     var x: Double,
     @Description("Vertical position.")
-    @Serializable(with = JavaDoubleSerializer::class)
     var y: Double,
     @Description("Display colour of the node as a hex string, e.g. #FF8800.")
     var colour: String? = null,

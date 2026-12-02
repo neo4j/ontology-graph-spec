@@ -3,7 +3,7 @@
     "version": "1",
     "id": "float-formats",
     "name": "Float formats",
-    "description": "Floats are written the way Java writes a Double: scientific notation from 1.0E7 and below 1.0E-3.",
+    "description": "Floats from 0.001 up to but not including 10 million, which every library writes the same way.",
     "nodes": {
         "thing": {
             "labels": {
@@ -32,10 +32,10 @@
                             "type": "POINT",
                             "spatial.cartesian.min": [
                                 -9999999.5,
-                                1.0E-4
+                                0.001
                             ],
                             "spatial.cartesian.max": [
-                                1.2345678E7,
+                                2500.0,
                                 100.0
                             ]
                         }
@@ -50,31 +50,26 @@
                         ],
                         "options": {
                             "type": "VECTOR",
-                            "vector.default_search_expansion_factor": 1.0E-4
+                            "vector.default_search_expansion_factor": 0.1
                         }
                     }
                 },
                 "display": {
-                    "x": 1.2345678E7,
-                    "y": 1.0E-5
+                    "x": 1234.5,
+                    "y": -0.025
                 },
                 "custom": {
                     "acme": {
-                        "million": 1.0E7,
-                        "just_below_million": 9999999.5,
-                        "ten_million_and_change": 1.23456789E7,
+                        "just_below_ten_million": 9999999.5,
                         "negative_large": -9999999.25,
-                        "tiny": 1.0E-5,
-                        "just_above_tiny": 0.001,
-                        "just_below_tiny": 1.0E-4,
-                        "negative_tiny": -1.0E-5,
-                        "negative_large_sci": -1.23456785E7,
-                        "huge": 1.5E300,
-                        "huge_long": 9.223372036854776E18,
+                        "smallest": 0.001,
+                        "negative_small": -0.0015,
+                        "upper_exponent": 2.5,
+                        "negative_exponent": -0.25,
                         "repeating": 0.30000000000000004,
                         "list": [
-                            1.0E7,
-                            1.0E-4,
+                            0.25,
+                            -0.001,
                             0.5
                         ]
                     }

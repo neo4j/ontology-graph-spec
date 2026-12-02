@@ -20,7 +20,9 @@ package org.neo4j.spec.graph.codec.format
 internal const val QUOTED_MARKER = ""
 
 /**
- * Inserts [QUOTED_MARKER] at the start of every single or double-quoted scalar.
+ * Inserts [QUOTED_MARKER] at the start of every single or double-quoted scalar, and double-quotes plain scalars
+ * starting with a dash (`-5`, `-1.5e-3`, `-x`) which the YAML library misreads, without the marker so negative numbers
+ * are still read as numbers.
  *
  * The YAML library doesn't retain whether a scalar was quoted, which is needed to tell `"5"` from `5`
  * when values are untyped (i.e. custom extensions).
@@ -125,6 +127,23 @@ internal fun markQuotedScalars(yaml: String): String {
                 continue
             }
             atStart && char == ':' && yaml.isBreak(i + 1, flow) -> {}
+            atStart && char == '-' && !(i == lineStart && yaml.startsWith("---", i) && yaml.isBreak(i + 3, 0)) -> {
+                // The YAML library misreads plain scalars starting with a dash (`-5` and `-x` as lists), so they're
+                // double-quoted without the marker, which is still read as a number when it's a number
+                scalarColumn = i - lineStart
+                atStart = false
+                val end = dashScalarEnd(yaml, i, flow, indent)
+                builder.append('"')
+                for (index in i until end) {
+                    val c = yaml[index]
+                    if (c == '"' || c == '\\') builder.append('\\')
+                    builder.append(c)
+                    if (c == '\n') lineStart = index + 1
+                }
+                builder.append('"')
+                i = end
+                continue
+            }
             atStart -> {
                 inPlain = true
                 atStart = false
@@ -135,6 +154,53 @@ internal fun markQuotedScalars(yaml: String): String {
         i++
     }
     return builder.toString()
+}
+
+/**
+ * Returns the index after the plain scalar starting at [start], including the lines it continues on when they're
+ * indented further than [indent], without trailing whitespace.
+ */
+private fun dashScalarEnd(yaml: String, start: Int, flow: Int, indent: Int): Int {
+    var i = start
+    var end = start
+    while (i < yaml.length) {
+        val char = yaml[i]
+        when {
+            char == '#' && yaml[i - 1].isWhitespace() -> return end
+            char == ':' && yaml.isBreak(i + 1, flow) -> return end
+            flow > 0 && (char == ',' || char == ']' || char == '}') -> return end
+            char == '\n' && flow == 0 -> {
+                val next = continuationStart(yaml, i, indent)
+                if (next == -1) return end
+                i = next
+                continue
+            }
+            char != ' ' && char != '\t' && char != '\r' && char != '\n' -> end = i + 1
+        }
+        i++
+    }
+    return end
+}
+
+/**
+ * Returns the index of the first character of the next line that isn't blank when it's indented further than
+ * [indent] and so continues a plain scalar, or -1 if it doesn't.
+ */
+private fun continuationStart(yaml: String, lineBreak: Int, indent: Int): Int {
+    var i = lineBreak
+    while (i < yaml.length && yaml[i] == '\n') {
+        val lineStart = i + 1
+        var column = lineStart
+        while (column < yaml.length && (yaml[column] == ' ' || yaml[column] == '\t')) column++
+        if (column >= yaml.length) return -1
+        val char = yaml[column]
+        if (char == '\r' || char == '\n') {
+            i = yaml.indexOf('\n', column).let { if (it == -1) yaml.length else it }
+            continue
+        }
+        return if (char != '#' && column - lineStart > indent) column else -1
+    }
+    return -1
 }
 
 /** Whether the character at [index] ends an indicator, in flow collections `,`, `]` and `}` do as well. */

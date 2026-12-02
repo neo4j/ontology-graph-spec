@@ -145,7 +145,6 @@ pub struct Property {
     pub r#type: Neo4jType,
     /// Dimension of the property when it holds a vector.
     #[serde(default, skip_serializing_if = "Option::is_none")]
-    #[serde(deserialize_with = "crate::model::de::option_i64_lenient")]
     pub dimension: Option<i64>,
     /// Shorthand for an existence constraint. Expanded into constraints when the model is decoded.
     #[serde(default, skip_serializing_if = "Option::is_none")]
