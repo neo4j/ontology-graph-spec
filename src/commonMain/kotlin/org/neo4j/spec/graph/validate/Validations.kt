@@ -17,7 +17,12 @@
 package org.neo4j.spec.graph.validate
 
 import org.neo4j.spec.graph.validate.length.StringLength
+import org.neo4j.spec.graph.validate.mapping.MappingColumns
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies
+import org.neo4j.spec.graph.validate.mapping.NodeMappingKeyProperties
+import org.neo4j.spec.graph.validate.mapping.NodeMappingReferences
+import org.neo4j.spec.graph.validate.mapping.QueryMappingReferences
+import org.neo4j.spec.graph.validate.mapping.RelationshipMappingReferences
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage
 import org.neo4j.spec.graph.validate.node.NodeConstraints
@@ -100,6 +105,9 @@ class Validations {
             NodePropertyPatternOneOf,
             RelationshipPropertyPatternOneOf,
             RelationshipMappingKey,
+            NodeMappingReferences,
+            RelationshipMappingReferences,
+            QueryMappingReferences,
             StringLength,
             NodeAliasDuplicate,
             RelationshipAliasDuplicate,
@@ -150,6 +158,8 @@ class Validations {
         @JvmStatic
         val mappable: List<Validation> = listOf(
             NodeMappingKey,
+            NodeMappingKeyProperties,
+            MappingColumns,
             MappingDependencies,
             TableColumnEmptyName,
             TableColumnDuplicateName,

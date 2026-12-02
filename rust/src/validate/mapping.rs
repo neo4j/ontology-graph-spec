@@ -21,6 +21,8 @@
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use crate::model::mapping::{Mapping, PropertyMapping};
+use crate::model::source::Table;
 use crate::model::GraphModel;
 
 use super::{ptr, Issue, Validation};
@@ -164,5 +166,173 @@ fn report_cycles(list_id: &str, next: &BTreeMap<usize, usize>, issues: &mut Vec<
             }
         }
         done.extend(path);
+    }
+}
+
+pub(crate) struct QueryMappingReferences;
+
+impl Validation for QueryMappingReferences {
+    fn name(&self) -> &'static str {
+        "QueryMappingReferences"
+    }
+
+    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
+        for (list_id, mappings) in &model.extensions.data_source_mappings {
+            for (index, mapping) in mappings.iter().enumerate() {
+                let Mapping::Query(mapping) = mapping else {
+                    continue;
+                };
+                if !model
+                    .extensions
+                    .data_source_tables
+                    .contains_key(&mapping.table)
+                {
+                    issues.push(Issue::new(
+                        "missing_query_mapping_table",
+                        format!(
+                            "Missing table with id '{}' for query mapping",
+                            mapping.table
+                        ),
+                        ptr![
+                            "extensions",
+                            "data_source_mappings",
+                            list_id,
+                            index,
+                            "table"
+                        ],
+                    ));
+                }
+            }
+        }
+    }
+}
+
+pub(crate) struct MappingColumns;
+
+impl Validation for MappingColumns {
+    fn name(&self) -> &'static str {
+        "MappingColumns"
+    }
+
+    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
+        for (list_id, mappings) in &model.extensions.data_source_mappings {
+            for (index, mapping) in mappings.iter().enumerate() {
+                match mapping {
+                    Mapping::Node(mapping) => {
+                        let Some(table) = model.extensions.data_source_tables.get(&mapping.table)
+                        else {
+                            continue;
+                        };
+                        validate_columns(
+                            Columns {
+                                table_id: &mapping.table,
+                                table,
+                                properties: &mapping.properties,
+                                list_id,
+                                index,
+                                end: None,
+                            },
+                            "missing_node_mapping_column",
+                            issues,
+                        );
+                    }
+                    Mapping::Relationship(mapping) => {
+                        let Some(table) = model.extensions.data_source_tables.get(&mapping.table)
+                        else {
+                            continue;
+                        };
+                        validate_columns(
+                            Columns {
+                                table_id: &mapping.table,
+                                table,
+                                properties: &mapping.properties,
+                                list_id,
+                                index,
+                                end: None,
+                            },
+                            "missing_relationship_mapping_column",
+                            issues,
+                        );
+                        validate_columns(
+                            Columns {
+                                table_id: &mapping.table,
+                                table,
+                                properties: &mapping.from_node.properties,
+                                list_id,
+                                index,
+                                end: Some("from_node"),
+                            },
+                            "missing_relationship_mapping_column",
+                            issues,
+                        );
+                        validate_columns(
+                            Columns {
+                                table_id: &mapping.table,
+                                table,
+                                properties: &mapping.to_node.properties,
+                                list_id,
+                                index,
+                                end: Some("to_node"),
+                            },
+                            "missing_relationship_mapping_column",
+                            issues,
+                        );
+                    }
+                    Mapping::Query(_) => {}
+                }
+            }
+        }
+    }
+}
+
+/// A table and the property mappings that should name one of its columns.
+struct Columns<'a> {
+    table_id: &'a str,
+    table: &'a Table,
+    properties: &'a indexmap::IndexMap<String, PropertyMapping>,
+    list_id: &'a str,
+    index: usize,
+    end: Option<&'a str>,
+}
+
+fn validate_columns(columns: Columns<'_>, code: &str, issues: &mut Vec<Issue>) {
+    for (property_id, property_mapping) in columns.properties {
+        if columns
+            .table
+            .columns
+            .iter()
+            .any(|column| column.name == property_mapping.column)
+        {
+            continue;
+        }
+        let path = match columns.end {
+            Some(end) => ptr![
+                "extensions",
+                "data_source_mappings",
+                columns.list_id,
+                columns.index,
+                end,
+                "properties",
+                property_id,
+                "column"
+            ],
+            None => ptr![
+                "extensions",
+                "data_source_mappings",
+                columns.list_id,
+                columns.index,
+                "properties",
+                property_id,
+                "column"
+            ],
+        };
+        issues.push(Issue::new(
+            code,
+            format!(
+                "Missing column '{}' for property '{property_id}' in table '{}'",
+                property_mapping.column, columns.table_id
+            ),
+            path,
+        ));
     }
 }

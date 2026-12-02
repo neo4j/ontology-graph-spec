@@ -149,3 +149,115 @@ impl NodeValidation for NodeMappingKeyType {
 }
 
 node_walk!(NodeMappingKeyType);
+
+pub(crate) struct NodeMappingReferences;
+
+impl Validation for NodeMappingReferences {
+    fn name(&self) -> &'static str {
+        "NodeMappingReferences"
+    }
+
+    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
+        for (list_id, mappings) in &model.extensions.data_source_mappings {
+            for (index, mapping) in mappings.iter().enumerate() {
+                let Mapping::Node(mapping) = mapping else {
+                    continue;
+                };
+                match model.nodes.get(&mapping.node) {
+                    None => issues.push(Issue::new(
+                        "missing_node_mapping_node",
+                        format!("Missing node with id '{}' for node mapping", mapping.node),
+                        ptr!["extensions", "data_source_mappings", list_id, index, "node"],
+                    )),
+                    Some(node) => {
+                        for property_id in mapping.properties.keys() {
+                            if !node.properties.contains_key(property_id) {
+                                issues.push(Issue::with_details(
+                                    "invalid_node_mapping_property",
+                                    format!(
+                                        "Mapping property '{property_id}' is not a property of node \
+                                         '{}'",
+                                        mapping.node
+                                    ),
+                                    ptr![
+                                        "extensions",
+                                        "data_source_mappings",
+                                        list_id,
+                                        index,
+                                        "properties",
+                                        property_id
+                                    ],
+                                    [
+                                        ("node", mapping.node.clone()),
+                                        ("property", property_id.clone()),
+                                    ],
+                                ));
+                            }
+                        }
+                    }
+                }
+                if !model
+                    .extensions
+                    .data_source_tables
+                    .contains_key(&mapping.table)
+                {
+                    issues.push(Issue::new(
+                        "missing_node_mapping_table",
+                        format!("Missing table with id '{}' for node mapping", mapping.table),
+                        ptr![
+                            "extensions",
+                            "data_source_mappings",
+                            list_id,
+                            index,
+                            "table"
+                        ],
+                    ));
+                }
+            }
+        }
+    }
+}
+
+pub(crate) struct NodeMappingKeyProperties;
+
+impl Validation for NodeMappingKeyProperties {
+    fn name(&self) -> &'static str {
+        "NodeMappingKeyProperties"
+    }
+
+    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
+        for (list_id, mappings) in &model.extensions.data_source_mappings {
+            for (index, mapping) in mappings.iter().enumerate() {
+                let Mapping::Node(mapping) = mapping else {
+                    continue;
+                };
+                let Some(node) = model.nodes.get(&mapping.node) else {
+                    continue;
+                };
+                for (key_index, property_id) in mapping.key.iter().enumerate() {
+                    if !node.properties.contains_key(property_id) {
+                        issues.push(Issue::with_details(
+                            "invalid_node_mapping_key",
+                            format!(
+                                "Mapping key '{property_id}' is not a property of node '{}'",
+                                mapping.node
+                            ),
+                            ptr![
+                                "extensions",
+                                "data_source_mappings",
+                                list_id,
+                                index,
+                                "key",
+                                key_index
+                            ],
+                            [
+                                ("node", mapping.node.clone()),
+                                ("property", property_id.clone()),
+                            ],
+                        ));
+                    }
+                }
+            }
+        }
+    }
+}

@@ -210,6 +210,9 @@ impl ValidationSet {
                 Arc::new(node::NodePropertyPatternOneOf),
                 Arc::new(relationship::RelationshipPropertyPatternOneOf),
                 Arc::new(relationship_mapping::RelationshipMappingKey),
+                Arc::new(node_mapping::NodeMappingReferences),
+                Arc::new(relationship_mapping::RelationshipMappingReferences),
+                Arc::new(mapping::QueryMappingReferences),
                 Arc::new(length::StringLength),
                 Arc::new(node::NodeAliasDuplicate),
                 Arc::new(relationship::RelationshipAliasDuplicate),
@@ -269,6 +272,8 @@ impl ValidationSet {
         ValidationSet {
             validators: vec![
                 Arc::new(node_mapping::NodeMappingKey),
+                Arc::new(node_mapping::NodeMappingKeyProperties),
+                Arc::new(mapping::MappingColumns),
                 Arc::new(mapping::MappingDependencies),
                 Arc::new(table::TableColumnEmptyName),
                 Arc::new(table::TableColumnDuplicateName),
