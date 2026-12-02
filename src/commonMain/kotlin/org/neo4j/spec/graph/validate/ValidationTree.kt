@@ -23,11 +23,12 @@ class ValidationTree {
     private val roots = mutableListOf<Validation>()
 
     /**
-     * Build a tree of validation dependencies using [Validation.dependsOn]
+     * Build a tree of validation dependencies using [Validation.dependsOn]. A validator listed more than once, such as
+     * when combining sets that share validators, runs once, in the position it first appears.
      */
     fun build(validators: List<Validation>) {
         clear()
-        for (validation in validators) {
+        for (validation in validators.distinct()) {
             val dependencies = validation.dependsOn()
             if (dependencies.isEmpty()) {
                 roots.add(validation)

@@ -334,7 +334,8 @@ impl ValidationSet {
 
     /// The set with one more validator appended, for composing sets beyond the built-in ones.
     /// A validator that [depends on](Validation::depends_on) another carries that dependency:
-    /// name the dependency's `name()` in its set for it to run.
+    /// name the dependency's `name()` in its set for it to run. A validator whose `name()` is
+    /// already in the set is skipped when validating.
     #[must_use]
     pub fn with_validator(self, validator: impl Validation + 'static) -> ValidationSet {
         let mut validators = self.validators;
@@ -370,10 +371,15 @@ pub fn validate(model: &GraphModel, set: &ValidationSet) -> Vec<Issue> {
     let validators = &set.validators;
 
     // The roots are the validators with no dependencies; everything else only runs once the
-    // validator it depends on found no issues.
+    // validator it depends on found no issues. A validator added more than once runs once, in the
+    // position it first appears.
     let mut roots = Vec::new();
     let mut children: BTreeMap<&str, Vec<usize>> = BTreeMap::new();
+    let mut seen = std::collections::HashSet::new();
     for (index, validator) in validators.iter().enumerate() {
+        if !seen.insert(validator.name()) {
+            continue;
+        }
         let dependencies = validator.depends_on();
         if dependencies.is_empty() {
             roots.push(index);

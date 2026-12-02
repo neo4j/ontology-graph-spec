@@ -18,6 +18,7 @@ package org.neo4j.spec.graph.validate;
 
 import java.util.ArrayList;
 import java.util.LinkedHashMap;
+import java.util.LinkedHashSet;
 import java.util.List;
 import java.util.Map;
 import org.neo4j.spec.graph.model.GraphModel;
@@ -33,11 +34,12 @@ public final class ValidationTree {
     }
 
     /**
-     * Build a tree of validation dependencies using {@code Validation.dependsOn}
+     * Build a tree of validation dependencies using {@code Validation.dependsOn}. A validator listed more than once,
+     * such as when combining sets that share validators, runs once, in the position it first appears.
      */
     public void build(List<? extends Validation> validators) {
         clear();
-        for (var validation : validators) {
+        for (var validation : new LinkedHashSet<>(validators)) {
             List<Validation> dependencies = validation.dependsOn();
             if (dependencies.isEmpty()) {
                 this.roots.add(validation);
