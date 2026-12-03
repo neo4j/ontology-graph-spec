@@ -71,7 +71,8 @@ class GraphSpecDataModelV3Migration :
                 mapping.containsKey("node") -> "node" to schemaMapOf(
                     "node" to refOf(mapping.string("node")),
                     "tableName" to mapping.literal("table"),
-                    "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties"))
+                    "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties")),
+                    MAPPING_FILTER to fileFilter(mapping)
                 )
                 mapping.containsKey("relationship") -> {
                     val relId = findRelationshipId(relationships, mapping) ?: return@mapNotNull null
@@ -81,7 +82,8 @@ class GraphSpecDataModelV3Migration :
                         "fromMappings" toNotEmpty
                             convertEntityMap(mapping.map("from_node").mapOfMapsOrNull("properties")),
                         "toMappings" toNotEmpty convertEntityMap(mapping.map("to_node").mapOfMapsOrNull("properties")),
-                        "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties"))
+                        "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties")),
+                        MAPPING_FILTER to fileFilter(mapping)
                     )
                 }
                 else -> error("Invalid mapping type, must be node or relationship.")
@@ -94,6 +96,11 @@ class GraphSpecDataModelV3Migration :
             "relationshipMappings" to relationshipMappings.map { it.second }
         )
     }
+
+    /**
+     * The file filter kept as custom data on a mapping, if any.
+     */
+    private fun fileFilter(mapping: SchemaMap): SchemaMap? = mapping.mapOrNull("custom")?.mapOrNull(FILE_FILTER)
 
     internal fun convertExtensions(schema: SchemaMap): SchemaMap = schemaMapOf(
         "nodeKeyProperties" to convertMappingKeyProperties(schema, "node"),
@@ -493,6 +500,9 @@ class GraphSpecDataModelV3Migration :
     }
 
     companion object {
+        private const val FILE_FILTER = DataModelV3GraphSpecMigration.FILE_FILTER
+        private const val MAPPING_FILTER = DataModelV3GraphSpecMigration.MAPPING_FILTER
+
         private fun type(string: String?): String? = when (string?.uppercase()) {
             "LOCAL DATETIME" -> "localdatetime"
             "ZONED DATETIME" -> "datetime"
