@@ -17,6 +17,7 @@
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral
+import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.SchemaNull
 import org.neo4j.spec.graph.codec.schema.schemaListOf
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
@@ -507,23 +508,18 @@ class GraphSpecDataModelV3MigrationTest {
 
         val converted = migration.convertProperties(properties).associateBy { it.string("\$id") }
 
-        assertEquals("float", converted.getValue("float32").map("type").string("type"))
-        assertEquals("integer", converted.getValue("integer8").map("type").string("type"))
-        assertEquals("integer", converted.getValue("integer16").map("type").string("type"))
-        assertEquals("integer", converted.getValue("integer32").map("type").string("type"))
-        assertEquals("string", converted.getValue("uuid").map("type").string("type"))
+        fun Map<String, SchemaMap>.scalarType(key: String) = getValue(key).map("type").string("type")
+        fun Map<String, SchemaMap>.listType(key: String) = getValue(key).map("type").map("items").string("type")
 
-        assertEquals(
-            mapOf(
-                "listFloat32" to "float",
-                "listInteger8" to "integer",
-                "listInteger16" to "integer",
-                "listInteger32" to "integer"
-            ),
-            listOf("listFloat32", "listInteger8", "listInteger16", "listInteger32").associateWith { id ->
-                converted.getValue(id).map("type").map("items").string("type")
-            }
-        )
+        assertEquals("float", converted.scalarType("float32"))
+        assertEquals("integer", converted.scalarType("integer8"))
+        assertEquals("integer", converted.scalarType("integer16"))
+        assertEquals("integer", converted.scalarType("integer32"))
+        assertEquals("string", converted.scalarType("uuid"))
+        assertEquals("float", converted.listType("listFloat32"))
+        assertEquals("integer", converted.listType("listInteger8"))
+        assertEquals("integer", converted.listType("listInteger16"))
+        assertEquals("integer", converted.listType("listInteger32"))
     }
 
     @Test
