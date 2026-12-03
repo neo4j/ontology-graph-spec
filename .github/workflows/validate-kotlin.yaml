@@ -65,3 +65,19 @@ jobs:
       - name: Run Java Spec Tests
         if: steps.kotlin.outputs.changed == 'true'
         run: ./gradlew :spec-tests-java:test -Pogs.artifact=java --no-daemon
+
+      - name: Setup Node.js
+        if: steps.kotlin.outputs.changed == 'true'
+        uses: actions/setup-node@820762786026740c76f36085b0efc47a31fe5020 # v7
+        with:
+          node-version: '24'
+          package-manager-cache: false
+
+      # The spec tests against the local JS build, which the runner installs from build/dist/js/productionLibrary
+      - name: Run JS Spec Tests
+        if: steps.kotlin.outputs.changed == 'true'
+        run: |
+          ./gradlew jsNodeProductionLibraryDistribution --no-daemon
+          cd spec-tests/runners/js
+          npm ci
+          npm test
