@@ -454,6 +454,7 @@ final class ModelCodec {
             put(node, "key", mapping.getKey(), List.of(), ModelCodec::strings);
             put(node, "depends_on", mapping.getDependsOn(), "", ModelCodec::text);
             put(node, "id", mapping.getId(), "", ModelCodec::text);
+            put(node, "custom", mapping.getCustom(), Map.of(), ModelCodec::custom);
         } else if (value instanceof QueryMapping) {
             QueryMapping mapping = (QueryMapping) value;
             node.put("type", MappingType.QUERY);
@@ -474,6 +475,7 @@ final class ModelCodec {
             put(node, "key", mapping.getKey(), List.of(), ModelCodec::strings);
             put(node, "depends_on", mapping.getDependsOn(), "", ModelCodec::text);
             put(node, "id", mapping.getId(), "", ModelCodec::text);
+            put(node, "custom", mapping.getCustom(), Map.of(), ModelCodec::custom);
         } else {
             throw new IllegalArgumentException(
                     "Unsupported mapping " + value.getClass().getName());
@@ -869,6 +871,7 @@ final class ModelCodec {
                     fields.strings("key", builder::key);
                     fields.string("depends_on", builder::dependsOn);
                     fields.string("id", builder::id);
+                    fields.custom(builder::custom);
                     return builder.build();
                 }
                 case MappingType.QUERY: {
@@ -890,6 +893,7 @@ final class ModelCodec {
                     fields.strings("key", builder::key);
                     fields.string("depends_on", builder::dependsOn);
                     fields.string("id", builder::id);
+                    fields.custom(builder::custom);
                     return builder.build();
                 }
                 default:

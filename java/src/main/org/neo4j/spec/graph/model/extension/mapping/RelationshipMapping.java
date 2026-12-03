@@ -21,9 +21,10 @@ import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.neo4j.spec.graph.model.extension.CustomExtensions;
 
 /** Maps rows of a table to relationships. */
-public final class RelationshipMapping implements Mapping {
+public final class RelationshipMapping implements Mapping, CustomExtensions {
     private String relationship;
 
     private String table;
@@ -44,6 +45,8 @@ public final class RelationshipMapping implements Mapping {
 
     private String id;
 
+    private final Map<String, Object> custom;
+
     private RelationshipMapping(Builder builder) {
         this.relationship = builder.relationship;
         this.table = builder.table;
@@ -55,6 +58,7 @@ public final class RelationshipMapping implements Mapping {
         this.key = builder.key;
         this.dependsOn = builder.dependsOn;
         this.id = builder.id;
+        this.custom = builder.custom;
     }
 
     public static Builder builder(String relationship, String table, TargetMapping fromNode, TargetMapping toNode) {
@@ -135,6 +139,12 @@ public final class RelationshipMapping implements Mapping {
         this.id = value;
     }
 
+    /** User-defined arbitrary data. */
+    @Override
+    public Map<String, Object> getCustom() {
+        return this.custom;
+    }
+
     @Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -149,19 +159,21 @@ public final class RelationshipMapping implements Mapping {
                 && Objects.equals(mode, that.mode)
                 && Objects.equals(key, that.key)
                 && Objects.equals(dependsOn, that.dependsOn)
-                && Objects.equals(id, that.id);
+                && Objects.equals(id, that.id)
+                && Objects.equals(custom, that.custom);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(relationship, table, fromNode, toNode, matchLabel, properties, mode, key, dependsOn, id);
+        return Objects.hash(
+                relationship, table, fromNode, toNode, matchLabel, properties, mode, key, dependsOn, id, custom);
     }
 
     @Override
     public String toString() {
         return "RelationshipMapping(relationship=" + relationship + ", table=" + table + ", fromNode=" + fromNode
                 + ", toNode=" + toNode + ", matchLabel=" + matchLabel + ", properties=" + properties + ", mode=" + mode
-                + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id + ")";
+                + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id + ", custom=" + custom + ")";
     }
 
     public static final class Builder {
@@ -175,6 +187,7 @@ public final class RelationshipMapping implements Mapping {
         private List<String> key = new ArrayList<>();
         private String dependsOn = "";
         private String id = "";
+        private Map<String, Object> custom = new LinkedHashMap<>();
 
         private Builder(String relationship, String table, TargetMapping fromNode, TargetMapping toNode) {
             this.relationship = relationship;
@@ -230,6 +243,11 @@ public final class RelationshipMapping implements Mapping {
 
         public Builder id(String id) {
             this.id = id;
+            return this;
+        }
+
+        public Builder custom(Map<String, Object> custom) {
+            this.custom = custom;
             return this;
         }
 

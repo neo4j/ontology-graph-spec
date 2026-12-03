@@ -17,6 +17,7 @@
 
 //! Mappings from data source tables to the graph, used for importing.
 
+use super::custom::CustomValue;
 use super::de::string_lenient;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
@@ -104,6 +105,9 @@ pub struct NodeMapping {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[serde(deserialize_with = "string_lenient")]
     pub id: String,
+    /// User-defined arbitrary data.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub custom: IndexMap<String, CustomValue>,
 }
 
 /// Maps rows of a table to relationships.
@@ -142,6 +146,9 @@ pub struct RelationshipMapping {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[serde(deserialize_with = "string_lenient")]
     pub id: String,
+    /// User-defined arbitrary data.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub custom: IndexMap<String, CustomValue>,
 }
 
 /// Maps the results of a query run against a table.

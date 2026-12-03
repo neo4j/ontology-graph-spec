@@ -164,6 +164,7 @@ Maps rows of a table to nodes.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
 there is no dependency.
 | `id` | string | No | Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
+| `custom` | map | No | User-defined arbitrary data.
 |===
 
 == Relationship mapping
@@ -187,6 +188,7 @@ created.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
 there is no dependency.
 | `id` | string | No | Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
+| `custom` | map | No | User-defined arbitrary data.
 |===
 
 == Query mapping

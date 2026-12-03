@@ -275,6 +275,8 @@ var MappingModeValues = []MappingMode{
 
 // Maps rows of a table to nodes.
 type MappingNode struct {
+	// User-defined arbitrary data.
+	Custom *map[string]any `json:"custom,omitempty"`
 	// Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency.
 	DependsOn *string `json:"depends_on,omitempty"`
 	// Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
@@ -567,6 +569,8 @@ func (v MappingQuery) MarshalJSON() ([]byte, error) {
 
 // Maps rows of a table to relationships.
 type MappingRelationship struct {
+	// User-defined arbitrary data.
+	Custom *map[string]any `json:"custom,omitempty"`
 	// Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency.
 	DependsOn *string `json:"depends_on,omitempty"`
 	// How the start node of the relationship is matched.

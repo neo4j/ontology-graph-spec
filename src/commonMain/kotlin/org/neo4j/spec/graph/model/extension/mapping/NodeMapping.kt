@@ -18,6 +18,8 @@ package org.neo4j.spec.graph.model.extension.mapping
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
+import org.neo4j.spec.graph.model.extension.CustomExtensions
+import org.neo4j.spec.graph.model.extension.custom.CustomMapSerializer
 import org.neo4j.spec.graph.schema.Description
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
@@ -49,5 +51,9 @@ data class NodeMapping @JvmOverloads constructor(
     @Description(
         "Optional id of this mapping, so other mappings in the same list can reference it in depends_on."
     )
-    var id: String = ""
-) : Mapping
+    var id: String = "",
+    @Description("User-defined arbitrary data.")
+    @Serializable(with = CustomMapSerializer::class)
+    override val custom: MutableMap<String, Any> = mutableMapOf()
+) : Mapping,
+    CustomExtensions
