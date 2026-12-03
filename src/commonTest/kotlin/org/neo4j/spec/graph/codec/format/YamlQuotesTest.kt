@@ -89,4 +89,48 @@ class YamlQuotesTest {
     fun `marks quoted values after anchors and tags`() {
         assertEquals("a: &x \"${m}b\"\nc: !!str '${m}d'", markQuotedScalars("a: &x \"b\"\nc: !!str 'd'"))
     }
+
+    @Test
+    fun `quotes plain negative numbers without the marker`() {
+        assertEquals("a: \"-5\"\nb: \"-1.5e-3\" # c", markQuotedScalars("a: -5\nb: -1.5e-3 # c"))
+        assertEquals("list:\n  - \"-2.5E2\"\n  - \"-0.5\"", markQuotedScalars("list:\n  - -2.5E2\n  - -0.5"))
+        assertEquals("a: [\"-1\", 2, \"-3e2\"]", markQuotedScalars("a: [-1, 2, -3e2]"))
+        assertEquals("a: { x: \"-1.5\", y: \"-2\" }", markQuotedScalars("a: { x: -1.5, y: -2 }"))
+        assertEquals("- x: \"-5\"\n  y: 1", markQuotedScalars("- x: -5\n  y: 1"))
+    }
+
+    @Test
+    fun `quotes other plain scalars starting with a dash without the marker`() {
+        assertEquals("a: \"-5 apples\"\nb: \"-x\"", markQuotedScalars("a: -5 apples\nb: -x"))
+        assertEquals("\"-key\": [\"-x\", \"-y\"]", markQuotedScalars("-key: [-x, -y]"))
+        assertEquals("a: \"-say \\\"hi\\\" \\\\ x\"", markQuotedScalars("a: -say \"hi\" \\ x"))
+    }
+
+    @Test
+    fun `leaves sequence indicators and document markers`() {
+        for (yaml in listOf("---\na: 1", "- a\n-\n  b", "a: x-5")) {
+            assertEquals(yaml, markQuotedScalars(yaml))
+        }
+    }
+
+    @Test
+    fun `leaves negative numbers in multi-line strings`() {
+        val literal = "note: |\n  min: -10\n  - -5\n  -2.5e3\nnext: -1"
+        assertEquals("note: |\n  min: -10\n  - -5\n  -2.5e3\nnext: \"-1\"", markQuotedScalars(literal))
+        val folded = "a:\n  - >-\n    -5\n    b: -6\n  - -7"
+        assertEquals("a:\n  - >-\n    -5\n    b: -6\n  - \"-7\"", markQuotedScalars(folded))
+        val quoted = "a: \"from\n  b: -5\n  - -6\"\nc: 'x\n  -7'"
+        assertEquals("a: \"${m}from\n  b: -5\n  - -6\"\nc: '${m}x\n  -7'", markQuotedScalars(quoted))
+        val plain = "a: hello\n  -5\n  - -6\nb: 1"
+        assertEquals(plain, markQuotedScalars(plain))
+    }
+
+    @Test
+    fun `quotes the whole of a multi-line plain scalar starting with a dash`() {
+        val yaml = "a: -5\n  apples\n\n  more # c\nb:\n  - -1\n    \"x\"\n  - -2\nc: -3\n\n# comment\nd: 1"
+        assertEquals(
+            "a: \"-5\n  apples\n\n  more\" # c\nb:\n  - \"-1\n    \\\"x\\\"\"\n  - \"-2\"\nc: \"-3\"\n\n# comment\nd: 1",
+            markQuotedScalars(yaml)
+        )
+    }
 }

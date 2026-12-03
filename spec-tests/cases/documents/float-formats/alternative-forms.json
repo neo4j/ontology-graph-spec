@@ -1,0 +1,66 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
+  "version": "1",
+  "id": "float-formats",
+  "name": "Float formats",
+  "description": "Floats from 0.001 up to but not including 10 million, which every library writes the same way.",
+  "nodes": {
+    "thing": {
+      "labels": { "identifier": "Thing" },
+      "properties": {
+        "location": { "type": "POINT" },
+        "embedding": { "type": "VECTOR<FLOAT32>", "dimension": 4 }
+      },
+      "extensions": {
+        "indexes": {
+          "thing-location-point": {
+            "type": "POINT",
+            "labels": ["Thing"],
+            "properties": ["location"],
+            "options": {
+              "type": "POINT",
+              "spatial.cartesian.min": [-9999999.5, 1e-3],
+              "spatial.cartesian.max": [2.5E3, 1e2],
+              "spatial.wgs-84.min": [-1.8e2, -90],
+              "spatial.wgs-84.max": [1.8e2, 9E1]
+            }
+          },
+          "thing-embedding-vector": {
+            "type": "VECTOR",
+            "labels": ["Thing"],
+            "properties": ["embedding"],
+            "options": {
+              "type": "VECTOR",
+              "vector.default_search_expansion_factor": 1e-1
+            }
+          }
+        },
+        "display": { "x": 1.2345e3, "y": -2.5e-2 },
+        "custom": {
+          "acme": {
+            "just_below_ten_million": 9999999.5,
+            "negative_large": -9999999.25,
+            "smallest": 1e-3,
+            "negative_small": -1.5E-3,
+            "upper_exponent": 2.5E0,
+            "negative_exponent": -2.5e-1,
+            "repeating": 0.30000000000000004,
+            "list": [2.5e-1, -1e-3, 0.5]
+          }
+        }
+      }
+    },
+    "whole": {
+      "labels": { "identifier": "Whole" },
+      "extensions": {
+        "display": { "x": 100, "y": 0 }
+      }
+    },
+    "small": {
+      "labels": { "identifier": "Small" },
+      "extensions": {
+        "display": { "x": 9999999, "y": 1e-3 }
+      }
+    }
+  }
+}
