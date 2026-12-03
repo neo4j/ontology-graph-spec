@@ -517,9 +517,21 @@ class GraphSpecDataModelV3Migration :
             )
             propertyType != null && propertyType.startsWith("LIST") -> schemaMapOf(
                 "type" to "array",
-                "items" to schemaMapOf("type" to type(propertyType.removePrefix("LIST<").removeSuffix(">")))
+                "items" to schemaMapOf("type" to scalarType(propertyType.removePrefix("LIST<").removeSuffix(">")))
             )
-            else -> schemaMapOf("type" to type(propertyType))
+            else -> schemaMapOf("type" to scalarType(propertyType))
+        }
+
+        /**
+         * The data model has no scalar FLOAT32, INTEGER8, INTEGER16, INTEGER32 or UUID, and no lists of them.
+         * Widen them to the closest data model type. Vector element types use [type] instead: the data
+         * model supports all of those.
+         */
+        private fun scalarType(string: String?): String? = when (string?.uppercase()) {
+            "FLOAT32" -> "float"
+            "INTEGER8", "INTEGER16", "INTEGER32" -> "integer"
+            "UUID" -> "string"
+            else -> type(string)
         }
 
         private fun constraintType(name: String): String = when (name) {

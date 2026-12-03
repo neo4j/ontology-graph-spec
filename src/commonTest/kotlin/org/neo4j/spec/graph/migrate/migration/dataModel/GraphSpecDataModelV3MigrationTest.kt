@@ -492,6 +492,56 @@ class GraphSpecDataModelV3MigrationTest {
     }
 
     @Test
+    fun `convertProperties widens types the data model does not support`() {
+        val properties = mapOf(
+            "float32" to schemaMapOf("token" to "f32", "type" to "FLOAT32"),
+            "integer8" to schemaMapOf("token" to "i8", "type" to "INTEGER8"),
+            "integer16" to schemaMapOf("token" to "i16", "type" to "INTEGER16"),
+            "integer32" to schemaMapOf("token" to "i32", "type" to "INTEGER32"),
+            "uuid" to schemaMapOf("token" to "uuid", "type" to "UUID"),
+            "listFloat32" to schemaMapOf("token" to "lf32", "type" to "LIST<FLOAT32>"),
+            "listInteger8" to schemaMapOf("token" to "li8", "type" to "LIST<INTEGER8>"),
+            "listInteger16" to schemaMapOf("token" to "li16", "type" to "LIST<INTEGER16>"),
+            "listInteger32" to schemaMapOf("token" to "li32", "type" to "LIST<INTEGER32>")
+        )
+
+        val converted = migration.convertProperties(properties).associateBy { it.string("\$id") }
+
+        assertEquals("float", converted.getValue("float32").map("type").string("type"))
+        assertEquals("integer", converted.getValue("integer8").map("type").string("type"))
+        assertEquals("integer", converted.getValue("integer16").map("type").string("type"))
+        assertEquals("integer", converted.getValue("integer32").map("type").string("type"))
+        assertEquals("string", converted.getValue("uuid").map("type").string("type"))
+
+        assertEquals(
+            mapOf(
+                "listFloat32" to "float",
+                "listInteger8" to "integer",
+                "listInteger16" to "integer",
+                "listInteger32" to "integer"
+            ),
+            listOf("listFloat32", "listInteger8", "listInteger16", "listInteger32").associateWith { id ->
+                converted.getValue(id).map("type").map("items").string("type")
+            }
+        )
+    }
+
+    @Test
+    fun `convertProperties keeps vector element types the data model supports`() {
+        val vectorTypes = listOf("VECTOR<FLOAT32>", "VECTOR<INTEGER8>", "VECTOR<INTEGER16>", "VECTOR<INTEGER32>")
+        val properties = vectorTypes.associateWith { type ->
+            schemaMapOf("token" to type, "type" to type, "dimension" to 4)
+        }
+
+        val converted = migration.convertProperties(properties).associateBy { it.string("\$id") }
+
+        for (type in vectorTypes) {
+            val itemType = type.removePrefix("VECTOR<").removeSuffix(">").lowercase()
+            assertEquals(itemType, converted.getValue(type).map("type").map("items").string("type"))
+        }
+    }
+
+    @Test
     fun `convertVisualisation transforms coordinates correctly`() {
         val schema = schemaMapOf(
             "nodes" to schemaMapOf(
