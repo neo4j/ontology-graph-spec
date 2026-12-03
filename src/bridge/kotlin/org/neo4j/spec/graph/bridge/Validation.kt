@@ -60,7 +60,7 @@ internal fun validateContent(content: String, sets: String): String {
         validationLabelsToSet.getOrElse(label) {
             throw IllegalArgumentException("unknown validation type: $label")
         }
-    }.distinct()
+    }
     val validation = ValidationTree().also { it.build(validators) }
 
     val graphModel = GraphSpec.Json.decodeFromString(content)

@@ -1,0 +1,166 @@
+# The same document as explicit.yaml with every null written as ~.
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+version: "1"
+id: nulls-and-empties
+name: Nulls and empties
+description: "Null, empty and default values, which mean the same as leaving the field out."
+nodes:
+  person:
+    label: ~
+    labels:
+      identifier: Person
+      implied: []
+      optional: []
+      extensions:
+        custom: {}
+    properties:
+      name:
+        type: STRING
+        dimension: ~
+        must_exist: ~
+        unique: ~
+        key: ~
+        name: ~
+        aliases: []
+        one_of: []
+        extensions:
+          custom: {}
+      embedding:
+        type: "VECTOR<FLOAT32>"
+        dimension: ~
+        extensions: {}
+      notes:
+        type: ANY
+    constraints:
+      person-name-exists:
+        type: EXISTS
+        properties: [name]
+        name: ~
+        extensions:
+          custom: {}
+    extensions:
+      indexes:
+        person-name-fulltext:
+          type: FULLTEXT
+          labels: [Person]
+          properties: [name]
+          name: ~
+          custom: {}
+          options:
+            type: FULLTEXT
+            fulltext.analyzer: ~
+        person-embedding-vector:
+          type: VECTOR
+          labels: [Person]
+          properties: [embedding]
+          options:
+            type: VECTOR
+            vector.dimensions: ~
+            vector.default_search_expansion_factor: ~
+      display:
+        x: 1
+        y: 2
+        colour: ~
+        custom: {}
+      custom: {}
+    aliases: []
+  untagged:
+    label: ~
+    labels:
+      identifier: ~
+      extensions: {}
+    properties: {}
+    constraints: {}
+    extensions:
+      indexes: {}
+      display: ~
+    description: A node with no labels.
+relationships:
+  knows:
+    type: KNOWS
+    from:
+      node: person
+      count: ~
+      min_count: ~
+      max_count: ~
+    to:
+      node: person
+      count: ~
+      min_count: ~
+      max_count: ~
+    properties:
+      since:
+        type: DATE
+        name: ~
+    constraints:
+      knows-since-exists:
+        type: EXISTS
+        properties: [since]
+        name: ~
+        extensions:
+          custom: {}
+    extensions:
+      indexes:
+        knows-since-range:
+          type: RANGE
+          properties: [since]
+          options: ~
+          name: ~
+          custom: {}
+      custom: {}
+    aliases: []
+  follows:
+    type: FOLLOWS
+    from: { node: person }
+    to: { node: person }
+    properties: {}
+    constraints: {}
+    extensions:
+      indexes: {}
+      custom: {}
+    aliases: []
+extensions:
+  data_source_tables:
+    people:
+      source: local
+      columns:
+        - name: name
+          supported: []
+          dimension: ~
+          custom: {}
+      primary_keys: []
+      foreign_keys: {}
+      custom: {}
+    friendships:
+      source: local
+      columns: []
+      foreign_keys:
+        friendships-people:
+          columns: [name]
+          references:
+            table: people
+            columns: []
+  data_source_mappings:
+    load:
+      - type: NODE
+        node: person
+        table: people
+        properties:
+          name: { column: name }
+        mode: MERGE
+        match_label: ~
+        key: []
+        depends_on: ""
+      - type: RELATIONSHIP
+        relationship: knows
+        table: people
+        from_node:
+          properties: {}
+        to_node:
+          properties: {}
+        match_label: ~
+        properties: {}
+        mode: MERGE
+        key: []
+        depends_on: ""
+  custom: {}

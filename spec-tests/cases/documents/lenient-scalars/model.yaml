@@ -1,0 +1,49 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+version: "1"
+id: "lenient-scalars"
+name: "2024"
+description: "1.5"
+nodes:
+  item:
+    labels:
+      identifier: "Item"
+    properties:
+      code: { type: "STRING", description: "2024", one_of: ["2024", "1.5", "true", "false", "-5"] }
+      sku: { type: "STRING", pattern: "007" }
+      embedding: { type: "VECTOR<FLOAT32>", dimension: 4 }
+    extensions:
+      display:
+        x: 2024
+        y: 12.5
+  "2024":
+    labels:
+      identifier: "Year"
+    properties:
+      year: { type: "STRING" }
+relationships:
+  "in-year":
+    type: "IN_YEAR"
+    from: { node: "item", min_count: 1, max_count: 3 }
+    to: { node: "2024", count: 2 }
+extensions:
+  data_source_tables:
+    items:
+      source: "local"
+      columns:
+        - name: "2024"
+        - name: "1.5"
+        - name: "true"
+        - name: "007"
+        - name: "1e3"
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "item"
+        table: "items"
+        properties:
+          code: { column: "2024" }
+      - type: "NODE"
+        node: "2024"
+        table: "items"
+        properties:
+          year: { column: "1.5" }

@@ -282,7 +282,12 @@ public final class JsonFormat implements Format {
             return new SchemaMap(content, "");
         }
         if (node.isFloatingPointNumber()) {
-            BigDecimal decimal = node.isBigDecimal() ? node.decimalValue() : BigDecimal.valueOf(node.doubleValue());
+            // A float keeps its own shortest digits, widened to a double 0.1 would be 0.10000000149011612
+            BigDecimal decimal = node.isBigDecimal()
+                    ? node.decimalValue()
+                    : node.isFloat()
+                            ? new BigDecimal(Float.toString(node.floatValue()))
+                            : BigDecimal.valueOf(node.doubleValue());
             decimal = decimal.signum() == 0 ? BigDecimal.ZERO : decimal.stripTrailingZeros();
             return new SchemaLiteral(decimal.toPlainString(), "", false);
         }

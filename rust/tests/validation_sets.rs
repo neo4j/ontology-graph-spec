@@ -432,6 +432,31 @@ fn dependent_validators_are_skipped_when_their_dependency_finds_issues() {
 }
 
 #[test]
+fn validator_added_more_than_once_runs_once() {
+    struct Repeated;
+    impl ontology_graph_spec::Validation for Repeated {
+        fn name(&self) -> &'static str {
+            "RelationshipKeyOverlap"
+        }
+        fn validate(&self, _: &GraphModel, issues: &mut Vec<Issue>) {
+            issues.push(Issue::new("repeated", "repeated", "/"));
+        }
+    }
+    let set = ValidationSet::core()
+        .with_validator(Repeated)
+        .with_validator(Repeated);
+    let issues = model("{}").validate(&set);
+    assert_eq!(
+        codes_and_paths(&issues),
+        [("repeated".to_owned(), "/".to_owned())]
+    );
+
+    // A validator already in the set by name keeps its place and the later one is skipped.
+    let issues = model("{}").validate(&ValidationSet::all().with_validator(Repeated));
+    assert!(issues.is_empty(), "{issues:?}");
+}
+
+#[test]
 fn all_covers_every_set() {
     // The union of every set flags issues from each of them on one model.
     let issues = model(

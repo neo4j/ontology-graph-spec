@@ -11,3 +11,19 @@ The libraries read, write, validate and migrate models, for tools that work with
 The JVM, JavaScript/TypeScript and Go libraries are built from the same Kotlin code, so validation and migration behave
 the same on every platform. The Rust library is a native implementation of the same format and the same validators,
 running the same spec tests. To try one, see xref:getting-started.adoc[].
+
+== Numbers
+
+Every library reads and writes the same numbers, but in a few edge cases they don't write them with the same text or
+don't read the same spellings:
+
+* Floats from 0.001 up to 10 million are written the same way by every library, for example `0.001`, `1234.5` and
+`9999999.5`, except that YAML drops the `.0` of a whole float (`100`).
+* Floats of 10 million or more, or below 0.001, are written in scientific notation by the JVM (Kotlin), Go and Rust
+libraries (`1.2345678E7`, `1.0E-4`), as plain digits by the JavaScript library (`12345678`, `0.0001`) and the native Java
+library, which also spells out very large numbers in full. Any of these is read back as the same number.
+* Integers outside the signed 64-bit range may be read as floats and lose precision. In JavaScript every number is a 64-bit float, so
+integers beyond ±9007199254740991 (2^53^ − 1) lose precision too.
+* Custom extension values have no declared type, so a whole float written to YAML (`100`) is read back as an integer.
+* Numbers written as quoted strings in YAML (`dimension: "4"`) are read as numbers by the JVM, JavaScript and Go
+libraries but rejected by the Rust library.

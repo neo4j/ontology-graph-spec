@@ -17,6 +17,7 @@
 package org.neo4j.spec.graph.validate
 
 import org.neo4j.spec.graph.model.GraphModel
+import org.neo4j.spec.graph.model.node.Node
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFailsWith
@@ -132,6 +133,24 @@ class ValidationTreeTest {
 
         assertEquals(0, v1.callCount)
         assertEquals(1, v2.callCount)
+    }
+
+    @Test
+    fun `combined sets that share validators report each issue once`() {
+        val model = GraphModel(
+            version = "1.0",
+            id = "test",
+            nodes = mutableMapOf("person" to Node(aliases = mutableListOf("p", "p")))
+        )
+
+        val core = model.validate(Validations.core)
+        val doubleCore = model.validate(Validations.core + Validations.core)
+        val combined = model.validate(Validations.core + Validations.all)
+
+        assertTrue(core.isNotEmpty())
+        assertEquals(core, doubleCore)
+        assertEquals(core, combined.take(core.size))
+        assertEquals(combined, combined.distinct())
     }
 
     @Test

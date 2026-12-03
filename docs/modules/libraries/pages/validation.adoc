@@ -23,7 +23,8 @@ constraint.
 | All | Running every built-in check.
 |===
 
-Combine sets to check a model against more than one, such as Core and Labelled.
+Combine sets to check a model against more than one, such as Core and Labelled. A validator in more than one of the
+combined sets runs once, so each issue is reported once.
 
 A validator can depend on others, and only runs when they found no issues. This avoids a cascade of issues from a single
 mistake, but means fixing an issue can reveal new ones.
