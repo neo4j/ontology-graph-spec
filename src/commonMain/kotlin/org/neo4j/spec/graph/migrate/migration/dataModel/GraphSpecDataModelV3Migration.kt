@@ -64,7 +64,12 @@ class GraphSpecDataModelV3Migration :
                     "indexes" to indexes
                 )
             ),
-            "graphSchemaExtensionsRepresentation" to convertExtensions(schema, sharedPropertyKeys, nodeLabels),
+            "graphSchemaExtensionsRepresentation" to
+                convertExtensions(schema, sharedPropertyKeys, nodeLabels).also { extensions ->
+                    vectorIndexConfigsFromIndexOptions(indexes).takeIf { it.isNotEmpty() }?.let {
+                        extensions["vectorIndexConfigurations"] = it
+                    }
+                },
             "graphMappingRepresentation" to convertGraphMapping(schema, sharedPropertyKeys, nodeLabels),
             "configurations" to schemaMapOf("idsToIgnore" to emptyList<String>())
         )
@@ -146,6 +151,23 @@ class GraphSpecDataModelV3Migration :
         "relationshipKeyProperties" toNotEmpty
             convertMappingKeyProperties(schema, "relationship", sharedPropertyKeys, nodeLabels)
     )
+
+    internal fun vectorIndexConfigsFromIndexOptions(indexes: List<SchemaMap>): List<SchemaMap> =
+        indexes.filter { it.stringOrNull("indexType")?.lowercase() == "vector" }.mapNotNull { index ->
+            val options = index.mapOrNull("options") ?: return@mapNotNull null
+            val config = graphSpecOptionByVectorIndexConfigKey.entries.mapNotNull { (dataModelKey, graphSpecKey) ->
+                options.literalOrNull(graphSpecKey)?.let { dataModelKey to it }
+            }
+            if (config.isEmpty()) {
+                return@mapNotNull null
+            }
+            for (graphSpecKey in graphSpecOptionByVectorIndexConfigKey.values) {
+                options.remove(graphSpecKey)
+            }
+            schemaMapOf("index" to refOf(index.id())).also { restored ->
+                config.forEach { (key, value) -> restored[key] = value }
+            }
+        }
 
     internal fun convertMappingKeyProperties(
         schema: SchemaMap,
