@@ -523,9 +523,8 @@ class GraphSpecDataModelV3Migration :
         }
 
         /**
-         * The data model has no scalar FLOAT32, INTEGER8, INTEGER16, INTEGER32 or UUID, and no lists of them.
-         * Widen them to the closest data model type. Vector element types use [type] instead: the data
-         * model supports all of those.
+         * Some scalar types are not supported in data model. To ensure the data model output is still valid,
+         * map them to the closest data model type.
          */
         private fun scalarType(string: String?): String? = when (string?.uppercase()) {
             "FLOAT32" -> "float"
