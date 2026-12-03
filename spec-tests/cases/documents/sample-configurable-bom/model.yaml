@@ -21,8 +21,8 @@ nodes:
         name: "description_Product_exists"
     extensions:
       display:
-        x: -160
-        y: -70
+        x: -160.0
+        y: -70.0
     description: "A configurable end product whose bill of materials is not fixed until a variant is resolved. The root of the configurable structure and the anchor every resolution query starts from."
   Assembly:
     labels:
@@ -42,8 +42,8 @@ nodes:
         name: "description_Assembly_exists"
     extensions:
       display:
-        x: -55
-        y: 70
+        x: -55.0
+        y: 70.0
     description: "A reusable sub-assembly that groups fixed parts and further configuration decisions. An assembly may sit directly beneath the product, or be offered as one of the options of a configuration group — in which case selecting it also brings in every decision nested beneath it."
   ConfigGroup:
     labels:
@@ -72,8 +72,8 @@ nodes:
         name: "description_ConfigGroup_exists"
     extensions:
       display:
-        x: 55
-        y: -70
+        x: 55.0
+        y: -70.0
     description: "A single configuration decision: a named set of interchangeable options, exactly one of which is chosen for any given variant. Configuration groups are where constraints are applied during resolution, and an unresolved group is what makes a variant incomplete."
   Part:
     labels:
@@ -107,8 +107,8 @@ nodes:
         name: "weight_Part_exists"
     extensions:
       display:
-        x: 160
-        y: 70
+        x: 160.0
+        y: 70.0
     description: "A procured or manufactured component that is not decomposed further in this reference ontology. Parts are the leaves of a resolved bill of materials and the only nodes that carry cost and weight, so every rollup is a sum over the parts a variant reaches."
     aliases:
       - "Component"

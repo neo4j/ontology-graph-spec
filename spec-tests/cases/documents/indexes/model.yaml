@@ -49,32 +49,32 @@ nodes:
           options:
             type: "POINT"
             spatial.cartesian.min:
-              - 0
-              - 0
+              - 0.0
+              - 0.0
             spatial.cartesian.max:
               - 5000.5
-              - 2500
+              - 2500.0
             "spatial.cartesian-3d.min":
-              - 0
-              - 0
-              - 0
+              - 0.0
+              - 0.0
+              - 0.0
             "spatial.cartesian-3d.max":
               - 5000.5
-              - 2500
+              - 2500.0
               - 100.25
             "spatial.wgs-84.min":
-              - 0
+              - 0.0
               - 40.5
             "spatial.wgs-84.max":
-              - 10
-              - 60
+              - 10.0
+              - 60.0
             "spatial.wgs-84-3d.min":
-              - 0
+              - 0.0
               - 40.5
-              - 0
+              - 0.0
             "spatial.wgs-84-3d.max":
-              - 10
-              - 60
+              - 10.0
+              - 60.0
               - 4807.8
           name: "place_location"
         "place-embedding-vector":
@@ -133,11 +133,11 @@ relationships:
           options:
             type: "POINT"
             "spatial.wgs-84.min":
-              - 0
-              - 40
+              - 0.0
+              - 40.0
             "spatial.wgs-84.max":
-              - 10
-              - 60
+              - 10.0
+              - 60.0
         "visited-embedding-vector":
           type: "VECTOR"
           properties: ["embedding"]
@@ -145,7 +145,7 @@ relationships:
             type: "VECTOR"
             vector.dimensions: 3
             vector.similarity_function: "euclidean"
-            vector.default_search_expansion_factor: 2
+            vector.default_search_expansion_factor: 2.0
         "visited-lookup":
           type: "LOOKUP"
           properties: []

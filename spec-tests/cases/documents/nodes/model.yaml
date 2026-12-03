@@ -21,7 +21,7 @@ nodes:
     extensions:
       display:
         x: -120.5
-        y: 40
+        y: 40.0
         colour: "#FF8800"
         custom:
           pinned: true
@@ -40,8 +40,8 @@ nodes:
         - "LegalEntity"
     extensions:
       display:
-        x: 0
-        y: 0
+        x: 0.0
+        y: 0.0
   tag:
     labels:
       identifier: "Tag"
