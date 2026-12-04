@@ -29,6 +29,7 @@ import org.neo4j.spec.graph.model.extension.mapping.MappingType
 import org.neo4j.spec.graph.model.type.ConstraintType
 import org.neo4j.spec.graph.model.type.ConstraintType.PROPERTY_TYPE
 import org.neo4j.spec.graph.model.type.IndexType
+import org.neo4j.spec.graph.model.type.IndexType.VECTOR
 /**
  * 3.0 -> Graph Spec 4.0
  */
@@ -58,7 +59,8 @@ class DataModelV3GraphSpecMigration :
             )
         val (nodeConstraints, relationshipConstraints) = gatherWithNames(graphSchema, "constraints")
         val (nodeIndexes, relationshipIndexes) = gatherWithNames(graphSchema, "indexes")
-        val nodes = migrateNodes(graphSchema, nodeConstraints, nodeIndexes)
+        val vectorConfigs = vectorIndexConfigsByIndexId(extensions)
+        val nodes = migrateNodes(graphSchema, nodeConstraints, nodeIndexes, vectorConfigs)
         convertVisualisations(schema, nodes)
         return schemaMapOf(
             "schema" to Version.schemaUrl(Version.V1_1),
@@ -66,7 +68,8 @@ class DataModelV3GraphSpecMigration :
             "id" to "graph-model",
             "description" to schema.literalOrNull("description"),
             "nodes" to nodes,
-            "relationships" to migrateRelationships(graphSchema, relationshipConstraints, relationshipIndexes),
+            "relationships" to
+                migrateRelationships(graphSchema, relationshipConstraints, relationshipIndexes, vectorConfigs),
             "extensions" toNotEmpty extensions(
                 migrateTables(schema),
                 nodeMappings(schema, nodeKeys) + relationshipMappings(schema, relKeys)
@@ -125,10 +128,16 @@ class DataModelV3GraphSpecMigration :
         return Pair(nodeElements, relationshipElements)
     }
 
+    internal fun vectorIndexConfigsByIndexId(extensions: SchemaMap?): Map<String, SchemaMap> =
+        extensions?.listOfMapsOrNull("vectorIndexConfigurations")
+            ?.associate { it.ref("index") to it }
+            ?: emptyMap()
+
     internal fun migrateNodes(
         schema: SchemaMap,
         constraints: Map<String, List<SchemaMap>>,
-        indexes: Map<String, List<SchemaMap>>
+        indexes: Map<String, List<SchemaMap>>,
+        vectorConfigs: Map<String, SchemaMap> = emptyMap()
     ): MutableMap<String, SchemaMap> {
         val nodes = mutableMapOf<String, SchemaMap>()
         val nodeLabels = schema.listOfMapsOrNull("nodeLabels")?.associateBy { it.id() } ?: return nodes
@@ -150,10 +159,19 @@ class DataModelV3GraphSpecMigration :
                     "implied" toNotEmpty tokens.drop(1)
                     // TODO optional
                 ),
-                "constraints" toNotEmpty convertConstraints(constraints, labelRef, primaryLabel, propertyTokens),
+                "constraints" toNotEmpty
+                    convertConstraints(constraints, labelRef, primaryLabel, propertyTokens, ownerPrefix("node", id)),
                 "properties" toNotEmpty convertProperties(labels),
                 "extensions" toNotEmpty mapOf(
-                    "indexes" to convertIndexes(indexes, labelRef, primaryLabel, propertyTokens)
+                    "indexes" to
+                        convertIndexes(
+                            indexes,
+                            labelRef,
+                            primaryLabel,
+                            propertyTokens,
+                            vectorConfigs,
+                            ownerPrefix("node", id)
+                        )
                 ).filterValues { !it.isNullOrEmpty() }.mapValues { it.value!! },
                 "description" to nodeObject.literalOrNull("description"),
                 "aliases" toNotEmpty nodeObject.listOrNull("aliases"),
@@ -167,12 +185,14 @@ class DataModelV3GraphSpecMigration :
         indexes: Map<String, List<SchemaMap>>,
         labelRef: String?,
         label: String,
-        propertyTokens: Map<String, String>
+        propertyTokens: Map<String, String>,
+        vectorConfigs: Map<String, SchemaMap> = emptyMap(),
+        ownerPrefix: String
     ): Map<String, SchemaMap>? = indexes[labelRef]?.associate { index ->
         val id = index.id()
         val resolvedType = indexType(index)
         val properties = index.listOfMapsOrNull("properties")
-        id to schemaMapOf(
+        id.removePrefix(ownerPrefix) to schemaMapOf(
             "type" to resolvedType.name,
             "labels" to listOf(label),
             "properties" to properties?.map { it.ref() },
@@ -181,7 +201,7 @@ class DataModelV3GraphSpecMigration :
                 index.stringOrNull("name")?.takeUnless { it.isBlank() }
                     ?: NameFormat.indexName(properties.tokensFrom(propertyTokens), label, resolvedType)
                 )
-        )
+        ).also { addVectorConfig(it, vectorConfigs[id]) }
     }
 
     private fun indexType(index: SchemaMap): IndexType {
@@ -190,11 +210,22 @@ class DataModelV3GraphSpecMigration :
             ?: error("Unknown index type: '$type' at ${index.path}.${index.string("name")}")
     }
 
+    private fun addVectorConfig(index: SchemaMap, config: SchemaMap?) {
+        if (config == null || index.stringOrNull("type") != VECTOR.name) {
+            return
+        }
+        val options = index.mapOrNull("options") ?: schemaMapOf("type" to VECTOR.name).also { index["options"] = it }
+        for ((dataModelKey, graphSpecKey) in graphSpecOptionByVectorIndexConfigKey) {
+            config.literalOrNull(dataModelKey)?.let { options[graphSpecKey] = it }
+        }
+    }
+
     internal fun convertConstraints(
         constraints: Map<String, List<SchemaMap>>,
         labelRef: String?,
         label: String,
-        propertyTokens: Map<String, String>
+        propertyTokens: Map<String, String>,
+        ownerPrefix: String
     ): Map<String, SchemaMap>? = constraints[labelRef]?.associate { constraint ->
         val properties = constraint.listOfMapsOrNull("properties")
         val constraintType = constraintType(constraint)
@@ -202,7 +233,7 @@ class DataModelV3GraphSpecMigration :
             error("Type constraints not supported on multiple properties.")
         }
         val id = constraint.id()
-        id to schemaMapOf(
+        id.removePrefix(ownerPrefix) to schemaMapOf(
             "type" to constraintType.name,
             "properties" toNotEmpty properties?.map { it.ref() },
             "name" to (
@@ -235,7 +266,8 @@ class DataModelV3GraphSpecMigration :
     internal fun migrateRelationships(
         schema: SchemaMap,
         constraints: Map<String, List<SchemaMap>>,
-        indexes: Map<String, List<SchemaMap>>
+        indexes: Map<String, List<SchemaMap>>,
+        vectorConfigs: Map<String, SchemaMap> = emptyMap()
     ): MutableMap<String, SchemaMap> {
         val relationships = mutableMapOf<String, SchemaMap>()
         val relationshipTypes =
@@ -253,9 +285,18 @@ class DataModelV3GraphSpecMigration :
                 "from" to convertTarget(objectType.map("from")),
                 "to" to convertTarget(objectType.map("to")),
                 "properties" to convertProperties(listOf(relationshipType)),
-                "constraints" toNotEmpty convertConstraints(constraints, typeRef, token, propertyTokens),
+                "constraints" toNotEmpty
+                    convertConstraints(constraints, typeRef, token, propertyTokens, ownerPrefix("relationship", id)),
                 "extensions" toNotEmpty mapOf(
-                    "indexes" to convertIndexes(indexes, typeRef, token, propertyTokens)
+                    "indexes" to
+                        convertIndexes(
+                            indexes,
+                            typeRef,
+                            token,
+                            propertyTokens,
+                            vectorConfigs,
+                            ownerPrefix("relationship", id)
+                        )
                 ).filterValues { !it.isNullOrEmpty() }.mapValues { it.value!! },
                 "description" to objectType.literalOrNull("description"),
                 "aliases" toNotEmpty objectType.listOrNull("aliases"),

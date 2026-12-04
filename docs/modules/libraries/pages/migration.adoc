@@ -39,6 +39,10 @@ Data model `3.0.0` carries these fields, and they are preserved in both directio
 * `count`, `minCount` and `maxCount` on the `from` and `to` references of a relationship object type, which map to
 `count`, `min_count` and `max_count` on the `from` and `to` ends of a relationship.
 * `pattern` and `one_of` on properties.
+* `vectorIndexConfigurations` under `graphSchemaExtensionsRepresentation`. Each entry belongs to one vector index.
+Its `dimensions`, `similarityFunction`, `quantizationEnabled`, `hnswM` and `hnswEfConstruction` map to the index options
+`vector.dimensions`, `vector.similarity_function`, `vector.quantization.enabled`, `vector.hnsw.m` and
+`vector.hnsw.ef_construction`.
 
 == Labels in the data model
 
