@@ -171,6 +171,9 @@ pub struct QueryMapping {
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[serde(deserialize_with = "string_lenient")]
     pub id: String,
+    /// User-defined arbitrary data.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub custom: IndexMap<String, CustomValue>,
 }
 
 /// Maps a property to a source column.

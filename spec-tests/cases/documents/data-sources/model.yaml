@@ -138,6 +138,10 @@ extensions:
         query: "MATCH (o:Order {id: row.order_id}) SET o.lastEvent = row.event"
         depends_on: "placed"
         id: "order-events"
+        custom:
+          file_filter:
+            fieldName: "event"
+            exactMatch: "shipped"
     incremental:
       - type: "NODE"
         node: "customer"
