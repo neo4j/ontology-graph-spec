@@ -3,7 +3,7 @@ module github.com/neo4j/ontology-graph-spec/go
 go 1.25.6
 
 require (
-	github.com/ebitengine/purego v0.10.1
+	github.com/ebitengine/purego v0.11.3
 	github.com/stretchr/testify v1.10.0
 )
 
