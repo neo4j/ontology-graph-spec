@@ -427,7 +427,7 @@ class GraphSpecDataModelV3Migration :
             } ?: emptyList()
             val type = typeTransform(element.string("type"))
             schemaMapOf(
-                "\$id" to if (name in sharedIds) withOwnerPrefix(ownerId, name) else name,
+                "\$id" to if (name in sharedIds) ownerPrefix(entityType, ownerId) + name else name,
                 "name" to element.resolvedName(propertyIds) { generatedName(element, propertyIds) },
                 typeKey to type,
                 "entityType" to entityType,

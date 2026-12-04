@@ -185,7 +185,7 @@ class DataModelV3GraphSpecMigrationTest {
             "label1",
             "Person",
             mapOf("p1" to "prop1", "p2" to "prop2"),
-            ownerId = "n:0"
+            ownerPrefix = ownerPrefix("node", "n:0")
         )
         assertNotNull(result)
 
@@ -213,7 +213,13 @@ class DataModelV3GraphSpecMigrationTest {
         )
 
         assertFailsWith<IllegalStateException> {
-            migration.convertIndexes(mapOf("L1" to listOf(index)), "L1", "Label", emptyMap(), ownerId = "n:0")
+            migration.convertIndexes(
+                mapOf("L1" to listOf(index)),
+                "L1",
+                "Label",
+                emptyMap(),
+                ownerPrefix = ownerPrefix("node", "n:0")
+            )
         }
     }
 
@@ -230,7 +236,7 @@ class DataModelV3GraphSpecMigrationTest {
         )
 
         val error = assertFailsWith<IllegalStateException> {
-            migration.convertConstraints(constraints, "L1", "Person", emptyMap(), "n:0")
+            migration.convertConstraints(constraints, "L1", "Person", emptyMap(), ownerPrefix("node", "n:0"))
         }
 
         assertEquals("Type constraints not supported on multiple properties.", error.message)
@@ -257,7 +263,7 @@ class DataModelV3GraphSpecMigrationTest {
                 "p1" to "prop1",
                 "p2" to "prop2"
             ),
-            "n:0"
+            ownerPrefix("node", "n:0")
         )
 
         assertNotNull(result)
@@ -289,7 +295,7 @@ class DataModelV3GraphSpecMigrationTest {
                 "p1" to "prop1",
                 "p2" to "prop2"
             ),
-            "n:0"
+            ownerPrefix("node", "n:0")
         )
 
         assertNotNull(result)

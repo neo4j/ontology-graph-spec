@@ -159,11 +159,19 @@ class DataModelV3GraphSpecMigration :
                     "implied" toNotEmpty tokens.drop(1)
                     // TODO optional
                 ),
-                "constraints" toNotEmpty convertConstraints(constraints, labelRef, primaryLabel, propertyTokens, id),
+                "constraints" toNotEmpty
+                    convertConstraints(constraints, labelRef, primaryLabel, propertyTokens, ownerPrefix("node", id)),
                 "properties" toNotEmpty convertProperties(labels),
                 "extensions" toNotEmpty mapOf(
                     "indexes" to
-                        convertIndexes(indexes, labelRef, primaryLabel, propertyTokens, vectorConfigs, id)
+                        convertIndexes(
+                            indexes,
+                            labelRef,
+                            primaryLabel,
+                            propertyTokens,
+                            vectorConfigs,
+                            ownerPrefix("node", id)
+                        )
                 ).filterValues { !it.isNullOrEmpty() }.mapValues { it.value!! },
                 "description" to nodeObject.literalOrNull("description"),
                 "aliases" toNotEmpty nodeObject.listOrNull("aliases"),
@@ -179,12 +187,12 @@ class DataModelV3GraphSpecMigration :
         label: String,
         propertyTokens: Map<String, String>,
         vectorConfigs: Map<String, SchemaMap> = emptyMap(),
-        ownerId: String
+        ownerPrefix: String
     ): Map<String, SchemaMap>? = indexes[labelRef]?.associate { index ->
         val id = index.id()
         val resolvedType = indexType(index)
         val properties = index.listOfMapsOrNull("properties")
-        withoutOwnerPrefix(ownerId, id) to schemaMapOf(
+        id.removePrefix(ownerPrefix) to schemaMapOf(
             "type" to resolvedType.name,
             "labels" to listOf(label),
             "properties" to properties?.map { it.ref() },
@@ -217,7 +225,7 @@ class DataModelV3GraphSpecMigration :
         labelRef: String?,
         label: String,
         propertyTokens: Map<String, String>,
-        ownerId: String
+        ownerPrefix: String
     ): Map<String, SchemaMap>? = constraints[labelRef]?.associate { constraint ->
         val properties = constraint.listOfMapsOrNull("properties")
         val constraintType = constraintType(constraint)
@@ -225,7 +233,7 @@ class DataModelV3GraphSpecMigration :
             error("Type constraints not supported on multiple properties.")
         }
         val id = constraint.id()
-        withoutOwnerPrefix(ownerId, id) to schemaMapOf(
+        id.removePrefix(ownerPrefix) to schemaMapOf(
             "type" to constraintType.name,
             "properties" toNotEmpty properties?.map { it.ref() },
             "name" to (
@@ -277,9 +285,18 @@ class DataModelV3GraphSpecMigration :
                 "from" to convertTarget(objectType.map("from")),
                 "to" to convertTarget(objectType.map("to")),
                 "properties" to convertProperties(listOf(relationshipType)),
-                "constraints" toNotEmpty convertConstraints(constraints, typeRef, token, propertyTokens, id),
+                "constraints" toNotEmpty
+                    convertConstraints(constraints, typeRef, token, propertyTokens, ownerPrefix("relationship", id)),
                 "extensions" toNotEmpty mapOf(
-                    "indexes" to convertIndexes(indexes, typeRef, token, propertyTokens, vectorConfigs, id)
+                    "indexes" to
+                        convertIndexes(
+                            indexes,
+                            typeRef,
+                            token,
+                            propertyTokens,
+                            vectorConfigs,
+                            ownerPrefix("relationship", id)
+                        )
                 ).filterValues { !it.isNullOrEmpty() }.mapValues { it.value!! },
                 "description" to objectType.literalOrNull("description"),
                 "aliases" toNotEmpty objectType.listOrNull("aliases"),

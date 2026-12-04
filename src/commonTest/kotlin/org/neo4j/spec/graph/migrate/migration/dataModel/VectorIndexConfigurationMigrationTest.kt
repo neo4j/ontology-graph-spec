@@ -242,13 +242,41 @@ class VectorIndexConfigurationMigrationTest {
         val indexIds = dm3.map("graphSchemaRepresentation").map("graphSchema").listOfMaps("indexes").map {
             it.string("\$id")
         }
-        assertEquals(listOf("Document/embedding", "Chunk/embedding"), indexIds, "dm3 index ids must be unique")
+        assertEquals(
+            listOf("node:Document/embedding", "node:Chunk/embedding"),
+            indexIds,
+            "dm3 index ids must be unique"
+        )
         val gsOutput = dm3ToGs.migrate(dm3)
         for ((node, dimension) in listOf("Document" to 384, "Chunk" to 768)) {
             val options = gsOutput.map(
                 "nodes"
             ).map(node).map("extensions").map("indexes").map("embedding").map("options")
             assertEquals(dimension, options.intOrNull("vector.dimensions"), "$node lost its own vector dimensions")
+        }
+    }
+
+    @Test
+    fun `node and relationship with same id and index key keep their own config through gs to dm3 to gs`() {
+        val gsInput = JsonFormat.default.decodeFromString(
+            """{"schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json", "version": "1.0.0", "id": "g",
+                "nodes": {
+                    "X": {"labels": {"identifier": "X"},
+                        "properties": {"p": {"name": "embedding", "type": "VECTOR<FLOAT>", "dimension": 384}},
+                        "extensions": {"indexes": {"embedding": {"type": "VECTOR", "labels": ["X"], "properties": ["p"],
+                            "name": "embedding_node", "options": {"type": "VECTOR", "vector.dimensions": 384}}}}}
+                },
+                "relationships": {
+                    "X": {"type": "LINKS", "from": {"node": "X"}, "to": {"node": "X"},
+                        "properties": {"p": {"name": "embedding", "type": "VECTOR<FLOAT>", "dimension": 768}},
+                        "extensions": {"indexes": {"embedding": {"type": "VECTOR", "properties": ["p"],
+                            "name": "embedding_relationship", "options": {"type": "VECTOR", "vector.dimensions": 768}}}}}
+                }}"""
+        ) as SchemaMap
+        val gsOutput = dm3ToGs.migrate(gsToDm3.migrate(gsInput))
+        for ((owners, dimension) in listOf("nodes" to 384, "relationships" to 768)) {
+            val options = gsOutput.map(owners).map("X").map("extensions").map("indexes").map("embedding").map("options")
+            assertEquals(dimension, options.intOrNull("vector.dimensions"), "$owners X lost its own vector dimensions")
         }
     }
 }
