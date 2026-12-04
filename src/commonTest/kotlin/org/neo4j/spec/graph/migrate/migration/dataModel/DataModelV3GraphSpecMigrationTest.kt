@@ -93,10 +93,21 @@ class DataModelV3GraphSpecMigrationTest {
     }
 
     @Test
-    fun `migrateNodes handles multiple labels with identifier and implied`() {
+    fun `migrateNodes ignores labels after the first in labels`() {
         val nodeLabels = listOf(
             schemaMapOf("\$id" to "L1", "token" to "Actor", "properties" to emptyList<Any>()),
-            schemaMapOf("\$id" to "L2", "token" to "Person", "properties" to emptyList<Any>()),
+            schemaMapOf(
+                "\$id" to "L2",
+                "token" to "Person",
+                "properties" to listOf(
+                    schemaMapOf(
+                        "\$id" to "p1",
+                        "token" to "name",
+                        "type" to schemaMapOf("type" to "string"),
+                        "nullable" to true
+                    )
+                )
+            ),
             schemaMapOf("\$id" to "L3", "token" to "Human", "properties" to emptyList<Any>())
         )
         val graphSchema = schemaMapOf(
@@ -115,7 +126,39 @@ class DataModelV3GraphSpecMigrationTest {
         assertNotNull(node)
         val labels = node.map("labels")
         assertEquals("Actor", labels.string("identifier"))
-        assertEquals(listOf("Person", "Human").toSchemaElement(), labels.list("implied"))
+        assertFalse(labels.containsKey("implied"))
+        assertFalse(node.containsKey("properties"))
+    }
+
+    @Test
+    fun `migrateNodes reads impliedLabels and optionalLabels`() {
+        val nodeLabels = listOf(
+            schemaMapOf("\$id" to "L1", "token" to "Actor", "properties" to emptyList<Any>()),
+            schemaMapOf("\$id" to "L2", "token" to "Person", "properties" to emptyList<Any>()),
+            schemaMapOf("\$id" to "L3", "token" to "Director", "properties" to emptyList<Any>())
+        )
+        val graphSchema = schemaMapOf(
+            "nodeLabels" to nodeLabels,
+            "nodeObjectTypes" to listOf(
+                schemaMapOf(
+                    "\$id" to "nodeObj",
+                    "labels" to listOf(mapOf("\$ref" to "#L1")),
+                    "impliedLabels" to listOf(mapOf("\$ref" to "#L2")),
+                    "optionalLabels" to listOf(mapOf("\$ref" to "#L3"))
+                ),
+                schemaMapOf("\$id" to "plain", "labels" to listOf(mapOf("\$ref" to "#L2")))
+            )
+        )
+
+        val nodes = migration.migrateNodes(graphSchema, emptyMap(), emptyMap())
+
+        val labels = assertNotNull(nodes["nodeObj"]).map("labels")
+        assertEquals("Actor", labels.string("identifier"))
+        assertEquals(listOf("Person").toSchemaElement(), labels.list("implied"))
+        assertEquals(listOf("Director").toSchemaElement(), labels.list("optional"))
+        val plainLabels = assertNotNull(nodes["plain"]).map("labels")
+        assertFalse(plainLabels.containsKey("implied"))
+        assertFalse(plainLabels.containsKey("optional"))
     }
 
     @Test
