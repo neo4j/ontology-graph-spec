@@ -16,8 +16,8 @@ nodes:
         name: "name_Claimant_key"
     extensions:
       display:
-        x: -150
-        y: 0
+        x: -150.0
+        y: 0.0
     description: "A person who has filed one or more claims against a policy. Identified by name alone, so the reference ontology treats a spelling variant as a different claimant: real deployments are expected to resolve identity before import rather than rely on this label to do it."
   MedicalProfessional:
     labels:
@@ -31,8 +31,8 @@ nodes:
         name: "name_MedicalProfessional_key"
     extensions:
       display:
-        x: 150
-        y: -125
+        x: 150.0
+        y: -125.0
     description: "A clinician who assesses or treats claimants and whose assessment supports a claim for injury. Concentration of claims on one professional is a fraud signal in its own right, so this is a first-class entity rather than a property of the claim."
     aliases:
       - "Doctor"
@@ -54,8 +54,8 @@ nodes:
         name: "amountClaimed_Claim_exists"
     extensions:
       display:
-        x: 50
-        y: 0
+        x: 50.0
+        y: 0.0
     description: "A single claim submitted for settlement following an incident. The unit at which money is sought and at which fraud is ultimately assessed, though rarely the unit at which it is detectable."
   Vehicle:
     labels:
@@ -69,8 +69,8 @@ nodes:
         name: "VIN_Vehicle_key"
     extensions:
       display:
-        x: -150
-        y: -125
+        x: -150.0
+        y: -125.0
     description: "A motor vehicle that can be owned by a claimant and named in claims. Held separately from the claim so that a single vehicle appearing across several otherwise unconnected incidents becomes visible — the classic staged-accident signal."
 relationships:
   hasClaim:

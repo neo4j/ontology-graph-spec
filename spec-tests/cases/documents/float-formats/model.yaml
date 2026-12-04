@@ -22,8 +22,8 @@ nodes:
               - -9999999.5
               - 0.001
             spatial.cartesian.max:
-              - 2500
-              - 100
+              - 2500.0
+              - 100.0
         "thing-embedding-vector":
           type: "VECTOR"
           labels: ["Thing"]
@@ -52,12 +52,12 @@ nodes:
       identifier: "Whole"
     extensions:
       display:
-        x: 100
-        y: 0
+        x: 100.0
+        y: 0.0
   small:
     labels:
       identifier: "Small"
     extensions:
       display:
-        x: 9999999
+        x: 9999999.0
         y: 0.001

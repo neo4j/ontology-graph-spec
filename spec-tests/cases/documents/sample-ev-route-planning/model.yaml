@@ -31,8 +31,8 @@ nodes:
         name: "region_Geo_exists"
     extensions:
       display:
-        x: -73
-        y: 0
+        x: -73.0
+        y: 0.0
     description: "A place on the network that is not a charging site — a city, depot or delivery point. Deliberately carries no label in common with a charging site: the reference ontology gives each node a single label, so any traversal meaning 'any location' must name both labels explicitly or it will silently plan routes that never charge."
   ChargingStation:
     labels:
@@ -71,8 +71,8 @@ nodes:
         name: "power__kw_ChargingStation_exists"
     extensions:
       display:
-        x: 73
-        y: 0
+        x: 73.0
+        y: 0.0
     description: "A site where vehicles can charge, sitting on the road network as a place in its own right. Shares no label with other locations, so a route that must be able to charge has to traverse both labels explicitly."
   Car:
     labels:
@@ -116,8 +116,8 @@ nodes:
         name: "current__soc__percent_Car_exists"
     extensions:
       display:
-        x: 0
-        y: -87
+        x: 0.0
+        y: -87.0
     description: "A vehicle in the fleet, described by the battery and efficiency figures a route plan needs. Carries no connection to the network: a vehicle is not positioned on the graph, but supplies the energy model a traversal is evaluated against."
 relationships:
   geoRoadGeo:

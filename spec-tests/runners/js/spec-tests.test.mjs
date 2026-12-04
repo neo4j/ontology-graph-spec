@@ -32,6 +32,8 @@ const documentFiles = (dir) => [
   join(dir, "model.yaml"),
   ...readdirSync(dir).filter((name) => /\.(json|yaml)$/.test(name) && !name.startsWith("model.")).sort().map((name) => join(dir, name)),
 ];
+// JavaScript has a single number type, so it writes a whole float as `100` where the other libraries write `100.0`
+const withoutWholeFloatZero = (yaml) => yaml.replace(/(?<=(?:: |^\s*- |\[|\[[\d., -]*, ))(-?\d+)\.0(?=$|,|\]| \})/gm, "$1");
 const decode = (file) => (file.endsWith(".yaml") ? GraphSpec.Yaml : GraphSpec.Json).decodeFromString(read(file));
 const validate = (model, set) => GraphModel.validate(model, sets[set]).asJsReadonlyArrayView();
 
@@ -49,7 +51,7 @@ for (const dir of caseDirs("documents")) {
     for (const file of documentFiles(dir)) {
       const model = decode(file);
       assert.deepEqual(JSON.parse(GraphSpec.Json.encodeToString(model)), JSON.parse(read(json)), `${basename(file)} encoded as JSON`);
-      assert.equal(GraphSpec.Yaml.encodeToString(model), read(yaml), `${basename(file)} encoded as YAML`);
+      assert.equal(GraphSpec.Yaml.encodeToString(model), withoutWholeFloatZero(read(yaml)), `${basename(file)} encoded as YAML`);
     }
     assert.deepEqual([...validate(decode(json), "core")], [], "core issues");
   });

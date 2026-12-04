@@ -289,7 +289,8 @@ public final class JsonFormat implements Format {
                             ? new BigDecimal(Float.toString(node.floatValue()))
                             : BigDecimal.valueOf(node.doubleValue());
             decimal = decimal.signum() == 0 ? BigDecimal.ZERO : decimal.stripTrailingZeros();
-            return new SchemaLiteral(decimal.toPlainString(), "", false);
+            String plain = decimal.toPlainString();
+            return new SchemaLiteral(decimal.scale() <= 0 ? plain + ".0" : plain, "", false);
         }
         return schemaElement(node, "");
     }

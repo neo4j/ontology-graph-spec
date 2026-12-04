@@ -17,7 +17,6 @@
 package org.neo4j.spec.graph.codec.format;
 
 import java.util.Map;
-import java.util.regex.Pattern;
 import org.neo4j.spec.graph.codec.schema.SchemaElement;
 import org.neo4j.spec.graph.codec.schema.SchemaList;
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral;
@@ -28,7 +27,6 @@ import org.neo4j.spec.graph.codec.schema.SchemaNull;
  * Pretty prints YAML according to {@link YamlPrintOptions}, matching the Kotlin library's YamlWriter byte for byte.
  */
 public final class YamlWriter {
-    private static final Pattern WHOLE_DOUBLE = Pattern.compile("-?\\d+\\.0");
     private static final String SPECIAL = ":{}[],&*#?|-<>=!%@`\"'";
 
     private final YamlPrintOptions options;
@@ -56,7 +54,7 @@ public final class YamlWriter {
             if (literal.isString()) {
                 builder.append(escapeAndQuote(literal.getString(), options.isAlwaysQuoteStrings()));
             } else {
-                builder.append(canonicalNumber(literal.getString()));
+                builder.append(literal.getString());
             }
         } else if (element instanceof SchemaList) {
             SchemaList list = (SchemaList) element;
@@ -120,11 +118,6 @@ public final class YamlWriter {
                 writeElement(value, indent, false, builder);
             }
         }
-    }
-
-    // Kotlin/JVM writes a whole Double as `33.0` and Kotlin/JS as `33`. Drop the `.0` so both write the same YAML.
-    private static String canonicalNumber(String value) {
-        return WHOLE_DOUBLE.matcher(value).matches() ? value.substring(0, value.length() - 2) : value;
     }
 
     private static boolean needsQuotes(String value) {

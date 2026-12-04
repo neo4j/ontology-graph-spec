@@ -196,13 +196,11 @@ fn write_element(
         serde_json::Value::Null => out.push_str("null"),
         serde_json::Value::Bool(bool) => out.push_str(if *bool { "true" } else { "false" }),
         serde_json::Value::Number(number) => {
-            // Doubles in the reference's `Double.toString` form first, then the JVM/JS
-            // whole-double normalization (drop a trailing ".0").
             let text = match number.as_f64() {
                 Some(double) if number.is_f64() => super::java_double::format_double(double),
                 _ => number.to_string(),
             };
-            out.push_str(canonical_number(&text));
+            out.push_str(&text);
         }
         serde_json::Value::String(string) => {
             out.push_str(&escape_and_quote(string, options.always_quote_strings));
@@ -330,18 +328,6 @@ fn write_block_map(
     }
 }
 
-/// Kotlin/JVM writes a whole double as `33.0` and Kotlin/JS as `33`. Drop the `.0` so both write
-/// the same YAML.
-fn canonical_number(value: &str) -> &str {
-    let body = value.strip_prefix('-').unwrap_or(value);
-    if let Some(digits) = body.strip_suffix(".0") {
-        if !digits.is_empty() && digits.bytes().all(|byte| byte.is_ascii_digit()) {
-            return &value[..value.len() - 2];
-        }
-    }
-    value
-}
-
 fn needs_quotes(value: &str) -> bool {
     value.is_empty()
         || value.trim() != value
@@ -455,14 +441,6 @@ mod tests {
             write(&value, &options(&["nodes.*.from"])),
             "nodes:\n  person:\n    from: { node: \"x\" }\n"
         );
-    }
-
-    #[test]
-    fn drops_trailing_point_zero_from_whole_doubles() {
-        assert_eq!(canonical_number("40.0"), "40");
-        assert_eq!(canonical_number("-40.0"), "-40");
-        assert_eq!(canonical_number("4.5"), "4.5");
-        assert_eq!(canonical_number("40"), "40");
     }
 
     #[test]

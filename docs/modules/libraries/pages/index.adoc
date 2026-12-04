@@ -18,12 +18,14 @@ Every library reads and writes the same numbers, but in a few edge cases they do
 don't read the same spellings:
 
 * Floats from 0.001 up to 10 million are written the same way by every library, for example `0.001`, `1234.5` and
-`9999999.5`, except that YAML drops the `.0` of a whole float (`100`).
+`9999999.5`. A whole float keeps its `.0` (`100.0`) in both JSON and YAML, except in the JavaScript library, which has
+a single number type and writes it without (`100`). The other libraries read that back as an integer.
 * Floats of 10 million or more, or below 0.001, are written in scientific notation by the JVM (Kotlin), Go and Rust
 libraries (`1.2345678E7`, `1.0E-4`), as plain digits by the JavaScript library (`12345678`, `0.0001`) and the native Java
 library, which also spells out very large numbers in full. Any of these is read back as the same number.
 * Integers outside the signed 64-bit range may be read as floats and lose precision. In JavaScript every number is a 64-bit float, so
 integers beyond ±9007199254740991 (2^53^ − 1) lose precision too.
-* Custom extension values have no declared type, so a whole float written to YAML (`100`) is read back as an integer.
+* Custom extension values have no declared type, so a whole float written without its `.0` (`100`, as the JavaScript
+library does) is read back as an integer.
 * Numbers written as quoted strings in YAML (`dimension: "4"`) are read as numbers by the JVM, JavaScript and Go
 libraries but rejected by the Rust library.
