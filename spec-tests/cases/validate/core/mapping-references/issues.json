@@ -1,0 +1,51 @@
+[
+    {
+        "code": "invalid_node_mapping_property",
+        "path": "/extensions/data_source_mappings/load/1/properties/unknown",
+        "details": {
+            "node": "person",
+            "property": "unknown"
+        }
+    },
+    {
+        "code": "invalid_relationship_mapping_property",
+        "path": "/extensions/data_source_mappings/load/3/properties/unknown",
+        "details": {
+            "relationship": "worksFor",
+            "property": "unknown"
+        }
+    },
+    {
+        "code": "invalid_relationship_mapping_property",
+        "path": "/extensions/data_source_mappings/load/3/to_node/properties/bogus",
+        "details": {
+            "node": "company",
+            "property": "bogus"
+        }
+    },
+    {
+        "code": "missing_node_mapping_node",
+        "path": "/extensions/data_source_mappings/load/0/node",
+        "details": {}
+    },
+    {
+        "code": "missing_node_mapping_table",
+        "path": "/extensions/data_source_mappings/load/1/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/4/table",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_relationship",
+        "path": "/extensions/data_source_mappings/load/2/relationship",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_table",
+        "path": "/extensions/data_source_mappings/load/3/table",
+        "details": {}
+    }
+]

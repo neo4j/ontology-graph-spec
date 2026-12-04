@@ -1,0 +1,42 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+version: "1"
+id: "mapping-keys-and-columns"
+description: "Mapping keys that aren't node properties and property mappings that name columns the table doesn't have."
+nodes:
+  person:
+    properties:
+      id: { type: "STRING" }
+      name: { type: "STRING" }
+relationships:
+  knows:
+    type: "KNOWS"
+    from: { node: "person" }
+    to: { node: "person" }
+    properties:
+      since: { type: "DATE" }
+extensions:
+  data_source_tables:
+    people:
+      source: "local"
+      columns:
+        - name: "id"
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "person"
+        table: "people"
+        properties:
+          id: { column: "id" }
+          name: { column: "missing_col" }
+        key: ["id", "missing_prop"]
+      - type: "RELATIONSHIP"
+        relationship: "knows"
+        table: "people"
+        from_node:
+          properties:
+            id: { column: "missing_from_col" }
+        to_node:
+          properties:
+            id: { column: "missing_to_col" }
+        properties:
+          since: { column: "missing_rel_col" }
