@@ -17,6 +17,7 @@
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral
+import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.SchemaNull
 import org.neo4j.spec.graph.codec.schema.schemaListOf
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
@@ -489,6 +490,51 @@ class GraphSpecDataModelV3MigrationTest {
 
         assertFalse(converted["p2"]!!.map("type").containsKey("dimension"))
         assertFalse(converted["p3"]!!.map("type").containsKey("dimension"))
+    }
+
+    @Test
+    fun `convertProperties widens types the data model does not support`() {
+        val properties = mapOf(
+            "float32" to schemaMapOf("token" to "f32", "type" to "FLOAT32"),
+            "integer8" to schemaMapOf("token" to "i8", "type" to "INTEGER8"),
+            "integer16" to schemaMapOf("token" to "i16", "type" to "INTEGER16"),
+            "integer32" to schemaMapOf("token" to "i32", "type" to "INTEGER32"),
+            "uuid" to schemaMapOf("token" to "uuid", "type" to "UUID"),
+            "listFloat32" to schemaMapOf("token" to "lf32", "type" to "LIST<FLOAT32>"),
+            "listInteger8" to schemaMapOf("token" to "li8", "type" to "LIST<INTEGER8>"),
+            "listInteger16" to schemaMapOf("token" to "li16", "type" to "LIST<INTEGER16>"),
+            "listInteger32" to schemaMapOf("token" to "li32", "type" to "LIST<INTEGER32>")
+        )
+
+        val converted = migration.convertProperties(properties).associateBy { it.string("\$id") }
+
+        fun Map<String, SchemaMap>.scalarType(key: String) = getValue(key).map("type").string("type")
+        fun Map<String, SchemaMap>.listType(key: String) = getValue(key).map("type").map("items").string("type")
+
+        assertEquals("float", converted.scalarType("float32"))
+        assertEquals("integer", converted.scalarType("integer8"))
+        assertEquals("integer", converted.scalarType("integer16"))
+        assertEquals("integer", converted.scalarType("integer32"))
+        assertEquals("string", converted.scalarType("uuid"))
+        assertEquals("float", converted.listType("listFloat32"))
+        assertEquals("integer", converted.listType("listInteger8"))
+        assertEquals("integer", converted.listType("listInteger16"))
+        assertEquals("integer", converted.listType("listInteger32"))
+    }
+
+    @Test
+    fun `convertProperties keeps vector element types the data model supports`() {
+        val vectorTypes = listOf("VECTOR<FLOAT32>", "VECTOR<INTEGER8>", "VECTOR<INTEGER16>", "VECTOR<INTEGER32>")
+        val properties = vectorTypes.associateWith { type ->
+            schemaMapOf("token" to type, "type" to type, "dimension" to 4)
+        }
+
+        val converted = migration.convertProperties(properties).associateBy { it.string("\$id") }
+
+        for (type in vectorTypes) {
+            val itemType = type.removePrefix("VECTOR<").removeSuffix(">").lowercase()
+            assertEquals(itemType, converted.getValue(type).map("type").map("items").string("type"))
+        }
     }
 
     @Test
