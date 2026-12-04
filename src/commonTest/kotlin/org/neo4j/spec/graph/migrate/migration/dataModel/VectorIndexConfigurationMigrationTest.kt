@@ -217,4 +217,38 @@ class VectorIndexConfigurationMigrationTest {
         assertEquals(16, config.intOrNull("hnswM"), "hnswM lost")
         assertEquals(200, config.intOrNull("hnswEfConstruction"), "hnswEfConstruction lost")
     }
+
+    private fun graphSpecNodeWithVectorIndex(label: String, dimension: Int) = """
+        "$label": {
+            "labels": {"identifier": "$label"},
+            "properties": {"p_$label": {"name": "embedding", "type": "VECTOR<FLOAT>", "dimension": $dimension}},
+            "extensions": {"indexes": {"embedding": {
+                "type": "VECTOR", "labels": ["$label"], "properties": ["p_$label"], "name": "embedding_$label",
+                "options": {"type": "VECTOR", "vector.dimensions": $dimension}
+            }}}
+        }"""
+
+    @Test
+    fun `two owners with the same vector index key keep their own config through gs to dm3 to gs`() {
+        val gsInput = JsonFormat.default.decodeFromString(
+            """{"schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json", "version": "1.0.0", "id": "g",
+                "nodes": {${graphSpecNodeWithVectorIndex(
+                "Document",
+                384
+            )}, ${graphSpecNodeWithVectorIndex("Chunk", 768)}},
+                "relationships": {}}"""
+        ) as SchemaMap
+        val dm3 = gsToDm3.migrate(gsInput)
+        val indexIds = dm3.map("graphSchemaRepresentation").map("graphSchema").listOfMaps("indexes").map {
+            it.string("\$id")
+        }
+        assertEquals(listOf("Document/embedding", "Chunk/embedding"), indexIds, "dm3 index ids must be unique")
+        val gsOutput = dm3ToGs.migrate(dm3)
+        for ((node, dimension) in listOf("Document" to 384, "Chunk" to 768)) {
+            val options = gsOutput.map(
+                "nodes"
+            ).map(node).map("extensions").map("indexes").map("embedding").map("options")
+            assertEquals(dimension, options.intOrNull("vector.dimensions"), "$node lost its own vector dimensions")
+        }
+    }
 }
