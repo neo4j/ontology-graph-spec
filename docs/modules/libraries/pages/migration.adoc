@@ -47,3 +47,10 @@ data, kept as is.
 The data model holds properties on node labels. When a model is converted to the data model, the properties of a node
 go on its `identifier` label. A label that a node uses only as an `implied` or `optional` label gets no properties of
 its own. It carries the properties of the node whose `identifier` it is, if there is one, wherever it is used.
+
+A node object type in the data model lists only its `identifier` label in `labels`. Its `implied` and `optional` labels
+go in the separate `impliedLabels` and `optionalLabels` lists, as references to the same label entries that other nodes
+use as `identifier`. A label that no node identifies still gets a label entry, which the references point at.
+
+When a data model is converted to this format, only the first label in `labels` is read, as the `identifier`. Any further
+entries in `labels`, and the properties on them, are ignored.
