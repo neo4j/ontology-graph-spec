@@ -27,7 +27,7 @@ jsonschema = { version = "0.26", optional = true, default-features = false }
 # wasm32-unknown-unknown target getrandom needs the wasm_js backend, which nothing in that tree
 # enables. A target-specific dependency so native builds get nothing extra.
 [target.'cfg(target_arch = "wasm32")'.dependencies]
-getrandom = { version = "0.3", optional = true, features = ["wasm_js"] }
+getrandom = { version = "0.4", optional = true, features = ["wasm_js"] }
 
 [features]
 default = []
