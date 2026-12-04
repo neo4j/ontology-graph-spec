@@ -134,24 +134,23 @@ class DataModelV3GraphSpecMigration :
         val nodeLabels = schema.listOfMapsOrNull("nodeLabels")?.associateBy { it.id() } ?: return nodes
         val nodeObjTypes = schema.listOfMapsOrNull("nodeObjectTypes") ?: return nodes
         for (nodeObject in nodeObjTypes) {
-            val labelRefs = nodeObject.listOfMaps("labels").map { it.ref() }
-            val labels = labelRefs.map { labelRef ->
-                nodeLabels[labelRef] ?: error("Label $labelRef not found")
-            }
-            val tokens = labels.map { it.string("token") }
-            val labelRef = labelRefs.firstOrNull() // TODO loop all
-            val primaryLabel = tokens.first()
-            val propertyTokens = labels.flatMap { it.listOfMapsOrNull("properties").orEmpty() }
+            // Only the first entry in `labels` is the identifier; implied and optional labels have their own lists
+            val labelRef = nodeObject.listOfMaps("labels").first().ref()
+            val label = nodeLabels[labelRef] ?: error("Label $labelRef not found")
+            val primaryLabel = label.string("token")
+            val propertyTokens = label.listOfMapsOrNull("properties").orEmpty()
                 .associate { it.id() to it.string("token") }
+            val impliedTokens = labelTokens(nodeObject, "impliedLabels", nodeLabels)
+            val optionalTokens = labelTokens(nodeObject, "optionalLabels", nodeLabels)
             val id = nodeObject.id()
             nodes[id] = schemaMapOf(
                 "labels" to schemaMapOf(
                     "identifier" to primaryLabel,
-                    "implied" toNotEmpty tokens.drop(1)
-                    // TODO optional
+                    "implied" toNotEmpty impliedTokens,
+                    "optional" toNotEmpty optionalTokens
                 ),
                 "constraints" toNotEmpty convertConstraints(constraints, labelRef, primaryLabel, propertyTokens),
-                "properties" toNotEmpty convertProperties(labels),
+                "properties" toNotEmpty convertProperties(listOf(label)),
                 "extensions" toNotEmpty mapOf(
                     "indexes" to convertIndexes(indexes, labelRef, primaryLabel, propertyTokens)
                 ).filterValues { !it.isNullOrEmpty() }.mapValues { it.value!! },
@@ -162,6 +161,12 @@ class DataModelV3GraphSpecMigration :
         }
         return nodes
     }
+
+    private fun labelTokens(nodeObject: SchemaMap, key: String, nodeLabels: Map<String, SchemaMap>): List<String> =
+        nodeObject.listOfMapsOrNull(key).orEmpty().map { labelRef ->
+            val id = labelRef.ref()
+            (nodeLabels[id] ?: error("Label $id not found")).string("token")
+        }
 
     internal fun convertIndexes(
         indexes: Map<String, List<SchemaMap>>,
