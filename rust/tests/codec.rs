@@ -290,22 +290,12 @@ fn extreme_floats_encode_as_the_reference_writes_them() {
     let yaml = GraphSpec::Yaml.encode(&model).unwrap();
     assert!(yaml.contains("big: 1.2345678E7"), "{yaml}");
     assert!(yaml.contains("small: 1.0E-5"), "{yaml}");
-    // The YAML writer's whole-double normalization still applies.
-    assert!(yaml.contains("whole: 40"), "{yaml}");
-    // And everything decodes back to the same model. The YAML form is the exception the
-    // reference has too: "40.0" writes as "40" (the JVM/JS normalization), which reads back as
-    // an integer.
+    // A whole float keeps its `.0` in YAML too.
+    assert!(yaml.contains("whole: 40.0"), "{yaml}");
+    // And everything decodes back to the same model.
     assert_eq!(GraphSpec::decode(&pretty).unwrap(), model);
     assert_eq!(GraphSpec::decode(&compact).unwrap(), model);
-    let from_yaml = GraphSpec::decode(&yaml).unwrap();
-    assert_eq!(
-        from_yaml.extensions.custom["whole"],
-        ontology_graph_spec::model::custom::CustomValue::Integer(40)
-    );
-    assert_eq!(
-        from_yaml.extensions.custom["big"],
-        model.extensions.custom["big"]
-    );
+    assert_eq!(GraphSpec::decode(&yaml).unwrap(), model);
 }
 
 #[test]

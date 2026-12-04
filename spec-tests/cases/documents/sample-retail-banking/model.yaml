@@ -16,8 +16,8 @@ nodes:
         name: "accountNumber_Account_key"
     extensions:
       display:
-        x: 33
-        y: 51
+        x: 33.0
+        y: 51.0
     description: "A retail bank account that can send and receive payments. Carries only its identifier: the reference ontology deliberately holds no customer, product or balance detail, so an account is a point money passes through rather than a party profile."
   Transaction:
     labels:
@@ -46,8 +46,8 @@ nodes:
         name: "date_Transaction_exists"
     extensions:
       display:
-        x: -33
-        y: -51
+        x: -33.0
+        y: -51.0
     description: "A single payment moving money from one account to another. Modelled as a node rather than as a relationship so that it can carry its own amount and timestamp and be traversed from either endpoint — which is what makes the chronological-order and amount-decay checks in ring detection expressible at all."
 relationships:
   benefitsTo:

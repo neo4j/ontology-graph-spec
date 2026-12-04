@@ -16,8 +16,8 @@ nodes:
         name: "id_Standard_key"
     extensions:
       display:
-        x: -110
-        y: 0
+        x: -110.0
+        y: 0.0
     description: "A named regulatory standard, handbook or sourcebook published by a supervisory authority — the highest level of the regulatory hierarchy. Sections hang beneath it."
     aliases:
       - "Sourcebook"
@@ -44,8 +44,8 @@ nodes:
         name: "lastUpdated_Section_exists"
     extensions:
       display:
-        x: 80
-        y: 0
+        x: 80.0
+        y: 0.0
     description: "A single addressable unit of regulatory text — a chapter, section or subsection of a standard. Sections form the hierarchy of a handbook, cross-reference one another, and are the level at which regulatory change is tracked."
 relationships:
   sectionInStandard:

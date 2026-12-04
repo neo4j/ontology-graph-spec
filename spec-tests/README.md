@@ -28,7 +28,8 @@ optional other JSON/YAML files in the same directoy, representing the same model
 
 > [!NOTE]
 > `float-formats` pins the number text for floats from 0.001 up to 10 million, which every library writes the same
-> way, except that YAML drops the `.0` from a whole number. Numbers outside that range, integers beyond 64 bits and
+> way, except that the JavaScript library drops the `.0` from a whole float (its runner compares with that
+> normalised). Numbers outside that range, integers beyond 64 bits and
 > quoted numbers are written or read differently between libraries, see the "Numbers" section of the libraries docs.
 > `lenient-scalars` has no JSON alternative as the JSON Schema rejects numbers for strings; YAML reads them as strings.
 > Decode errors can't be written as cases, they're unit tests in `ScalarDecodingTest`.

@@ -27,8 +27,8 @@ nodes:
         name: "port_Endpoint_exists"
     extensions:
       display:
-        x: -330
-        y: 0
+        x: -330.0
+        y: 0.0
     description: "A network entry point reachable from the public internet: one listening service, identified by the public DNS name and port an unauthenticated attacker would connect to. An endpoint is the outermost step of an attack path and carries no vulnerability of its own; the exposure it creates belongs to the compute instances it resolves to."
   ComputeInstance:
     labels:
@@ -53,8 +53,8 @@ nodes:
         name: "environment_ComputeInstance_exists"
     extensions:
       display:
-        x: -200
-        y: 0
+        x: -200.0
+        y: 0.0
     description: "A host an attacker can execute code on: a virtual machine, bare-metal server or container host. The unit of lateral movement in this reference ontology — every hop of an internal attack path is one compute instance to the next. Vulnerabilities are carried here, not on the applications the host runs."
     aliases:
       - "Host"
@@ -84,8 +84,8 @@ nodes:
         name: "knownExploited_CVE_exists"
     extensions:
       display:
-        x: -200
-        y: -130
+        x: -200.0
+        y: -130.0
     description: "A published software vulnerability record, identified by its CVE identifier, together with the severity and exploitation signals used to judge it. Describes the flaw in isolation; whether the flaw matters in this estate is what the surrounding paths establish."
     aliases:
       - "Vulnerability"
@@ -112,8 +112,8 @@ nodes:
         name: "tier_Application_exists"
     extensions:
       display:
-        x: 60
-        y: 130
+        x: 60.0
+        y: 130.0
     description: "A deployed business application, owned by a business unit and ranked by criticality. The business end of an attack path: what makes a route worth caring about is the tier of the application it terminates at, not the number of hops it took."
   Identity:
     labels:
@@ -133,8 +133,8 @@ nodes:
         name: "name_Identity_exists"
     extensions:
       display:
-        x: -70
-        y: 0
+        x: -70.0
+        y: 0.0
     description: "An IAM principal whose permissions an attacker inherits on compromising something: the workload identity a compute instance's processes run as, or a role that can be assumed. The pivot from network compromise to data access — permissions reached through an identity need no further lateral movement."
   IAMPolicy:
     labels:
@@ -154,8 +154,8 @@ nodes:
         name: "name_IAMPolicy_exists"
     extensions:
       display:
-        x: 60
-        y: 0
+        x: 60.0
+        y: 0.0
     description: "A named permission grant that an identity holds, standing between the identity and the resources it can act on. Modelled as its own node rather than collapsed into the identity because one policy is typically attached to many identities, which makes an over-permissive policy a single point that many attack paths pass through."
   CloudService:
     labels:
@@ -180,8 +180,8 @@ nodes:
         name: "dataClassification_CloudService_exists"
     extensions:
       display:
-        x: 190
-        y: 0
+        x: 190.0
+        y: 0.0
     description: "A managed cloud resource holding or moving data — an object store, database, secret store or message queue — reachable through IAM permissions rather than through the network path. The exfiltration end of an attack path, and the reason an identity's blast radius matters independently of what the network topology allows."
 relationships:
   resolvesTo:

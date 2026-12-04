@@ -21,8 +21,8 @@ nodes:
         name: "sourceSystem_Identity_exists"
     extensions:
       display:
-        x: 0
-        y: 0
+        x: 0.0
+        y: 0.0
     description: "A single raw profile record exactly as one source system captured it, not yet resolved to a real-world person. The hub of the reference ontology: every attribute hangs off an identity, and resolving two identities to one person is the outcome the package is looking for rather than something the data states."
   PersonName:
     labels:
@@ -38,8 +38,8 @@ nodes:
         name: "fullName_PersonName_key"
     extensions:
       display:
-        x: 98
-        y: -68
+        x: 98.0
+        y: -68.0
     description: "A person's name as captured, shared by every identity recorded under exactly that name. Deliberately a descriptor rather than an identifier: names are far too common to be evidence of a match on their own, so this node corroborates a candidate found through real identifiers and is expected never to generate candidates by itself."
   Phone:
     labels:
@@ -53,8 +53,8 @@ nodes:
         name: "phoneNumber_Phone_key"
     extensions:
       display:
-        x: 128
-        y: 0
+        x: 128.0
+        y: 0.0
     description: "A telephone number, shared by every identity recorded with exactly that number. A strong identifier: convergence here is meaningful evidence that two records describe the same person, and is the single most productive match signal in the reference ontology."
   Email:
     labels:
@@ -68,8 +68,8 @@ nodes:
         name: "email_Email_key"
     extensions:
       display:
-        x: 98
-        y: 68
+        x: 98.0
+        y: 68.0
     description: "An email address, shared by every identity recorded with exactly that address. A strong identifier, subject to the same exact-equality caveat as any other."
   SSN:
     labels:
@@ -83,8 +83,8 @@ nodes:
         name: "ssn_SSN_key"
     extensions:
       display:
-        x: -98
-        y: 68
+        x: -98.0
+        y: 68.0
     description: "A social security number, shared by every identity recorded with exactly that number. The strongest identifier in the reference ontology when it matches exactly — and, when two differ by a single character, the near-miss that most often marks a synthetic identity built by perturbing a real one."
     aliases:
       - "Social Security number"
@@ -120,8 +120,8 @@ nodes:
         name: "zipcode_Address_exists"
     extensions:
       display:
-        x: -128
-        y: 0
+        x: -128.0
+        y: 0.0
     description: "A postal address, shared by every identity recorded at exactly that address. Identified by the raw street string together with city, state and zipcode rather than by a geocoder-standardised form, specifically so that a suite or apartment number captured by one system is not normalised away."
   DOB:
     labels:
@@ -140,8 +140,8 @@ nodes:
         name: "dob_DOB_exists"
     extensions:
       display:
-        x: -98
-        y: -68
+        x: -98.0
+        y: -68.0
     description: "A date of birth, shared by every identity with exactly that birthdate. Keyed on a hash of the full date rather than on the masked value that is displayed: keying on the masked year would converge everyone born in the same year onto one node, which is a coincidence rather than a match."
     aliases:
       - "Date of birth"
@@ -157,8 +157,8 @@ nodes:
         name: "ip_IPAddress_key"
     extensions:
       display:
-        x: 0
-        y: -120
+        x: 0.0
+        y: -120.0
     description: "An IP address a profile was seen from, shared by every identity recorded with exactly that address. Treated as a device or channel signal rather than a property of a person — a shared address is meaningful evidence, but one that shared infrastructure explains innocently far more often than a shared phone number does."
   Location:
     labels:
@@ -182,8 +182,8 @@ nodes:
         name: "longitude_Location_exists"
     extensions:
       display:
-        x: -268
-        y: 0
+        x: -268.0
+        y: 0.0
     description: "A geographic point that one or more addresses resolve to, one hop past the address. This is where standardisation pays off: two differently written addresses that a geocoder treats as the same place converge here even though their address nodes stay distinct."
 relationships:
   hasName:

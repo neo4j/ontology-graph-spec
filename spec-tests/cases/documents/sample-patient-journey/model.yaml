@@ -26,8 +26,8 @@ nodes:
         name: "birthDate_Patient_exists"
     extensions:
       display:
-        x: -150
-        y: 0
+        x: -150.0
+        y: 0.0
     description: "A person receiving care, and the anchor of a longitudinal record. Every clinical fact in the reference ontology reaches a patient through an encounter rather than attaching to the patient directly, so that when something was recorded is never lost."
     aliases:
       - "Person"
@@ -53,8 +53,8 @@ nodes:
         name: "type_Encounter_exists"
     extensions:
       display:
-        x: 0
-        y: 0
+        x: 0.0
+        y: 0.0
     description: "A single episode of care — one visit, admission or consultation. The pivot of the whole reference ontology: observations, diagnoses, prescriptions and the attending provider all hang off the encounter, which is what gives every clinical fact a date and a context."
     aliases:
       - "Visit"
@@ -90,8 +90,8 @@ nodes:
         name: "units_Observation_exists"
     extensions:
       display:
-        x: 100
-        y: -100
+        x: 100.0
+        y: -100.0
     description: "A single measurement or test result recorded at an encounter — a vital sign or a lab value. Each observation belongs to exactly one encounter and is never shared between patients, which is what distinguishes it from a condition or a drug."
   Condition:
     labels:
@@ -110,8 +110,8 @@ nodes:
         name: "description_Condition_exists"
     extensions:
       display:
-        x: 125
-        y: 0
+        x: 125.0
+        y: 0.0
     description: "A clinical condition, shared across the whole population rather than owned by a patient. One node per standardised code, so that every patient diagnosed with it connects to the same node — which is precisely what makes cross-patient comorbidity analysis a traversal. If source data carries local codes instead, these nodes will not merge and population queries silently mislead."
     aliases:
       - "Diagnosis"
@@ -132,8 +132,8 @@ nodes:
         name: "name_Drug_exists"
     extensions:
       display:
-        x: 100
-        y: 100
+        x: 100.0
+        y: 100.0
     description: "A medication, shared across the whole population rather than owned by a patient. One node per standardised code, so that co-prescription and treatment-pattern analysis across patients becomes a traversal. The same caution about local codes applies as for conditions."
     aliases:
       - "Medication"
@@ -154,8 +154,8 @@ nodes:
         name: "name_Provider_exists"
     extensions:
       display:
-        x: 0
-        y: 133
+        x: 0.0
+        y: 133.0
     description: "A clinician who delivers care at encounters. Held as an entity so that workload and referral patterns can be measured across encounters and patients."
     aliases:
       - "Healthcare professional"
@@ -171,8 +171,8 @@ nodes:
         name: "name_Speciality_key"
     extensions:
       display:
-        x: 100
-        y: 200
+        x: 100.0
+        y: 200.0
     description: "A field of clinical practice, shared by every provider who works in it. Keyed on the speciality's name rather than on a code, so providers converge only when the source system spells the speciality identically."
   Organisation:
     labels:
@@ -192,8 +192,8 @@ nodes:
         name: "name_Organisation_exists"
     extensions:
       display:
-        x: -100
-        y: 200
+        x: -100.0
+        y: 200.0
     description: "A healthcare facility or provider organisation that clinicians belong to — the institutional level above the individual provider."
     aliases:
       - "Healthcare institution"
