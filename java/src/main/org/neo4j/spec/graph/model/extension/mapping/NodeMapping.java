@@ -17,12 +17,14 @@
 package org.neo4j.spec.graph.model.extension.mapping;
 
 import java.util.ArrayList;
+import java.util.LinkedHashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Objects;
+import org.neo4j.spec.graph.model.extension.CustomExtensions;
 
 /** Maps rows of a table to nodes. */
-public final class NodeMapping implements Mapping {
+public final class NodeMapping implements Mapping, CustomExtensions {
     private String node;
 
     private String table;
@@ -39,6 +41,8 @@ public final class NodeMapping implements Mapping {
 
     private String id;
 
+    private final Map<String, Object> custom;
+
     private NodeMapping(Builder builder) {
         this.node = builder.node;
         this.table = builder.table;
@@ -48,6 +52,7 @@ public final class NodeMapping implements Mapping {
         this.key = builder.key;
         this.dependsOn = builder.dependsOn;
         this.id = builder.id;
+        this.custom = builder.custom;
     }
 
     public static Builder builder(String node, String table, Map<String, PropertyMapping> properties) {
@@ -118,6 +123,12 @@ public final class NodeMapping implements Mapping {
         this.id = value;
     }
 
+    /** User-defined arbitrary data. */
+    @Override
+    public Map<String, Object> getCustom() {
+        return this.custom;
+    }
+
     @Override
     public boolean equals(Object other) {
         if (this == other) return true;
@@ -130,18 +141,20 @@ public final class NodeMapping implements Mapping {
                 && Objects.equals(matchLabel, that.matchLabel)
                 && Objects.equals(key, that.key)
                 && Objects.equals(dependsOn, that.dependsOn)
-                && Objects.equals(id, that.id);
+                && Objects.equals(id, that.id)
+                && Objects.equals(custom, that.custom);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(node, table, properties, mode, matchLabel, key, dependsOn, id);
+        return Objects.hash(node, table, properties, mode, matchLabel, key, dependsOn, id, custom);
     }
 
     @Override
     public String toString() {
         return "NodeMapping(node=" + node + ", table=" + table + ", properties=" + properties + ", mode=" + mode
-                + ", matchLabel=" + matchLabel + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id + ")";
+                + ", matchLabel=" + matchLabel + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id
+                + ", custom=" + custom + ")";
     }
 
     public static final class Builder {
@@ -153,6 +166,7 @@ public final class NodeMapping implements Mapping {
         private List<String> key = new ArrayList<>();
         private String dependsOn = "";
         private String id = "";
+        private Map<String, Object> custom = new LinkedHashMap<>();
 
         private Builder(String node, String table, Map<String, PropertyMapping> properties) {
             this.node = node;
@@ -197,6 +211,11 @@ public final class NodeMapping implements Mapping {
 
         public Builder id(String id) {
             this.id = id;
+            return this;
+        }
+
+        public Builder custom(Map<String, Object> custom) {
+            this.custom = custom;
             return this;
         }
 

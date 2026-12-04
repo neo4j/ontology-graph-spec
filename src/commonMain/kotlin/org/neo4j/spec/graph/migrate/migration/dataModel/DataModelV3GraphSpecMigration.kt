@@ -37,7 +37,7 @@ class DataModelV3GraphSpecMigration :
         fromType = Type.DATA_MODEL,
         from = Version.DATA_MODEL_V3_0,
         toType = Type.GRAPH_SPEC,
-        to = Version.V1_1
+        to = Version.V1_2
     ) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {
@@ -48,7 +48,7 @@ class DataModelV3GraphSpecMigration :
         // are emitted as empty maps to match the full migration path of them always being present
         val graphSchema = schema.mapOrNull("graphSchemaRepresentation")?.mapOrNull("graphSchema")
             ?: return schemaMapOf(
-                "schema" to Version.schemaUrl(Version.V1_1),
+                "schema" to Version.schemaUrl(Version.V1_2),
                 "version" to "1.0.0",
                 "id" to "graph-model",
                 "description" to schema.literalOrNull("description"),
@@ -61,7 +61,7 @@ class DataModelV3GraphSpecMigration :
         val nodes = migrateNodes(graphSchema, nodeConstraints, nodeIndexes)
         convertVisualisations(schema, nodes)
         return schemaMapOf(
-            "schema" to Version.schemaUrl(Version.V1_1),
+            "schema" to Version.schemaUrl(Version.V1_2),
             "version" to "1.0.0",
             "id" to "graph-model",
             "description" to schema.literalOrNull("description"),
@@ -309,7 +309,8 @@ class DataModelV3GraphSpecMigration :
                 "to_node" to mapOf("properties" to mapping.entityMap("toMappings")),
                 "table" to mapping.literal("tableName"),
                 "properties" toNotEmpty migratePropertyMappings(mapping),
-                "key" toNotEmpty migrateKeyProperties(mapping, relKeys[ref] ?: emptySet())
+                "key" toNotEmpty migrateKeyProperties(mapping, relKeys[ref] ?: emptySet()),
+                "custom" toNotEmpty fileFilter(mapping)
             )
         }
         return mappings
@@ -331,11 +332,18 @@ class DataModelV3GraphSpecMigration :
                 "node" to ref,
                 "table" to nodeMapping.literal("tableName"),
                 "properties" toNotEmpty migratePropertyMappings(nodeMapping),
-                "key" toNotEmpty migrateKeyProperties(nodeMapping, nodeKeys[ref] ?: emptySet())
+                "key" toNotEmpty migrateKeyProperties(nodeMapping, nodeKeys[ref] ?: emptySet()),
+                "custom" toNotEmpty fileFilter(nodeMapping)
             )
         }
         return mappings
     }
+
+    /**
+     * Keeps a mapping's file filter, as is, as custom data.
+     */
+    private fun fileFilter(mapping: SchemaMap): Map<String, Any>? =
+        mapping.mapOrNull(MAPPING_FILTER)?.let { mapOf(FILE_FILTER to it) }
 
     private fun migratePropertyMappings(entity: SchemaMap) = entity
         .listOfMaps("propertyMappings")
@@ -403,6 +411,8 @@ class DataModelV3GraphSpecMigration :
 
     companion object {
         const val MAPPING_ID = "mapping0"
+        const val FILE_FILTER = "file_filter"
+        const val MAPPING_FILTER = "mappingFilter"
 
         private fun neo4jType(type: SchemaMap?): String? {
             val base = type?.stringOrNull("type")?.lowercase() ?: return null

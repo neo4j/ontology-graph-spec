@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
 version: "1"
 id: "data-sources"
 name: "Data Sources"
@@ -96,6 +96,10 @@ extensions:
         match_label: "Customer"
         key: ["id"]
         id: "customers"
+        custom:
+          file_filter:
+            fieldName: "active"
+            exactMatch: "true"
       - type: "NODE"
         node: "order"
         table: "orders"
@@ -125,11 +129,19 @@ extensions:
         key: ["reference"]
         depends_on: "orders"
         id: "placed"
+        custom:
+          file_filter:
+            fieldName: "channel"
+            exactMatch: "web"
       - type: "QUERY"
         table: "order-events.csv"
         query: "MATCH (o:Order {id: row.order_id}) SET o.lastEvent = row.event"
         depends_on: "placed"
         id: "order-events"
+        custom:
+          file_filter:
+            fieldName: "event"
+            exactMatch: "shipped"
     incremental:
       - type: "NODE"
         node: "customer"

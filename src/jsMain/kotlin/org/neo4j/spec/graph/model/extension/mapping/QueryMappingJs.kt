@@ -16,7 +16,11 @@
  */
 package org.neo4j.spec.graph.model.extension.mapping
 
+import js.objects.Record
 import kotlinx.js.JsPlainObject
+import org.neo4j.spec.graph.model.emptyRecord
+import org.neo4j.spec.graph.model.extension.custom.toCustomClass
+import org.neo4j.spec.graph.model.extension.custom.toCustomJs
 import org.neo4j.spec.graph.model.jso
 @JsExport
 @JsPlainObject
@@ -26,26 +30,36 @@ external interface QueryMappingJs : MappingJs {
     var query: String
     var dependsOn: String
     var id: String
+    val custom: Record<String, Any>
 }
 
-fun queryMappingJs(table: String, query: String, dependsOn: String = "", id: String = ""): QueryMappingJs = jso {
+fun queryMappingJs(
+    table: String,
+    query: String,
+    dependsOn: String = "",
+    id: String = "",
+    custom: Record<String, Any> = emptyRecord()
+): QueryMappingJs = jso {
     this.type = MappingType.QUERY
     this.table = table
     this.query = query
     this.dependsOn = dependsOn
     this.id = id
+    this.custom = custom
 }
 
 fun QueryMapping.toJs() = queryMappingJs(
     table = table,
     query = query,
     dependsOn = dependsOn,
-    id = id
+    id = id,
+    custom = custom.toCustomJs()
 )
 
 fun QueryMappingJs.toClass() = QueryMapping(
     table = table,
     query = query,
     dependsOn = dependsOn,
-    id = id
+    id = id,
+    custom = custom.toCustomClass()
 )

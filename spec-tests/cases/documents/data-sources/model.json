@@ -1,5 +1,5 @@
 {
-    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
     "version": "1",
     "id": "data-sources",
     "name": "Data Sources",
@@ -187,7 +187,13 @@
                     "key": [
                         "id"
                     ],
-                    "id": "customers"
+                    "id": "customers",
+                    "custom": {
+                        "file_filter": {
+                            "fieldName": "active",
+                            "exactMatch": "true"
+                        }
+                    }
                 },
                 {
                     "type": "NODE",
@@ -242,14 +248,26 @@
                         "reference"
                     ],
                     "depends_on": "orders",
-                    "id": "placed"
+                    "id": "placed",
+                    "custom": {
+                        "file_filter": {
+                            "fieldName": "channel",
+                            "exactMatch": "web"
+                        }
+                    }
                 },
                 {
                     "type": "QUERY",
                     "table": "order-events.csv",
                     "query": "MATCH (o:Order {id: row.order_id}) SET o.lastEvent = row.event",
                     "depends_on": "placed",
-                    "id": "order-events"
+                    "id": "order-events",
+                    "custom": {
+                        "file_filter": {
+                            "fieldName": "event",
+                            "exactMatch": "shipped"
+                        }
+                    }
                 }
             ],
             "incremental": [

@@ -115,6 +115,7 @@ fun defaultConfig(format: Format): GraphSpecConfig {
     builder.migrate(DataModelUnwrapMigration(Version.DATA_MODEL_V3_0))
     builder.migrate(DataModelWrapMigration())
     builder.migrate(GraphSpecNoOpMigration(Version.V1, Version.V1_1))
+    builder.migrate(GraphSpecNoOpMigration(Version.V1_1, Version.V1_2))
     return builder.build()
 }
 
