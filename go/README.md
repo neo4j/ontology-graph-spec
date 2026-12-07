@@ -3,8 +3,9 @@
 This package contains the Go GraphSpec Library. It consists of:
 
 * **Go-native GraphSpec types** - These are automatically generated from the Kotlin source of truth models
-* **Methods for migration and validation** - Enables migration between older model types and latest GraphSpec model, as 
-    well as validation of a given GraphSpec model. These methods call into the Kotlin source of truth methods via a
+* **Methods for migration, validation and mapping conversion** - Enables migration between older model types and latest
+    GraphSpec model, validation of a given GraphSpec model, and converting its mappings between identification by
+    properties and by columns. These methods call into the Kotlin source of truth methods via a
     Kotlin/Native library.
 
 ## Usage

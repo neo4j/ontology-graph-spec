@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use ontology_graph_spec::model::GraphModel;
 use ontology_graph_spec::validate::{Issue, ValidationSet};
 use ontology_graph_spec::GraphSpec;
+use ontology_graph_spec::MappingIdentification;
 
 /// The cases directory, three levels up from this package.
 const CASES: &str = "../../cases";
@@ -117,6 +118,40 @@ fn validate() {
             }
         }
     }
+}
+
+#[test]
+fn convert() {
+    // Converting the mappings of properties.json to columns gives columns.json, and back again.
+    let cases = case_dirs("convert");
+    assert!(!cases.is_empty(), "found convert cases");
+    for dir in cases {
+        let properties = read(&dir.join("properties.json"));
+        let columns = read(&dir.join("columns.json"));
+        let name = dir.display();
+
+        let to_columns = decode(&dir.join("properties.json"))
+            .convert_mapping_identification(MappingIdentification::Columns)
+            .unwrap_or_else(|error| panic!("{name} properties to columns: {error}"));
+        assert_eq!(
+            json_value(&columns),
+            json_value(&GraphSpec::Json.encode(&to_columns).unwrap()),
+            "{name} properties to columns"
+        );
+
+        let to_properties = decode(&dir.join("columns.json"))
+            .convert_mapping_identification(MappingIdentification::Properties)
+            .unwrap_or_else(|error| panic!("{name} columns to properties: {error}"));
+        assert_eq!(
+            json_value(&properties),
+            json_value(&GraphSpec::Json.encode(&to_properties).unwrap()),
+            "{name} columns to properties"
+        );
+    }
+}
+
+fn json_value(json: &str) -> serde_json::Value {
+    serde_json::from_str(json).unwrap()
 }
 
 /// The canonical `model.json` and `model.yaml` first, then every alternative form of the same

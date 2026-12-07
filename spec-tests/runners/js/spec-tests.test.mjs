@@ -6,7 +6,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import { readdirSync, readFileSync } from "node:fs";
 import { basename, join } from "node:path";
-import { GraphModel, GraphSpec, Validations } from "@neo4j/ontology-graph-spec";
+import { GraphModel, GraphSpec, MappingIdentification, Validations } from "@neo4j/ontology-graph-spec";
 
 const cases = join(import.meta.dirname, "../../cases");
 
@@ -71,4 +71,18 @@ for (const set of caseDirs("validate")) {
       }
     });
   }
+}
+
+for (const dir of caseDirs("convert")) {
+  test(`convert/${basename(dir)}`, () => {
+    const properties = join(dir, "properties.json");
+    const columns = join(dir, "columns.json");
+    for (const [from, to, target] of [
+      [properties, columns, MappingIdentification.COLUMNS],
+      [columns, properties, MappingIdentification.PROPERTIES],
+    ]) {
+      const converted = GraphModel.convertMappingIdentification(decode(from), target);
+      assert.deepEqual(JSON.parse(GraphSpec.Json.encodeToString(converted)), JSON.parse(read(to)), `${basename(from)} converted`);
+    }
+  });
 }

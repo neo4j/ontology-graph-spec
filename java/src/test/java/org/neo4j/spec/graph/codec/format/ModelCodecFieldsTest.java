@@ -56,7 +56,8 @@ class ModelCodecFieldsTest {
             "org.neo4j.spec.graph.model.Version",
             "org.neo4j.spec.graph.model.VersionException",
             "org.neo4j.spec.graph.model.NameFormat",
-            "org.neo4j.spec.graph.model.Notation");
+            "org.neo4j.spec.graph.model.Notation",
+            "org.neo4j.spec.graph.model.extension.mapping.MappingConversionException");
 
     /**
      * Fields whose key isn't simply the snake_case of the field name, as {@code Class.field -> key}. Every other field

@@ -35,3 +35,14 @@ const issues = GraphModel.validate(model, Validations.core).asJsReadonlyArrayVie
 ----
 
 See xref:validation.adoc[] for the validator sets and issues.
+
+== Convert mapping identification
+
+[source,typescript]
+----
+import { GraphModel, MappingIdentification } from "@neo4j/ontology-graph-spec";
+
+const columns = GraphModel.convertMappingIdentification(model, MappingIdentification.COLUMNS);
+----
+
+See xref:migration.adoc#_mapping_identification[] for how the conversion resolves properties and columns.

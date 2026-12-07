@@ -3,6 +3,8 @@ package org.neo4j.spec.graph.spectests;
 import java.util.List;
 import java.util.Map;
 import org.neo4j.spec.graph.GraphSpec;
+import org.neo4j.spec.graph.model.GraphModel;
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification;
 import org.neo4j.spec.graph.validate.Validation;
 import org.neo4j.spec.graph.validate.Validations;
 
@@ -16,6 +18,10 @@ final class Api {
 
     static GraphSpec yaml() {
         return GraphSpec.getYaml();
+    }
+
+    static GraphModel convert(GraphModel model, String target) {
+        return GraphModel.convertMappingIdentification(model, MappingIdentification.valueOf(target.toUpperCase()));
     }
 
     static Map<String, List<Validation>> validationSets() {

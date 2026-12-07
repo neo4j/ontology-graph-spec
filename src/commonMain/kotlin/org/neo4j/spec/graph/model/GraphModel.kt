@@ -20,6 +20,9 @@ import kotlinx.serialization.Required
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions
+import org.neo4j.spec.graph.model.extension.mapping.MappingConversion
+import org.neo4j.spec.graph.model.extension.mapping.MappingConversionException
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification
 import org.neo4j.spec.graph.model.node.Node
 import org.neo4j.spec.graph.model.relationship.Relationship
 import org.neo4j.spec.graph.schema.Description
@@ -80,6 +83,19 @@ data class GraphModel @JvmOverloads constructor(
         return tree.validate(this)
     }
 
+    /**
+     * Returns a copy of the model whose node and relationship mappings identify rows by [target]: property ids are
+     * swapped for the columns mapped to them, or columns for the first property mapped from them. Relationship node
+     * identifiers are resolved through the single node mapping of the end node in the same mapping set. The model
+     * itself is left unchanged.
+     *
+     * @throws MappingConversionException when a property or column has no counterpart, or an end node doesn't have
+     * exactly one node mapping in the set.
+     */
+    @JsExport.Ignore
+    fun convertMappingIdentification(target: MappingIdentification): GraphModel =
+        MappingConversion.convert(this, target)
+
     companion object {
         @JsStatic
         @JvmStatic
@@ -92,5 +108,10 @@ data class GraphModel @JvmOverloads constructor(
         @JsStatic
         @JvmStatic
         fun shorthand(model: GraphModel) = model.shorthand()
+
+        @JsStatic
+        @JvmStatic
+        fun convertMappingIdentification(model: GraphModel, target: MappingIdentification) =
+            model.convertMappingIdentification(target)
     }
 }

@@ -31,6 +31,7 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.model.GraphModel
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification
 import org.neo4j.spec.graph.validate.Issue
 import org.neo4j.spec.graph.validate.Validations
 import java.io.File
@@ -122,6 +123,26 @@ class SpecTests {
                 val actual = issues.map { it.toValidationIssue() }.sortedBy { it.toString() }
                 assertEquals(expected, actual, "issues for ${input.name} with set $set")
             }
+        }
+    }
+
+    /** Converting the mappings of `properties.json` to columns gives `columns.json`, and back again. */
+    @TestFactory
+    fun convert(): List<DynamicTest> = caseDirs("convert").map { dir ->
+        dynamicTest(dir.name) {
+            val properties = dir.resolve("properties.json")
+            val columns = dir.resolve("columns.json")
+            if (update) {
+                val model = decode(properties)
+                val converted = model.convertMappingIdentification(MappingIdentification.COLUMNS)
+                properties.writeText(prettyJson(GraphSpec.Json.encodeToString(model)))
+                columns.writeText(prettyJson(GraphSpec.Json.encodeToString(converted)))
+                return@dynamicTest
+            }
+            val toColumns = decode(properties).convertMappingIdentification(MappingIdentification.COLUMNS)
+            assertJsonEquals(columns.readText(), GraphSpec.Json.encodeToString(toColumns), "properties to columns")
+            val toProperties = decode(columns).convertMappingIdentification(MappingIdentification.PROPERTIES)
+            assertJsonEquals(properties.readText(), GraphSpec.Json.encodeToString(toProperties), "columns to properties")
         }
     }
 

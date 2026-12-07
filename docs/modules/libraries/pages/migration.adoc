@@ -41,6 +41,18 @@ it is.
 The data model only identifies nodes and relationships by properties, so a model whose mappings use
 `identifying_columns` can't be migrated to it until its mappings are converted to property identification.
 
+Every library can convert a model's mappings between the two styles, returning a new model and leaving the original
+unchanged:
+
+* To columns, each identifying property is replaced by the column mapped to it, and the `node_property` of a
+relationship's node identifier by the column the end node's mapping reads that property from.
+* To properties, each identifying column is replaced by the first property mapped from it, and a `node_column` by the
+first property of the end node's mapping read from that column.
+
+A node identifier is resolved through the node mapping of the end node in the same mapping set, so the set must hold
+exactly one mapping for that node. The conversion fails when a property isn't mapped to a column, a column isn't mapped
+to a property, or an end node doesn't have exactly one node mapping.
+
 == Fields carried to and from the data model
 
 Data model `3.0.0` carries these fields, and they are preserved in both directions:

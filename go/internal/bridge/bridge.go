@@ -36,17 +36,20 @@ func (e *VersionError) Error() string {
 type Op string
 
 const (
-	Migrate  Op = "Migrate"
-	Validate Op = "Validate"
+	Migrate                      Op = "Migrate"
+	Validate                     Op = "Validate"
+	ConvertMappingIdentification Op = "ConvertMappingIdentification"
 
 	// exported native method names
-	migrate  = "migrate"
-	validate = "validate"
+	migrate                      = "migrate"
+	validate                     = "validate"
+	convertMappingIdentification = "convert_mapping_identification"
 )
 
 type bridge struct {
 	migrate  func(inputJSON unsafe.Pointer, inputType, targetType, targetVersion string, outputBuffer unsafe.Pointer, bufferSize int32) int32
 	validate func(inputJSON unsafe.Pointer, validationSets string, outputBuffer unsafe.Pointer, bufferSize int32) int32
+	convert  func(inputJSON unsafe.Pointer, target string, outputBuffer unsafe.Pointer, bufferSize int32) int32
 }
 
 var loadBridge = sync.OnceValues(bindBridge)
@@ -122,6 +125,11 @@ func (b *bridge) call(op Op, model []byte, args []string, buf []byte) (int, erro
 			return invalidInputError, fmt.Errorf("validate requires 1 argument, got %d", len(args))
 		}
 		res = b.validate(in, args[0], out, outLen)
+	case ConvertMappingIdentification:
+		if len(args) != 1 {
+			return invalidInputError, fmt.Errorf("convert mapping identification requires 1 argument, got %d", len(args))
+		}
+		res = b.convert(in, args[0], out, outLen)
 	default:
 		return invalidInputError, fmt.Errorf("unknown bridge call: %s", op)
 	}
@@ -151,5 +159,6 @@ func bindBridge() (b *bridge, err error) {
 	b = &bridge{}
 	purego.RegisterLibFunc(&b.migrate, lib, migrate)
 	purego.RegisterLibFunc(&b.validate, lib, validate)
+	purego.RegisterLibFunc(&b.convert, lib, convertMappingIdentification)
 	return b, nil
 }

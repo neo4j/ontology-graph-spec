@@ -21,6 +21,9 @@ import java.util.List;
 import java.util.Map;
 import java.util.Objects;
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions;
+import org.neo4j.spec.graph.model.extension.mapping.MappingConversionException;
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification;
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentifications;
 import org.neo4j.spec.graph.model.node.Node;
 import org.neo4j.spec.graph.model.relationship.Relationship;
 import org.neo4j.spec.graph.validate.Issue;
@@ -117,6 +120,21 @@ public final class GraphModel {
         ValidationTree tree = new ValidationTree();
         tree.build(validators);
         return tree.validate(this);
+    }
+
+    /**
+     * Returns a copy of the model whose node and relationship mappings identify rows by {@code target}, leaving this
+     * model unchanged, see {@link MappingIdentifications#convertMappingIdentification}.
+     *
+     * @throws MappingConversionException when a property or column has no counterpart, or an end node doesn't have
+     *     exactly one node mapping in the set.
+     */
+    public GraphModel convertMappingIdentification(MappingIdentification target) {
+        return MappingIdentifications.convertMappingIdentification(this, target);
+    }
+
+    public static GraphModel convertMappingIdentification(GraphModel model, MappingIdentification target) {
+        return model.convertMappingIdentification(target);
     }
 
     public static List<Issue> validate(GraphModel model, List<? extends Validation> validators) {

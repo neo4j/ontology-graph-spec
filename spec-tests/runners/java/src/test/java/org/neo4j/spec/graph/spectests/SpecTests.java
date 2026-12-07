@@ -79,6 +79,25 @@ class SpecTests {
             });
     }
 
+    /** Converting the mappings of {@code properties.json} to columns gives {@code columns.json}, and back again. */
+    @TestFactory
+    Stream<DynamicTest> convert() {
+        return caseDirs("convert").map(dir -> dynamicTest(dir.getFileName().toString(), () -> {
+            Path properties = dir.resolve("properties.json");
+            Path columns = dir.resolve("columns.json");
+            GraphModel toColumns = Api.convert(decode(properties), "columns");
+            assertEquals(
+                JSON.readTree(read(columns)),
+                JSON.readTree(Api.json().encodeToString(toColumns)),
+                "properties to columns");
+            GraphModel toProperties = Api.convert(decode(columns), "properties");
+            assertEquals(
+                JSON.readTree(read(properties)),
+                JSON.readTree(Api.json().encodeToString(toProperties)),
+                "columns to properties");
+        }));
+    }
+
     private static Stream<Path> caseDirs(String path) {
         try (Stream<Path> entries = Files.list(CASES.resolve(path))) {
             return entries.filter(Files::isDirectory).sorted().toList().stream();

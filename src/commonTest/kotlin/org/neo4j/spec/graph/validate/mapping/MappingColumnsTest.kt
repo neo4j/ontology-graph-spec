@@ -56,7 +56,7 @@ class MappingColumnsTest {
     }
 
     @Test
-    fun `fail on unknown identifying, relationship and node columns`() {
+    fun `fail on unknown identifying relationship and node columns`() {
         val relationship = """{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels",
             "identifying_columns": ["x"], "from_node_identifier": [{ "node_column": "y", "relationship_column": "z" }] }"""
         val issues = issues("$node, $relationship")

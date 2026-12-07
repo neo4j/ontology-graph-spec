@@ -117,3 +117,26 @@ List<Issue> issues = model.validate(Validations.getCore());
 ----
 
 See xref:validation.adoc[] for the validator sets and issues.
+
+== Convert mapping identification
+
+[.tabs]
+.Kotlin
+[source,kotlin]
+----
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification
+
+val columns = model.convertMappingIdentification(MappingIdentification.COLUMNS)
+----
+
+.Java
+[source,java]
+----
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification;
+
+GraphModel columns = GraphModel.convertMappingIdentification(model, MappingIdentification.COLUMNS);
+----
+
+It throws a `MappingConversionException`, an `IllegalArgumentException`, when a property or column has no counterpart.
+
+See xref:migration.adoc#_mapping_identification[] for how the conversion resolves properties and columns.

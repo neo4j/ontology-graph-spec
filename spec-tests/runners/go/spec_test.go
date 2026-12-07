@@ -11,6 +11,7 @@ import (
 	"sort"
 	"testing"
 
+	"github.com/neo4j/ontology-graph-spec/go/mapping"
 	"github.com/neo4j/ontology-graph-spec/go/model"
 	"github.com/neo4j/ontology-graph-spec/go/validation"
 	"github.com/stretchr/testify/require"
@@ -75,6 +76,28 @@ func TestValidate(t *testing.T) {
 				require.ElementsMatch(t, expected, actual, "issues for set %s", filepath.Base(set))
 			})
 		}
+	}
+}
+
+func TestConvert(t *testing.T) {
+	for _, dir := range caseDirs(t, "convert") {
+		t.Run(filepath.Base(dir), func(t *testing.T) {
+			properties := filepath.Join(dir, "properties.json")
+			columns := filepath.Join(dir, "columns.json")
+			for _, c := range []struct {
+				from, to string
+				target   mapping.Identification
+			}{
+				{properties, columns, mapping.IdentificationColumns},
+				{columns, properties, mapping.IdentificationProperties},
+			} {
+				converted, err := mapping.ConvertIdentification(decode(t, c.from), c.target)
+				require.NoError(t, err)
+				encoded, err := json.Marshal(converted)
+				require.NoError(t, err)
+				require.JSONEq(t, read(t, c.to), string(encoded), "%s converted to %s", filepath.Base(c.from), c.target)
+			}
+		})
 	}
 }
 
