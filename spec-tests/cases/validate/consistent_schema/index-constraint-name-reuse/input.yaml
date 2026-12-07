@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
 version: "1"
 id: "index-constraint-name-reuse"
 description: "Index and constraint names reused across indexes, constraints, nodes and relationships. Blank names and names used once are not reported."

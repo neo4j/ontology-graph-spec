@@ -20,6 +20,9 @@ import js.objects.Record
 import js.objects.toRecord
 import kotlinx.js.JsPlainObject
 import org.neo4j.spec.graph.model.associateBy
+import org.neo4j.spec.graph.model.emptyRecord
+import org.neo4j.spec.graph.model.extension.custom.toCustomClass
+import org.neo4j.spec.graph.model.extension.custom.toCustomJs
 import org.neo4j.spec.graph.model.jso
 @JsExport
 @JsPlainObject
@@ -33,6 +36,7 @@ external interface NodeMappingJs : MappingJs {
     var key: Array<String>
     var dependsOn: String
     var id: String
+    val custom: Record<String, Any>
 }
 
 fun nodeMappingJs(
@@ -43,7 +47,8 @@ fun nodeMappingJs(
     matchLabel: String?,
     key: Array<String>,
     dependsOn: String = "",
-    id: String = ""
+    id: String = "",
+    custom: Record<String, Any> = emptyRecord()
 ): NodeMappingJs = jso {
     this.type = MappingType.NODE
     this.node = node
@@ -54,6 +59,7 @@ fun nodeMappingJs(
     this.key = key
     this.dependsOn = dependsOn
     this.id = id
+    this.custom = custom
 }
 
 fun NodeMapping.toJs() = nodeMappingJs(
@@ -64,7 +70,8 @@ fun NodeMapping.toJs() = nodeMappingJs(
     matchLabel = matchLabel,
     key = key.toTypedArray(),
     dependsOn = dependsOn,
-    id = id
+    id = id,
+    custom = custom.toCustomJs()
 )
 
 fun NodeMappingJs.toClass() = NodeMapping(
@@ -75,5 +82,6 @@ fun NodeMappingJs.toClass() = NodeMapping(
     matchLabel = matchLabel,
     key = key.toMutableList(),
     dependsOn = dependsOn,
-    id = id
+    id = id,
+    custom = custom.toCustomClass()
 )
