@@ -907,6 +907,41 @@ class GraphSpecDataModelV3MigrationTest {
     }
 
     @Test
+    fun `implied and optional labels are refs separate from the identifier label`() {
+        val input = schemaMapOf(
+            "nodes" to schemaMapOf(
+                "actor" to schemaMapOf(
+                    "labels" to schemaMapOf(
+                        "identifier" to "Actor",
+                        "implied" to listOf("Person"),
+                        "optional" to listOf("Director")
+                    )
+                ),
+                "person" to schemaMapOf("labels" to schemaMapOf("identifier" to "Person")),
+                "plain" to schemaMapOf("labels" to schemaMapOf("identifier" to "Plain"))
+            )
+        )
+
+        val graphSchema = migration.migrate(input).map("graphSchemaRepresentation").map("graphSchema")
+        val tokensById = graphSchema.listOfMaps("nodeLabels").associate { it.string("\$id") to it.string("token") }
+        val nodeObjectTypes = graphSchema.listOfMaps("nodeObjectTypes").associateBy { it.string("\$id") }
+        fun SchemaMap.tokens(key: String) =
+            listOfMaps(key).map { tokensById.getValue(it.string("\$ref").removePrefix("#")) }
+
+        val actor = nodeObjectTypes.getValue("actor")
+        assertEquals(listOf("Actor"), actor.tokens("labels"))
+        assertEquals(listOf("Person"), actor.tokens("impliedLabels"))
+        assertEquals(listOf("Director"), actor.tokens("optionalLabels"))
+        assertEquals(
+            nodeObjectTypes.getValue("person").listOfMaps("labels"),
+            actor.listOfMaps("impliedLabels"),
+            "an implied label references the same label entry as the node identified by it"
+        )
+        assertFalse(nodeObjectTypes.getValue("plain").containsKey("impliedLabels"))
+        assertFalse(nodeObjectTypes.getValue("plain").containsKey("optionalLabels"))
+    }
+
+    @Test
     fun `migrate fails for a node without a label`() {
         val missingLabels = schemaMapOf("nodes" to schemaMapOf("n" to schemaMapOf("description" to "no labels")))
         val missingIdentifier = schemaMapOf(

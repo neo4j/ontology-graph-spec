@@ -233,10 +233,11 @@ class GraphSpecDataModelV3Migration :
                 ?: error("Node at ${node.path} has no label, set label or labels.identifier")
             val impliedLabels = labelsInfo.listOrNull("implied")?.map { it.toString() } ?: emptyList()
             val optionalLabels = labelsInfo.listOrNull("optional")?.map { it.toString() } ?: emptyList()
-            val allLabels = listOf(primaryLabel) + impliedLabels + optionalLabels
 
             var primaryLabelId = "nl:null"
-            val labelRefs = allLabels.map { label ->
+
+            // Implied and optional labels are refs to the same label entries as identifier labels
+            fun labelRefFor(label: String): SchemaMap {
                 var labelId = nodeLabelsMap[label]
                 if (labelId == null) {
                     labelId = "nl:${nodeLabels.size}"
@@ -252,12 +253,17 @@ class GraphSpecDataModelV3Migration :
                 if (label == primaryLabel) {
                     primaryLabelId = labelId
                 }
-                refOf(labelId)
+                return refOf(labelId)
             }
+            val labelRefs = listOf(labelRefFor(primaryLabel))
+            val impliedLabelRefs = impliedLabels.map(::labelRefFor)
+            val optionalLabelRefs = optionalLabels.map(::labelRefFor)
             nodeObjectTypes.add(
                 schemaMapOf(
                     "\$id" to nodeId,
                     "labels" to labelRefs,
+                    "impliedLabels" toNotEmpty impliedLabelRefs,
+                    "optionalLabels" toNotEmpty optionalLabelRefs,
                     "description" to node.literalOrNull("description"),
                     "aliases" toNotEmpty node.listOrNull("aliases"),
                     "reference" to node.literalOrNull("reference")?.takeUnless { it.string.isEmpty() }
