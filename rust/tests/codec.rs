@@ -55,7 +55,7 @@ fn the_model_encodes_as_a_json_value_of_its_document() {
     assert_eq!(
         value,
         serde_json::json!({
-            "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+            "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
             "version": "1",
             "id": "t",
             "nodes": {"person": {"labels": {"identifier": "Person"}, "properties": {"name": {"type": "STRING"}}}}
@@ -78,7 +78,7 @@ fn compact_json_is_the_pretty_json_without_the_layout() {
     assert!(!compact.contains('\n'));
     assert_eq!(
         compact,
-        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
+        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
     );
 }
 
@@ -401,4 +401,73 @@ mod schema_validation {
         .unwrap();
         assert!(validate_document_schema(&yaml).is_ok());
     }
+}
+
+const MAPPED: &str = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/%V%/schema.json","version":"1","id":"t","nodes":{"person":{"label":"Person","properties":{"id":{"type":"STRING"}}}},"extensions":{"data_source_mappings":{"load":[{"type":"NODE","node":"person","table":"people","properties":{"id":{"column":"id"}},"key":["id"]},{"type":"RELATIONSHIP","relationship":"knows","table":"people","from_node":{},"to_node":{},"key":["since"]},{"type":"NODE","node":"empty","table":"people","properties":{},"key":[]},{"type":"NODE","node":"both","table":"people","properties":{},"identifying_properties":["a"],"key":["b"]}]}}}"#;
+
+fn mapping_keys(model: &ontology_graph_spec::model::GraphModel) -> Vec<(Vec<String>, Vec<String>)> {
+    use ontology_graph_spec::model::mapping::Mapping;
+    model.extensions.data_source_mappings["load"]
+        .iter()
+        .map(|mapping| match mapping {
+            Mapping::Node(node) => (node.identifying_properties.clone(), node.key.clone()),
+            Mapping::Relationship(rel) => (rel.identifying_properties.clone(), rel.key.clone()),
+            _ => panic!("unexpected mapping"),
+        })
+        .collect()
+}
+
+fn strings(values: &[&str]) -> Vec<String> {
+    values.iter().map(|value| (*value).to_owned()).collect()
+}
+
+#[test]
+fn mapping_key_migrates_to_identifying_properties_before_1_3_0() {
+    for version in ["1.0.0", "1.1.0", "1.2.0", "1.2.5"] {
+        let json = MAPPED.replace("%V%", version);
+        let expected = vec![
+            (strings(&["id"]), vec![]),
+            (strings(&["since"]), vec![]),
+            (vec![], vec![]),
+            (strings(&["a"]), vec![]),
+        ];
+        assert_eq!(
+            mapping_keys(&GraphSpec::decode(&json).unwrap()),
+            expected,
+            "{version}"
+        );
+        let model = GraphSpec::decode(&json).unwrap();
+        assert_eq!(
+            model.schema,
+            "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
+        );
+        // YAML documents are migrated the same way.
+        let yaml = GraphSpec::Yaml.encode(&model).unwrap();
+        assert!(!yaml.contains("key:"), "{yaml}");
+        assert!(yaml.contains(r#"identifying_properties: ["id"]"#), "{yaml}");
+        assert_eq!(mapping_keys(&GraphSpec::decode(&yaml).unwrap()), expected);
+        let yaml_old = format!(
+            "schema: https://neo4j.com/docs/ontology-graph-spec/{version}/schema.json\nversion: 1\nid: t\nextensions:\n  data_source_mappings:\n    load:\n      - type: NODE\n        node: person\n        table: people\n        properties: {{}}\n        key: [id]\n"
+        );
+        assert_eq!(
+            mapping_keys(&GraphSpec::decode(&yaml_old).unwrap()),
+            vec![(strings(&["id"]), vec![])]
+        );
+    }
+}
+
+#[test]
+fn mapping_key_is_kept_in_1_3_0_documents() {
+    let json = MAPPED.replace("%V%", "1.3.0");
+    let model = GraphSpec::decode(&json).unwrap();
+    assert_eq!(
+        mapping_keys(&model),
+        vec![
+            (vec![], strings(&["id"])),
+            (vec![], strings(&["since"])),
+            (vec![], vec![]),
+            (strings(&["a"]), strings(&["b"])),
+        ]
+    );
+    assert!(GraphSpec::Json.encode(&model).unwrap().contains("\"key\""));
 }

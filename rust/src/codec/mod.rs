@@ -41,7 +41,7 @@ pub(crate) mod schema;
 pub(crate) mod yaml_quotes;
 pub(crate) mod yaml_writer;
 
-use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST};
+use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2};
 use crate::model::GraphModel;
 
 /// Which format to decode from or encode to.
@@ -101,7 +101,11 @@ impl GraphSpec {
 ///
 /// See [`GraphSpec::decode`].
 pub fn decode_json(content: &str) -> Result<GraphModel, Error> {
-    let mut model: GraphModel = serde_json::from_str(content).map_err(Error::Json)?;
+    let value: serde_json::Value = serde_json::from_str(content).map_err(Error::Json)?;
+    let mut model = migrated_model(value).map_err(|error| match error {
+        MigrateError::Model(error) => Error::Json(error),
+        MigrateError::Unsupported(error) => error,
+    })?;
     expand(&mut model)?;
     Ok(model)
 }
@@ -115,7 +119,11 @@ pub fn decode_json(content: &str) -> Result<GraphModel, Error> {
 ///
 /// See [`GraphSpec::decode`].
 pub fn decode_yaml(content: &str) -> Result<GraphModel, Error> {
-    let mut model: GraphModel = from_yaml_str(content)?;
+    let value: serde_json::Value = from_yaml_str(content)?;
+    let mut model = migrated_model(value).map_err(|error| match error {
+        MigrateError::Model(error) => Error::Json(error),
+        MigrateError::Unsupported(error) => error,
+    })?;
     expand(&mut model)?;
     Ok(model)
 }
@@ -197,10 +205,74 @@ pub fn encode_yaml(model: &GraphModel) -> Result<String, Error> {
     ))
 }
 
-/// Brings a decoded document to the model the library works with: documents from older released
-/// schema versions are re-stamped to the latest one (the reference's graph-spec migrations are
-/// no-ops that only bump the version), and any shorthand is expanded into its longhand form.
-/// An error means no migration path covers the document's version.
+/// Why a document value couldn't be turned into a model.
+enum MigrateError {
+    /// The migrated value doesn't fit the model.
+    Model(serde_json::Error),
+    /// No migration path covers the document's version.
+    Unsupported(Error),
+}
+
+/// Migrates the document value from its released version to the latest one, then reads it into
+/// the model. A document without a readable schema url isn't migrated, so reading it reports
+/// what is wrong with it.
+fn migrated_model(mut value: serde_json::Value) -> Result<GraphModel, MigrateError> {
+    if let Some(schema) = value.get("schema").and_then(serde_json::Value::as_str) {
+        let version = schema_version(schema).map_err(MigrateError::Unsupported)?;
+        migrate_value(&mut value, &version);
+    }
+    serde_json::from_value(value).map_err(MigrateError::Model)
+}
+
+/// Rewrites a document value from `version` to the latest version, applying the migrations of
+/// every step in between. The schema url is re-stamped separately, see [`expand`].
+fn migrate_value(value: &mut serde_json::Value, version: &str) {
+    if version == V1 || version == V1_1 || version == V1_2 {
+        // 1.2.0 -> 1.3.0: the deprecated mapping `key` moves to `identifying_properties`.
+        for mapping in mappings_mut(value) {
+            migrate_mapping_key(mapping);
+        }
+    }
+}
+
+/// Every mapping object in every list of the document's `extensions.data_source_mappings`.
+fn mappings_mut(
+    value: &mut serde_json::Value,
+) -> impl Iterator<Item = &mut serde_json::Map<String, serde_json::Value>> {
+    value
+        .get_mut("extensions")
+        .and_then(|extensions| extensions.get_mut("data_source_mappings"))
+        .and_then(serde_json::Value::as_object_mut)
+        .into_iter()
+        .flat_map(|sets| sets.values_mut())
+        .filter_map(serde_json::Value::as_array_mut)
+        .flat_map(|list| list.iter_mut())
+        .filter_map(serde_json::Value::as_object_mut)
+}
+
+/// Removes the deprecated `key` of a node or relationship mapping, moving a non-empty one to
+/// `identifying_properties` unless that is already set.
+fn migrate_mapping_key(mapping: &mut serde_json::Map<String, serde_json::Value>) {
+    if !matches!(
+        mapping.get("type").and_then(serde_json::Value::as_str),
+        Some("NODE" | "RELATIONSHIP")
+    ) {
+        return;
+    }
+    let Some(key) = mapping.get("key").filter(|key| key.is_array()).cloned() else {
+        return;
+    };
+    mapping.remove("key");
+    let non_empty = key.as_array().is_some_and(|key| !key.is_empty());
+    if non_empty && !mapping.contains_key("identifying_properties") {
+        mapping.insert("identifying_properties".to_owned(), key);
+    }
+}
+
+/// Brings a decoded model to the model the library works with: documents from older released
+/// schema versions are re-stamped to the latest one (their content was already migrated, see
+/// [`migrate_value`]), and any shorthand is expanded into its longhand form. An error means no
+/// migration path covers the document's version.
 fn expand(model: &mut GraphModel) -> Result<(), Error> {
     if let Some(latest) = migrated_schema_url(&model.schema)? {
         model.schema = latest;
@@ -209,25 +281,30 @@ fn expand(model: &mut GraphModel) -> Result<(), Error> {
     Ok(())
 }
 
-/// The latest schema url when [schema] names an older released graph spec version: the
-/// graph-spec migrations in the reference implementation are no-ops that only re-stamp the
-/// schema url, so the format of an older released version reads the same at the latest one.
-/// `None` when the model is already at the latest version; an error when the url names an
-/// unreleased or unrelated version no migration path covers.
-fn migrated_schema_url(schema: &str) -> Result<Option<String>, Error> {
+/// The released graph spec version a schema url names, as migrations compare them. An error when
+/// the url names an unreleased or unrelated version no migration path covers.
+fn schema_version(schema: &str) -> Result<String, Error> {
     let version = version::parse_schema_version(schema).map_err(Error::Unsupported)?;
     let version = normalize_semver(&version);
-    if version == LATEST {
-        return Ok(None);
-    }
     if GRAPH_SPEC_VERSIONS.contains(&version.as_str()) {
-        Ok(Some(version::latest_schema_url()))
+        Ok(version)
     } else {
         Err(Error::Unsupported(format!(
             "the schema url names version {version}, which this library can't migrate to the \
              latest version ({LATEST})"
         )))
     }
+}
+
+/// The latest schema url when [schema] names an older released graph spec version, so the
+/// format of an older released version reads at the latest one. `None` when the model is already
+/// at the latest version; an error when the url names an unreleased or unrelated version no
+/// migration path covers.
+fn migrated_schema_url(schema: &str) -> Result<Option<String>, Error> {
+    if schema_version(schema)? == LATEST {
+        return Ok(None);
+    }
+    Ok(Some(version::latest_schema_url()))
 }
 
 /// The version without its prerelease or build suffix, as migrations compare them: `1.1.0-rc.1`

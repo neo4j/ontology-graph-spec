@@ -35,12 +35,17 @@ external interface RelationshipMappingJs : MappingJs {
     val properties: Record<String, PropertyMappingJs>
     var mode: String
     var matchLabel: String?
+    var identifyingProperties: Array<String>
+    var identifyingColumns: Array<String>
+
+    @Deprecated("Use identifyingProperties")
     var key: Array<String>
     var dependsOn: String
     var id: String
     val custom: Record<String, Any>
 }
 
+@Suppress("DEPRECATION")
 fun relationshipMappingJs(
     relationship: String,
     table: String,
@@ -49,7 +54,9 @@ fun relationshipMappingJs(
     properties: Record<String, PropertyMappingJs>,
     mode: String,
     matchLabel: String?,
-    key: Array<String>,
+    identifyingProperties: Array<String>,
+    identifyingColumns: Array<String> = emptyArray(),
+    key: Array<String> = emptyArray(),
     dependsOn: String = "",
     id: String = "",
     custom: Record<String, Any> = emptyRecord()
@@ -62,12 +69,15 @@ fun relationshipMappingJs(
     this.properties = properties
     this.mode = mode
     this.matchLabel = matchLabel
+    this.identifyingProperties = identifyingProperties
+    this.identifyingColumns = identifyingColumns
     this.key = key
     this.dependsOn = dependsOn
     this.id = id
     this.custom = custom
 }
 
+@Suppress("DEPRECATION")
 fun RelationshipMapping.toJs() = relationshipMappingJs(
     relationship = relationship,
     table = table,
@@ -76,12 +86,15 @@ fun RelationshipMapping.toJs() = relationshipMappingJs(
     properties = properties.map { it.key to it.value.toJs() }.toMap().toRecord(),
     mode = mode.name,
     matchLabel = matchLabel,
+    identifyingProperties = identifyingProperties.toTypedArray(),
+    identifyingColumns = identifyingColumns.toTypedArray(),
     key = key.toTypedArray(),
     dependsOn = dependsOn,
     id = id,
     custom = custom.toCustomJs()
 )
 
+@Suppress("DEPRECATION")
 fun RelationshipMappingJs.toClass() = RelationshipMapping(
     relationship = relationship,
     table = table,
@@ -90,6 +103,8 @@ fun RelationshipMappingJs.toClass() = RelationshipMapping(
     properties = properties.associateBy { _, value -> value.toClass() },
     mode = MappingMode.valueOf(mode),
     matchLabel = matchLabel,
+    identifyingProperties = identifyingProperties.toMutableList(),
+    identifyingColumns = identifyingColumns.toMutableList(),
     key = key.toMutableList(),
     dependsOn = dependsOn,
     id = id,

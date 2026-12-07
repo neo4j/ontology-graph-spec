@@ -281,7 +281,11 @@ type MappingNode struct {
 	DependsOn *string `json:"depends_on,omitempty"`
 	// Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
 	ID *string `json:"id,omitempty"`
-	// Ids of the properties which identify a node.
+	// Names of the source columns which identify a node, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingColumns *[]string `json:"identifying_columns,omitempty"`
+	// Ids of the properties which identify a node. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingProperties *[]string `json:"identifying_properties,omitempty"`
+	// Deprecated: Use identifying_properties instead. Ids of the properties which identify a node.
 	Key *[]string `json:"key,omitempty"`
 	// Label used to match existing nodes.
 	MatchLabel *string `json:"match_label,omitempty"`
@@ -579,7 +583,11 @@ type MappingRelationship struct {
 	FromNode TargetMapping `json:"from_node"`
 	// Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
 	ID *string `json:"id,omitempty"`
-	// Ids of the properties which identify a relationship.
+	// Names of the source columns which identify a relationship, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingColumns *[]string `json:"identifying_columns,omitempty"`
+	// Ids of the properties which identify a relationship. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingProperties *[]string `json:"identifying_properties,omitempty"`
+	// Deprecated: Use identifying_properties instead. Ids of the properties which identify a relationship.
 	Key *[]string `json:"key,omitempty"`
 	// Label used to match existing relationships.
 	MatchLabel *string `json:"match_label,omitempty"`

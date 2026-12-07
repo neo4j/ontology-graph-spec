@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "$id": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
     "title": "GraphModel",
     "type": "object",
     "properties": {
@@ -1066,12 +1066,27 @@
                     ],
                     "description": "Label used to match existing nodes."
                 },
-                "key": {
+                "identifying_properties": {
                     "type": "array",
-                    "description": "Ids of the properties which identify a node.",
+                    "description": "Ids of the properties which identify a node. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
                     "items": {
                         "type": "string"
                     }
+                },
+                "identifying_columns": {
+                    "type": "array",
+                    "description": "Names of the source columns which identify a node, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "key": {
+                    "type": "array",
+                    "description": "Use identifying_properties instead. Ids of the properties which identify a node.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "deprecated": true
                 },
                 "depends_on": {
                     "type": "string",
@@ -1196,12 +1211,27 @@
                     "$ref": "#/$defs/MappingMode",
                     "description": "Whether relationships are merged with existing relationships or always created."
                 },
-                "key": {
+                "identifying_properties": {
                     "type": "array",
-                    "description": "Ids of the properties which identify a relationship.",
+                    "description": "Ids of the properties which identify a relationship. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
                     "items": {
                         "type": "string"
                     }
+                },
+                "identifying_columns": {
+                    "type": "array",
+                    "description": "Names of the source columns which identify a relationship, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "key": {
+                    "type": "array",
+                    "description": "Use identifying_properties instead. Ids of the properties which identify a relationship.",
+                    "items": {
+                        "type": "string"
+                    },
+                    "deprecated": true
                 },
                 "depends_on": {
                     "type": "string",

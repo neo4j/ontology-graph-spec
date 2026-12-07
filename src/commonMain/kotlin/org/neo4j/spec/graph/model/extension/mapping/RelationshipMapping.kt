@@ -21,6 +21,7 @@ import kotlinx.serialization.Serializable
 import org.neo4j.spec.graph.model.extension.CustomExtensions
 import org.neo4j.spec.graph.model.extension.custom.CustomMapSerializer
 import org.neo4j.spec.graph.schema.Description
+import org.neo4j.spec.graph.schema.SchemaDeprecated
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
 
@@ -46,7 +47,21 @@ data class RelationshipMapping @JvmOverloads constructor(
     val properties: MutableMap<String, PropertyMapping> = mutableMapOf(),
     @Description("Whether relationships are merged with existing relationships or always created.")
     var mode: MappingMode = MappingMode.MERGE,
-    @Description("Ids of the properties which identify a relationship.")
+    @SerialName("identifying_properties")
+    @Description(
+        "Ids of the properties which identify a relationship. Only one of identifying_properties and " +
+            "identifying_columns is used across the mappings of a model."
+    )
+    val identifyingProperties: MutableList<String> = mutableListOf(),
+    @SerialName("identifying_columns")
+    @Description(
+        "Names of the source columns which identify a relationship, which don't need to be mapped to a property. " +
+            "Only one of identifying_properties and identifying_columns is used across the mappings of a model."
+    )
+    val identifyingColumns: MutableList<String> = mutableListOf(),
+    @Deprecated("Use identifyingProperties, 1.2.0 documents are migrated to it.")
+    @SchemaDeprecated
+    @Description("Use identifying_properties instead. Ids of the properties which identify a relationship.")
     val key: MutableList<String> = mutableListOf(),
     @SerialName("depends_on")
     @Description(

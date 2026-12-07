@@ -65,7 +65,9 @@ impl RelationshipValidation for RelationshipMappingKey {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_relationship_mappings(model, relationship_id) {
-            for (key_index, property_id) in located.mapping.key.iter().enumerate() {
+            for (key_index, property_id) in
+                located.mapping.identifying_properties.iter().enumerate()
+            {
                 if relationship.properties.contains_key(property_id) {
                     continue;
                 }
@@ -80,7 +82,7 @@ impl RelationshipValidation for RelationshipMappingKey {
                         "data_source_mappings",
                         located.list_id,
                         located.index,
-                        "key",
+                        "identifying_properties",
                         key_index
                     ],
                     [
@@ -106,19 +108,27 @@ impl RelationshipValidation for RelationshipMappingKeyDuplicate {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_relationship_mappings(model, relationship_id) {
-            issues.extend(duplicate_entry_issues(
-                "duplicate_relationship_mapping_key",
-                "mapping key",
-                &format!("relationship '{relationship_id}'"),
-                &located.mapping.key,
-                &ptr![
-                    "extensions",
-                    "data_source_mappings",
-                    located.list_id,
-                    located.index,
-                    "key"
-                ],
-            ));
+            for (field, values) in [
+                (
+                    "identifying_properties",
+                    &located.mapping.identifying_properties,
+                ),
+                ("identifying_columns", &located.mapping.identifying_columns),
+            ] {
+                issues.extend(duplicate_entry_issues(
+                    "duplicate_relationship_mapping_key",
+                    "mapping key",
+                    &format!("relationship '{relationship_id}'"),
+                    values,
+                    &ptr![
+                        "extensions",
+                        "data_source_mappings",
+                        located.list_id,
+                        located.index,
+                        field
+                    ],
+                ));
+            }
         }
     }
 }

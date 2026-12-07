@@ -17,9 +17,11 @@ type Order struct {
 	Lines    *[]OrderLine `json:"lines,omitempty"`
 	Matrix   *[][]float64 `json:"matrix,omitempty"`
 	Metadata any          `json:"metadata"`
-	Price    *float64     `json:"price,omitempty"`
-	Quantity int64        `json:"quantity"`
-	Tags     []string     `json:"tags"`
+	// Deprecated: Use the customer instead.
+	Note     *string  `json:"note,omitempty"`
+	Price    *float64 `json:"price,omitempty"`
+	Quantity int64    `json:"quantity"`
+	Tags     []string `json:"tags"`
 }
 
 type Customer struct {

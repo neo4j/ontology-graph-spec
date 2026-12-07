@@ -39,6 +39,10 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
 
     private MappingMode mode;
 
+    private final List<String> identifyingProperties;
+
+    private final List<String> identifyingColumns;
+
     private final List<String> key;
 
     private String dependsOn;
@@ -55,6 +59,8 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         this.matchLabel = builder.matchLabel;
         this.properties = builder.properties;
         this.mode = builder.mode;
+        this.identifyingProperties = builder.identifyingProperties;
+        this.identifyingColumns = builder.identifyingColumns;
         this.key = builder.key;
         this.dependsOn = builder.dependsOn;
         this.id = builder.id;
@@ -116,7 +122,28 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         this.mode = value;
     }
 
-    /** Ids of the properties which identify a relationship. */
+    /**
+     * Ids of the properties which identify a relationship. Only one of identifying_properties and identifying_columns is used
+     * across the mappings of a model.
+     */
+    public List<String> getIdentifyingProperties() {
+        return this.identifyingProperties;
+    }
+
+    /**
+     * Names of the source columns which identify a relationship, which don't need to be mapped to a property. Only one of
+     * identifying_properties and identifying_columns is used across the mappings of a model.
+     */
+    public List<String> getIdentifyingColumns() {
+        return this.identifyingColumns;
+    }
+
+    /**
+     * Ids of the properties which identify a relationship.
+     *
+     * @deprecated use {@link #getIdentifyingProperties()}, 1.2.0 documents are migrated to it.
+     */
+    @Deprecated
     public List<String> getKey() {
         return this.key;
     }
@@ -157,6 +184,8 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
                 && Objects.equals(matchLabel, that.matchLabel)
                 && Objects.equals(properties, that.properties)
                 && Objects.equals(mode, that.mode)
+                && Objects.equals(identifyingProperties, that.identifyingProperties)
+                && Objects.equals(identifyingColumns, that.identifyingColumns)
                 && Objects.equals(key, that.key)
                 && Objects.equals(dependsOn, that.dependsOn)
                 && Objects.equals(id, that.id)
@@ -166,14 +195,28 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
     @Override
     public int hashCode() {
         return Objects.hash(
-                relationship, table, fromNode, toNode, matchLabel, properties, mode, key, dependsOn, id, custom);
+                relationship,
+                table,
+                fromNode,
+                toNode,
+                matchLabel,
+                properties,
+                mode,
+                identifyingProperties,
+                identifyingColumns,
+                key,
+                dependsOn,
+                id,
+                custom);
     }
 
     @Override
     public String toString() {
         return "RelationshipMapping(relationship=" + relationship + ", table=" + table + ", fromNode=" + fromNode
                 + ", toNode=" + toNode + ", matchLabel=" + matchLabel + ", properties=" + properties + ", mode=" + mode
-                + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id + ", custom=" + custom + ")";
+                + ", identifyingProperties=" + identifyingProperties + ", identifyingColumns="
+                + identifyingColumns + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id + ", custom=" + custom
+                + ")";
     }
 
     public static final class Builder {
@@ -184,6 +227,8 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         private String matchLabel = null;
         private Map<String, PropertyMapping> properties = new LinkedHashMap<>();
         private MappingMode mode = MappingMode.MERGE;
+        private List<String> identifyingProperties = new ArrayList<>();
+        private List<String> identifyingColumns = new ArrayList<>();
         private List<String> key = new ArrayList<>();
         private String dependsOn = "";
         private String id = "";
@@ -231,6 +276,20 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
             return this;
         }
 
+        public Builder identifyingProperties(List<String> identifyingProperties) {
+            this.identifyingProperties = identifyingProperties;
+            return this;
+        }
+
+        public Builder identifyingColumns(List<String> identifyingColumns) {
+            this.identifyingColumns = identifyingColumns;
+            return this;
+        }
+
+        /**
+         * @deprecated use {@link #identifyingProperties(List)}
+         */
+        @Deprecated
         public Builder key(List<String> key) {
             this.key = key;
             return this;

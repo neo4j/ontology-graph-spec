@@ -19,6 +19,7 @@ package org.neo4j.spec.graph;
 import java.util.function.Consumer;
 import org.neo4j.spec.graph.codec.format.Format;
 import org.neo4j.spec.graph.migrate.migration.GraphSpecNoOpMigration;
+import org.neo4j.spec.graph.migrate.migration.MappingIdentifierMigration;
 import org.neo4j.spec.graph.model.GraphModel;
 import org.neo4j.spec.graph.model.Version;
 
@@ -29,6 +30,7 @@ public final class GraphSpecs {
         GraphSpecConfig.Builder builder = new GraphSpecConfig.Builder(format);
         builder.migrate(new GraphSpecNoOpMigration(Version.V1, Version.V1_1));
         builder.migrate(new GraphSpecNoOpMigration(Version.V1_1, Version.V1_2));
+        builder.migrate(new MappingIdentifierMigration());
         return builder.build();
     }
 

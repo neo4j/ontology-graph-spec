@@ -11,7 +11,7 @@ class NodeMappingJsTest : JsMappingTest<NodeMapping, NodeMappingJs>() {
         properties = mutableMapOf("property" to PropertyMapping("field")),
         mode = MappingMode.CREATE,
         matchLabel = "label_name",
-        key = mutableListOf("key1", "key2"),
+        identifyingProperties = mutableListOf("key1", "key2"),
         dependsOn = "other",
         id = "mapping-id"
     )
@@ -26,7 +26,7 @@ class NodeMappingJsTest : JsMappingTest<NodeMapping, NodeMappingJs>() {
         assertJsEquals(propertyMappingJs("field"), jsObject.properties["property"])
         assertEquals("CREATE", jsObject.mode)
         assertEquals("label_name", jsObject.matchLabel)
-        assertContentEquals(arrayOf("key1", "key2"), jsObject.key)
+        assertContentEquals(arrayOf("key1", "key2"), jsObject.identifyingProperties)
         assertEquals("other", jsObject.dependsOn)
         assertEquals("mapping-id", jsObject.id)
     }

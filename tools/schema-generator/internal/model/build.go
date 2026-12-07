@@ -219,7 +219,7 @@ func (b *builder) defineStruct(d *NamedType, e *schema.Element) error {
 		}
 		d.Fields = append(d.Fields, &Field{
 			JSONName: p.Name,
-			Doc:      p.Element.Description,
+			Doc:      fieldDoc(p.Element),
 			Required: required[p.Name],
 			Type:     t,
 			Path:     p.Element.Path,
@@ -311,4 +311,15 @@ func (b *builder) finaliseUnions(named []*NamedType) {
 			d.VariantOf = d.Tags[0].Union
 		}
 	}
+}
+
+// fieldDoc is the description of a property, marked in the Go convention when the property is deprecated.
+func fieldDoc(e *schema.Element) string {
+	if !e.Deprecated {
+		return e.Description
+	}
+	if e.Description == "" {
+		return "Deprecated: this field is deprecated."
+	}
+	return "Deprecated: " + e.Description
 }

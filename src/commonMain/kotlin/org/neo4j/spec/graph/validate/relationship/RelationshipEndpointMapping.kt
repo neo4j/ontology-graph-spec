@@ -75,7 +75,7 @@ object RelationshipEndpointMapping : RelationshipValidation {
             issues.add(missingEndpoint(code, relationshipId, end, path))
             return
         }
-        val keys = findNodeMappings(model, nodeId).map { it.mapping.key }.filter { it.isNotEmpty() }
+        val keys = findNodeMappings(model, nodeId).map { it.mapping.identifyingProperties }.filter { it.isNotEmpty() }
         if (keys.isNotEmpty() && keys.none { key -> key.all { it in target.properties } }) {
             issues.add(
                 Issue(

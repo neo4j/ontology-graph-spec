@@ -35,6 +35,10 @@ public final class NodeMapping implements Mapping, CustomExtensions {
 
     private String matchLabel;
 
+    private final List<String> identifyingProperties;
+
+    private final List<String> identifyingColumns;
+
     private final List<String> key;
 
     private String dependsOn;
@@ -49,6 +53,8 @@ public final class NodeMapping implements Mapping, CustomExtensions {
         this.properties = builder.properties;
         this.mode = builder.mode;
         this.matchLabel = builder.matchLabel;
+        this.identifyingProperties = builder.identifyingProperties;
+        this.identifyingColumns = builder.identifyingColumns;
         this.key = builder.key;
         this.dependsOn = builder.dependsOn;
         this.id = builder.id;
@@ -100,7 +106,28 @@ public final class NodeMapping implements Mapping, CustomExtensions {
         this.matchLabel = value;
     }
 
-    /** Ids of the properties which identify a node. */
+    /**
+     * Ids of the properties which identify a node. Only one of identifying_properties and identifying_columns is used
+     * across the mappings of a model.
+     */
+    public List<String> getIdentifyingProperties() {
+        return this.identifyingProperties;
+    }
+
+    /**
+     * Names of the source columns which identify a node, which don't need to be mapped to a property. Only one of
+     * identifying_properties and identifying_columns is used across the mappings of a model.
+     */
+    public List<String> getIdentifyingColumns() {
+        return this.identifyingColumns;
+    }
+
+    /**
+     * Ids of the properties which identify a node.
+     *
+     * @deprecated use {@link #getIdentifyingProperties()}, 1.2.0 documents are migrated to it.
+     */
+    @Deprecated
     public List<String> getKey() {
         return this.key;
     }
@@ -139,6 +166,8 @@ public final class NodeMapping implements Mapping, CustomExtensions {
                 && Objects.equals(properties, that.properties)
                 && Objects.equals(mode, that.mode)
                 && Objects.equals(matchLabel, that.matchLabel)
+                && Objects.equals(identifyingProperties, that.identifyingProperties)
+                && Objects.equals(identifyingColumns, that.identifyingColumns)
                 && Objects.equals(key, that.key)
                 && Objects.equals(dependsOn, that.dependsOn)
                 && Objects.equals(id, that.id)
@@ -147,13 +176,26 @@ public final class NodeMapping implements Mapping, CustomExtensions {
 
     @Override
     public int hashCode() {
-        return Objects.hash(node, table, properties, mode, matchLabel, key, dependsOn, id, custom);
+        return Objects.hash(
+                node,
+                table,
+                properties,
+                mode,
+                matchLabel,
+                identifyingProperties,
+                identifyingColumns,
+                key,
+                dependsOn,
+                id,
+                custom);
     }
 
     @Override
     public String toString() {
         return "NodeMapping(node=" + node + ", table=" + table + ", properties=" + properties + ", mode=" + mode
-                + ", matchLabel=" + matchLabel + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id
+                + ", matchLabel=" + matchLabel + ", identifyingProperties=" + identifyingProperties
+                + ", identifyingColumns="
+                + identifyingColumns + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id
                 + ", custom=" + custom + ")";
     }
 
@@ -163,6 +205,8 @@ public final class NodeMapping implements Mapping, CustomExtensions {
         private Map<String, PropertyMapping> properties;
         private MappingMode mode = MappingMode.MERGE;
         private String matchLabel = null;
+        private List<String> identifyingProperties = new ArrayList<>();
+        private List<String> identifyingColumns = new ArrayList<>();
         private List<String> key = new ArrayList<>();
         private String dependsOn = "";
         private String id = "";
@@ -199,6 +243,20 @@ public final class NodeMapping implements Mapping, CustomExtensions {
             return this;
         }
 
+        public Builder identifyingProperties(List<String> identifyingProperties) {
+            this.identifyingProperties = identifyingProperties;
+            return this;
+        }
+
+        public Builder identifyingColumns(List<String> identifyingColumns) {
+            this.identifyingColumns = identifyingColumns;
+            return this;
+        }
+
+        /**
+         * @deprecated use {@link #identifyingProperties(List)}
+         */
+        @Deprecated
         public Builder key(List<String> key) {
             this.key = key;
             return this;

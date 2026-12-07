@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
 version: "1.0.0"
 id: "graph-model"
 nodes:
@@ -1445,14 +1445,14 @@ extensions:
           "p:0_3": { column: "expmonth" }
           "p:0_4": { column: "expyear" }
           "p:0_5": { column: "modifieddate" }
-        key: ["p:0_0"]
+        identifying_properties: ["p:0_0"]
       - type: "NODE"
         node: "n:1"
         table: "currency"
         properties:
           "p:1_0": { column: "currencycode" }
           "p:1_2": { column: "modifieddate" }
-        key: ["p:1_0"]
+        identifying_properties: ["p:1_0"]
       - type: "NODE"
         node: "n:2"
         table: "currencyrate"
@@ -1462,7 +1462,7 @@ extensions:
           "p:2_4": { column: "averagerate" }
           "p:2_5": { column: "endofdayrate" }
           "p:2_6": { column: "modifieddate" }
-        key: ["p:2_0"]
+        identifying_properties: ["p:2_0"]
       - type: "NODE"
         node: "n:3"
         table: "customer"
@@ -1470,7 +1470,7 @@ extensions:
           "p:3_0": { column: "customerid" }
           "p:3_4": { column: "rowguid" }
           "p:3_5": { column: "modifieddate" }
-        key: ["p:3_0"]
+        identifying_properties: ["p:3_0"]
       - type: "NODE"
         node: "n:4"
         table: "salesorderheader"
@@ -1489,7 +1489,7 @@ extensions:
           "p:4_22": { column: "comment" }
           "p:4_23": { column: "rowguid" }
           "p:4_24": { column: "modifieddate" }
-        key: ["p:4_0"]
+        identifying_properties: ["p:4_0"]
       - type: "NODE"
         node: "n:5"
         table: "salesperson"
@@ -1502,14 +1502,14 @@ extensions:
           "p:5_6": { column: "saleslastyear" }
           "p:5_7": { column: "rowguid" }
           "p:5_8": { column: "modifieddate" }
-        key: ["p:5_0"]
+        identifying_properties: ["p:5_0"]
       - type: "NODE"
         node: "n:6"
         table: "salesreason"
         properties:
           "p:6_0": { column: "salesreasonid" }
           "p:6_3": { column: "modifieddate" }
-        key: ["p:6_0"]
+        identifying_properties: ["p:6_0"]
       - type: "NODE"
         node: "n:7"
         table: "salestaxrate"
@@ -1519,7 +1519,7 @@ extensions:
           "p:7_3": { column: "taxrate" }
           "p:7_5": { column: "rowguid" }
           "p:7_6": { column: "modifieddate" }
-        key: ["p:7_0"]
+        identifying_properties: ["p:7_0"]
       - type: "NODE"
         node: "n:8"
         table: "salesterritory"
@@ -1532,7 +1532,7 @@ extensions:
           "p:8_7": { column: "costlastyear" }
           "p:8_8": { column: "rowguid" }
           "p:8_9": { column: "modifieddate" }
-        key: ["p:8_0"]
+        identifying_properties: ["p:8_0"]
       - type: "NODE"
         node: "n:9"
         table: "shoppingcartitem"
@@ -1542,7 +1542,7 @@ extensions:
           "p:9_2": { column: "quantity" }
           "p:9_4": { column: "datecreated" }
           "p:9_5": { column: "modifieddate" }
-        key: ["p:9_0"]
+        identifying_properties: ["p:9_0"]
       - type: "NODE"
         node: "n:10"
         table: "specialoffer"
@@ -1558,7 +1558,7 @@ extensions:
           "p:10_8": { column: "maxqty" }
           "p:10_9": { column: "rowguid" }
           "p:10_10": { column: "modifieddate" }
-        key: ["p:10_0"]
+        identifying_properties: ["p:10_0"]
       - type: "NODE"
         node: "n:11"
         table: "store"
@@ -1566,7 +1566,7 @@ extensions:
           "p:11_0": { column: "businessentityid" }
           "p:11_4": { column: "rowguid" }
           "p:11_5": { column: "modifieddate" }
-        key: ["p:11_0"]
+        identifying_properties: ["p:11_0"]
       - type: "RELATIONSHIP"
         relationship: "r:0"
         table: "customer"

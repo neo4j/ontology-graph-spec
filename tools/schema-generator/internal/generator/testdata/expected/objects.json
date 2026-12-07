@@ -9,6 +9,7 @@
     "quantity": { "type": "integer", "minimum": 0 },
     "price": { "type": "number" },
     "gift": { "type": "boolean" },
+    "note": { "type": "string", "description": "Use the customer instead.", "deprecated": true },
     "metadata": {},
     "tags": { "type": "array", "items": { "type": "string" } },
     "attributes": { "type": "object", "additionalProperties": { "type": "string" } },

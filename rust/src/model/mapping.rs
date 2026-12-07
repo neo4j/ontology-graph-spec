@@ -92,7 +92,18 @@ pub struct NodeMapping {
     /// Label used to match existing nodes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub match_label: Option<String>,
-    /// Ids of the properties which identify a node.
+    /// Ids of the properties which identify a node. Only one of `identifying_properties` and
+    /// `identifying_columns` is used across the mappings of a model.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub identifying_properties: Vec<String>,
+    /// Names of the source columns which identify a node, which don't need to be mapped to a
+    /// property. Only one of `identifying_properties` and `identifying_columns` is used across
+    /// the mappings of a model.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub identifying_columns: Vec<String>,
+    /// Deprecated: use `identifying_properties` instead. Ids of the properties which identify a
+    /// node. Documents of released versions before 1.2.0 are migrated to `identifying_properties`
+    /// when decoded.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub key: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when
@@ -134,6 +145,15 @@ pub struct RelationshipMapping {
     #[serde(default, skip_serializing_if = "is_default")]
     pub mode: MappingMode,
     /// Ids of the properties which identify a relationship.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub identifying_properties: Vec<String>,
+    /// Names of the source columns which identify a relationship, which don't need to be mapped
+    /// to a property.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub identifying_columns: Vec<String>,
+    /// Deprecated: use `identifying_properties` instead. Ids of the properties which identify a
+    /// relationship. Documents of released versions before 1.2.0 are migrated to
+    /// `identifying_properties` when decoded.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub key: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when

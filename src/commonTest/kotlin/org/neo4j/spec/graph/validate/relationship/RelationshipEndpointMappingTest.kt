@@ -154,7 +154,7 @@ class RelationshipEndpointMappingTest {
                     node = nodeId,
                     table = "t",
                     properties = key.associateWith { PropertyMapping(it) }.toMutableMap(),
-                    key = key.toMutableList()
+                    identifyingProperties = key.toMutableList()
                 )
             )
         }
@@ -220,7 +220,7 @@ class RelationshipEndpointMappingTest {
             node = "node0",
             table = "t",
             properties = mutableMapOf("name" to PropertyMapping("name")),
-            key = mutableListOf("name")
+            identifyingProperties = mutableListOf("name")
         )
         model.extensions.dataSourceMappings.getValue("mapping0").add(1, extra)
 

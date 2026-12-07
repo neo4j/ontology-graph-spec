@@ -7,7 +7,7 @@ Migration converts models between this specification and the Aura Data Importer 
 |===
 | Type | Format | Read | Write
 
-| `graph_spec` | This specification | 1.0.0, 1.1.0, 1.2.0 | 1.2.0
+| `graph_spec` | This specification | 1.0.0, 1.1.0, 1.2.0, 1.3.0 | 1.3.0
 | `data_model` | Aura Data Importer graph data model | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
 | `data_model_wrapped` | Aura Data Importer model file, which wraps the data model with user interface
 information | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
@@ -30,6 +30,14 @@ try {
     // unsupported or missing version
 }
 ----
+
+== Mapping identification
+
+Reading a `graph_spec` document written in 1.2.0 or earlier moves the `key` of each node and relationship mapping to
+`identifying_properties`. A 1.3.0 document that still sets the deprecated `key` is read as it is.
+
+The data model only identifies nodes and relationships by properties, so a model whose mappings use
+`identifying_columns` can't be migrated to it until its mappings are converted to property identification.
 
 == Fields carried to and from the data model
 

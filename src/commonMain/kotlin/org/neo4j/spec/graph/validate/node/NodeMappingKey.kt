@@ -23,13 +23,19 @@ import org.neo4j.spec.graph.validate.jsonPointerOf
 object NodeMappingKey : NodeValidation {
     override fun validateNode(model: GraphModel, nodeId: String, node: Node, issues: MutableList<Issue>) {
         for ((mappingId, index, nodeMapping) in findNodeMappings(model, nodeId)) {
-            if (nodeMapping.key.isEmpty()) {
+            if (nodeMapping.identifyingProperties.isEmpty() && nodeMapping.identifyingColumns.isEmpty()) {
                 issues.add(
                     Issue(
                         // Replaced legacy code: missing_node_key_property
                         code = "missing_node_mapping_key",
                         message = "Node '$nodeId' has no mapping key defined",
-                        path = jsonPointerOf("extensions", "data_source_mappings", mappingId, index, "key")
+                        path = jsonPointerOf(
+                            "extensions",
+                            "data_source_mappings",
+                            mappingId,
+                            index,
+                            "identifying_properties"
+                        )
                     )
                 )
             }

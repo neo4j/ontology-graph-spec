@@ -63,11 +63,11 @@ fn schema_url() {
     // and documents from older released versions are read at the latest one, their schema
     // re-stamped.
     for (schema, expected) in [
-        ("https://neo4j.com/docs/ontology-graph-spec/1.2.0/", None),
-        ("https://neo4j.com/docs/ontology-graph-spec/1.2.0", None),
+        ("https://neo4j.com/docs/ontology-graph-spec/1.3.0/", None),
+        ("https://neo4j.com/docs/ontology-graph-spec/1.3.0", None),
         (
             "https://neo4j.com/docs/ontology-graph-spec/1.0.0/schema.json",
-            Some("https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"),
+            Some("https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"),
         ),
     ] {
         let json = format!("{{\"schema\":\"{schema}\",\"version\":\"1\",\"id\":\"t\"}}");
@@ -80,7 +80,7 @@ fn schema_url() {
     }
 
     // Surrounding whitespace is an issue, though the version still parses.
-    let schema = " https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json ";
+    let schema = " https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json ";
     let json = format!("{{\"schema\":\"{schema}\",\"version\":\"1\",\"id\":\"t\"}}");
     let model = raw_model(&json);
     let issues = model.validate(&ValidationSet::core());
@@ -271,8 +271,41 @@ fn mappable() {
         ),
         [(
             "missing_node_mapping_key".to_owned(),
-            "/extensions/data_source_mappings/load/0/key".to_owned()
+            "/extensions/data_source_mappings/load/0/identifying_properties".to_owned()
         )]
+    );
+
+    // Identifying columns satisfy the mapping key check, and duplicates in either list are found.
+    assert_eq!(
+        validate(
+            "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},
+             \"extensions\":{\"data_source_tables\":{\"people\":{\"source\":\"local\",\"columns\":[{\"name\":\"id\"}]}},
+             \"data_source_mappings\":{\"load\":[{\"type\":\"NODE\",\"node\":\"person\",\"table\":\"people\",
+                 \"properties\":{},\"identifying_columns\":[\"id\"]}]}}}",
+            &ValidationSet::mappable()
+        ),
+        []
+    );
+    assert_eq!(
+        validate(
+            "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},
+             \"relationships\":{\"knows\":{\"type\":\"KNOWS\",\"from\":{},\"to\":{},\"properties\":{\"p\":{\"type\":\"STRING\"}}}},
+             \"extensions\":{\"data_source_mappings\":{\"load\":[
+                 {\"type\":\"NODE\",\"node\":\"person\",\"table\":\"people\",\"properties\":{},
+                  \"identifying_properties\":[\"id\",\"id\"],\"identifying_columns\":[\"c\",\"c\"]},
+                 {\"type\":\"RELATIONSHIP\",\"relationship\":\"knows\",\"table\":\"people\",\"from_node\":{},\"to_node\":{},
+                  \"identifying_properties\":[\"p\",\"p\"],\"identifying_columns\":[\"c\",\"c\"]}]}}}",
+            &ValidationSet::core()
+        )
+        .into_iter()
+        .filter(|(code, _)| code.starts_with("duplicate_") && code.ends_with("_mapping_key"))
+        .collect::<Vec<_>>(),
+        [
+            ("duplicate_node_mapping_key".to_owned(), "/extensions/data_source_mappings/load/0/identifying_properties/1".to_owned()),
+            ("duplicate_node_mapping_key".to_owned(), "/extensions/data_source_mappings/load/0/identifying_columns/1".to_owned()),
+            ("duplicate_relationship_mapping_key".to_owned(), "/extensions/data_source_mappings/load/1/identifying_properties/1".to_owned()),
+            ("duplicate_relationship_mapping_key".to_owned(), "/extensions/data_source_mappings/load/1/identifying_columns/1".to_owned()),
+        ]
     );
 
     // Mapping dependency problems: duplicate ids, unknown, self, and one in another list. The id
@@ -343,7 +376,7 @@ fn bulk_importable() {
         [
             ("invalid_node_label_token".to_owned(), "/nodes/person/labels/identifier".to_owned()),
             ("invalid_relationship_type_token".to_owned(), "/relationships/knows/type".to_owned()),
-            ("invalid_node_mapping_key_type".to_owned(), "/extensions/data_source_mappings/load/0/key/0".to_owned()),
+            ("invalid_node_mapping_key_type".to_owned(), "/extensions/data_source_mappings/load/0/identifying_properties/0".to_owned()),
         ]
     );
 

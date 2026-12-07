@@ -13,7 +13,7 @@ class RelationshipMappingJsTest : JsMappingTest<RelationshipMapping, Relationshi
         properties = mutableMapOf("prop" to PropertyMapping("field")),
         mode = MappingMode.MERGE,
         matchLabel = "matchLabel",
-        key = mutableListOf("key"),
+        identifyingProperties = mutableListOf("key"),
         dependsOn = "other",
         id = "mapping-id"
     )
@@ -30,7 +30,7 @@ class RelationshipMappingJsTest : JsMappingTest<RelationshipMapping, Relationshi
         assertJsEquals(propertyMappingJs("field"), jsObject.properties["prop"])
         assertEquals("MERGE", jsObject.mode)
         assertEquals("matchLabel", jsObject.matchLabel)
-        assertContentEquals(arrayOf("key"), jsObject.key)
+        assertContentEquals(arrayOf("key"), jsObject.identifyingProperties)
         assertEquals("other", jsObject.dependsOn)
         assertEquals("mapping-id", jsObject.id)
     }

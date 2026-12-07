@@ -16,6 +16,7 @@
  */
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
+import org.neo4j.spec.graph.codec.schema.SchemaElement
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.SchemaNull
@@ -34,7 +35,7 @@ import kotlin.collections.iterator
 class GraphSpecDataModelV3Migration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V1_2,
+        from = Version.V1_3,
         toType = Type.DATA_MODEL,
         to = Version.DATA_MODEL_V3_0
     ) {
@@ -67,6 +68,7 @@ class GraphSpecDataModelV3Migration :
     private fun convertGraphMapping(schema: SchemaMap): SchemaMap {
         val relationships = schema.mapOfMapsOrNull("relationships").orEmpty()
         val mappings = schema.mapOrNull("extensions")?.mappings().orEmpty()
+        requirePropertyIdentification(mappings)
         val (nodeMappings, relationshipMappings) = mappings.mapNotNull { mapping ->
             when {
                 mapping.containsKey("node") -> "node" to schemaMapOf(
@@ -112,7 +114,7 @@ class GraphSpecDataModelV3Migration :
         val keyProperties = mutableMapOf<String, MutableSet<String>>()
         for (mapping in schema.mapOrNull("extensions")?.mappings().orEmpty()) {
             val entity = mapping.stringOrNull(singular) ?: continue
-            val keys = mapping.listOrNull("key") ?: continue
+            val keys = identifyingProperties(mapping)
             if (keys.isNotEmpty()) {
                 val set = keyProperties.getOrPut(entity) { mutableSetOf() }
                 set.addAll(keys.map { id -> (id as SchemaLiteral).string })
@@ -123,6 +125,24 @@ class GraphSpecDataModelV3Migration :
                 singular to refOf(entity),
                 "keyProperties" to keys.map { refOf(it) }
             )
+        }
+    }
+
+    /**
+     * The properties identifying a mapping, falling back to the deprecated `key` when none are set.
+     */
+    private fun identifyingProperties(mapping: SchemaMap): List<SchemaElement> =
+        mapping.listOrNull("identifying_properties")?.takeIf { it.isNotEmpty() } ?: mapping.listOrNull("key").orEmpty()
+
+    /**
+     * The data model only identifies nodes and relationships by properties.
+     */
+    private fun requirePropertyIdentification(mappings: List<SchemaMap>) {
+        for (mapping in mappings) {
+            require(mapping.listOrNull("identifying_columns").isNullOrEmpty()) {
+                "Mappings identified by columns can't be migrated to the data model, " +
+                    "convert them to property identification first."
+            }
         }
     }
 

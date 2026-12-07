@@ -143,6 +143,12 @@ The target of a foreign key.
 
 A mapping from a data source table to the graph. Either a node, relationship or query mapping.
 
+Node and relationship mappings say which rows are the same node or relationship either by properties
+(`identifying_properties`) or by columns (`identifying_columns`). Identifying by columns suits a virtual graph, where the
+columns need not be mapped to properties. A model uses one or the other across all of its mappings.
+
+Documents written in 1.2.0 or earlier are migrated: a mapping's `key` moves to `identifying_properties`.
+
 One of <<_node_mapping,node mapping>>, <<_query_mapping,query mapping>>, <<_relationship_mapping,relationship mapping>>,
 chosen by its `type`.
 
@@ -160,7 +166,10 @@ Maps rows of a table to nodes.
 | `properties` | map of <<_property_mapping,property mapping>> | Yes | Mappings from property ids to source columns.
 | `mode` | <<_mapping_mode,mapping mode>> | No | Whether nodes are merged with existing nodes or always created.
 | `match_label` | string | No | Label used to match existing nodes.
-| `key` | list of strings | No | Ids of the properties which identify a node.
+| `identifying_properties` | list of strings | No | Ids of the properties which identify a node.
+| `identifying_columns` | list of strings | No | Names of the source columns which identify a node, which don't need to be
+mapped to a property.
+| `key` | list of strings | No | Deprecated, use `identifying_properties`. Ids of the properties which identify a node.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
 there is no dependency.
 | `id` | string | No | Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
@@ -184,7 +193,11 @@ Maps rows of a table to relationships.
 | `properties` | map of <<_property_mapping,property mapping>> | No | Mappings from property ids to source columns.
 | `mode` | <<_mapping_mode,mapping mode>> | No | Whether relationships are merged with existing relationships or always
 created.
-| `key` | list of strings | No | Ids of the properties which identify a relationship.
+| `identifying_properties` | list of strings | No | Ids of the properties which identify a relationship.
+| `identifying_columns` | list of strings | No | Names of the source columns which identify a relationship, which don't
+need to be mapped to a property.
+| `key` | list of strings | No | Deprecated, use `identifying_properties`. Ids of the properties which identify a
+relationship.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
 there is no dependency.
 | `id` | string | No | Optional id of this mapping, so other mappings in the same list can reference it in depends_on.

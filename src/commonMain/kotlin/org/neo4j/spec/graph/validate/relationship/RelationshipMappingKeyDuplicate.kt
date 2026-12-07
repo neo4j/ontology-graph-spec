@@ -41,8 +41,15 @@ object RelationshipMappingKeyDuplicate : RelationshipValidation {
                     code = "duplicate_relationship_mapping_key",
                     kind = "mapping key",
                     owner = "relationship '$relationshipId'",
-                    values = mapping.key,
-                    path = arrayOf("extensions", "data_source_mappings", mappingId, index, "key")
+                    values = mapping.identifyingProperties,
+                    path = arrayOf("extensions", "data_source_mappings", mappingId, index, "identifying_properties")
+                )
+                issues += duplicateEntryIssues(
+                    code = "duplicate_relationship_mapping_key",
+                    kind = "mapping key",
+                    owner = "relationship '$relationshipId'",
+                    values = mapping.identifyingColumns,
+                    path = arrayOf("extensions", "data_source_mappings", mappingId, index, "identifying_columns")
                 )
             }
         }

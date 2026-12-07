@@ -32,11 +32,13 @@ public final class NodeMappingKey implements NodeValidation {
             var mappingId = item.getMappingId();
             var index = item.getIndex();
             var nodeMapping = item.getMapping();
-            if (nodeMapping.getKey().isEmpty()) {
+            if (nodeMapping.getIdentifyingProperties().isEmpty()
+                    && nodeMapping.getIdentifyingColumns().isEmpty()) {
                 issues.add(new Issue(
                         "missing_node_mapping_key",
                         "Node '" + nodeId + "' has no mapping key defined",
-                        Issue.jsonPointerOf("extensions", "data_source_mappings", mappingId, index, "key")));
+                        Issue.jsonPointerOf(
+                                "extensions", "data_source_mappings", mappingId, index, "identifying_properties")));
             }
         }
     }

@@ -24,7 +24,7 @@ import org.neo4j.spec.graph.validate.jsonPointerOf
 object NodeMappingKeyType : NodeValidation {
     override fun validateNode(model: GraphModel, nodeId: String, node: Node, issues: MutableList<Issue>) {
         for ((mappingId, index, nodeMapping) in findNodeMappings(model, nodeId)) {
-            for ((keyIndex, propertyId) in nodeMapping.key.withIndex()) {
+            for ((keyIndex, propertyId) in nodeMapping.identifyingProperties.withIndex()) {
                 val property = node.properties[propertyId] ?: continue
                 if (property.type != Neo4jType.STRING && property.type != Neo4jType.INTEGER) {
                     issues.add(
@@ -37,7 +37,7 @@ object NodeMappingKeyType : NodeValidation {
                                 "data_source_mappings",
                                 mappingId,
                                 index,
-                                "key",
+                                "identifying_properties",
                                 keyIndex
                             )
                         )

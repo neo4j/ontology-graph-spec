@@ -65,7 +65,9 @@ impl NodeValidation for NodeMappingKey {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_node_mappings(model, node_id) {
-            if located.mapping.key.is_empty() {
+            if located.mapping.identifying_properties.is_empty()
+                && located.mapping.identifying_columns.is_empty()
+            {
                 issues.push(Issue::new(
                     "missing_node_mapping_key",
                     format!("Node '{node_id}' has no mapping key defined"),
@@ -74,7 +76,7 @@ impl NodeValidation for NodeMappingKey {
                         "data_source_mappings",
                         located.list_id,
                         located.index,
-                        "key"
+                        "identifying_properties"
                     ],
                 ));
             }
@@ -95,19 +97,27 @@ impl NodeValidation for NodeMappingKeyDuplicate {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_node_mappings(model, node_id) {
-            issues.extend(duplicate_entry_issues(
-                "duplicate_node_mapping_key",
-                "mapping key",
-                &format!("node '{node_id}'"),
-                &located.mapping.key,
-                &ptr![
-                    "extensions",
-                    "data_source_mappings",
-                    located.list_id,
-                    located.index,
-                    "key"
-                ],
-            ));
+            for (field, values) in [
+                (
+                    "identifying_properties",
+                    &located.mapping.identifying_properties,
+                ),
+                ("identifying_columns", &located.mapping.identifying_columns),
+            ] {
+                issues.extend(duplicate_entry_issues(
+                    "duplicate_node_mapping_key",
+                    "mapping key",
+                    &format!("node '{node_id}'"),
+                    values,
+                    &ptr![
+                        "extensions",
+                        "data_source_mappings",
+                        located.list_id,
+                        located.index,
+                        field
+                    ],
+                ));
+            }
         }
     }
 }
@@ -125,7 +135,9 @@ impl NodeValidation for NodeMappingKeyType {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_node_mappings(model, node_id) {
-            for (key_index, property_id) in located.mapping.key.iter().enumerate() {
+            for (key_index, property_id) in
+                located.mapping.identifying_properties.iter().enumerate()
+            {
                 let Some(property) = node.properties.get(property_id) else {
                     continue;
                 };
@@ -138,7 +150,7 @@ impl NodeValidation for NodeMappingKeyType {
                             "data_source_mappings",
                             located.list_id,
                             located.index,
-                            "key",
+                            "identifying_properties",
                             key_index
                         ],
                     ));

@@ -451,6 +451,8 @@ final class ModelCodec {
             put(node, "properties", mapping.getProperties(), null, map(ModelCodec::encodePropertyMapping));
             put(node, "mode", mapping.getMode(), MappingMode.MERGE, mode -> text(mode.name()));
             put(node, "match_label", mapping.getMatchLabel(), null, ModelCodec::text);
+            put(node, "identifying_properties", mapping.getIdentifyingProperties(), List.of(), ModelCodec::strings);
+            put(node, "identifying_columns", mapping.getIdentifyingColumns(), List.of(), ModelCodec::strings);
             put(node, "key", mapping.getKey(), List.of(), ModelCodec::strings);
             put(node, "depends_on", mapping.getDependsOn(), "", ModelCodec::text);
             put(node, "id", mapping.getId(), "", ModelCodec::text);
@@ -473,6 +475,8 @@ final class ModelCodec {
             put(node, "match_label", mapping.getMatchLabel(), null, ModelCodec::text);
             put(node, "properties", mapping.getProperties(), Map.of(), map(ModelCodec::encodePropertyMapping));
             put(node, "mode", mapping.getMode(), MappingMode.MERGE, mode -> text(mode.name()));
+            put(node, "identifying_properties", mapping.getIdentifyingProperties(), List.of(), ModelCodec::strings);
+            put(node, "identifying_columns", mapping.getIdentifyingColumns(), List.of(), ModelCodec::strings);
             put(node, "key", mapping.getKey(), List.of(), ModelCodec::strings);
             put(node, "depends_on", mapping.getDependsOn(), "", ModelCodec::text);
             put(node, "id", mapping.getId(), "", ModelCodec::text);
@@ -869,6 +873,8 @@ final class ModelCodec {
                             fields.requiredMap("properties", this::propertyMapping));
                     fields.enumValue("mode", MappingMode.class, builder::mode);
                     fields.string("match_label", builder::matchLabel);
+                    fields.strings("identifying_properties", builder::identifyingProperties);
+                    fields.strings("identifying_columns", builder::identifyingColumns);
                     fields.strings("key", builder::key);
                     fields.string("depends_on", builder::dependsOn);
                     fields.string("id", builder::id);
@@ -892,6 +898,8 @@ final class ModelCodec {
                     fields.string("match_label", builder::matchLabel);
                     fields.map("properties", this::propertyMapping, builder::properties);
                     fields.enumValue("mode", MappingMode.class, builder::mode);
+                    fields.strings("identifying_properties", builder::identifyingProperties);
+                    fields.strings("identifying_columns", builder::identifyingColumns);
                     fields.strings("key", builder::key);
                     fields.string("depends_on", builder::dependsOn);
                     fields.string("id", builder::id);

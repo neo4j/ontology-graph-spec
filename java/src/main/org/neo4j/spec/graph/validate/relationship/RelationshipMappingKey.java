@@ -46,7 +46,7 @@ public final class RelationshipMappingKey implements RelationshipValidation {
                         || !Objects.equals(((RelationshipMapping) mapping).getRelationship(), relationshipId)) {
                     continue;
                 }
-                var key = ((RelationshipMapping) mapping).getKey();
+                var key = ((RelationshipMapping) mapping).getIdentifyingProperties();
                 for (int keyIndex = 0; keyIndex < key.size(); keyIndex++) {
                     var propertyId = key.get(keyIndex);
                     if (relationship.getProperties().containsKey(propertyId)) {
@@ -60,7 +60,12 @@ public final class RelationshipMappingKey implements RelationshipValidation {
                             "Mapping key '" + propertyId + "' is not a property of relationship '" + relationshipId
                                     + "'",
                             Issue.jsonPointerOf(
-                                    "extensions", "data_source_mappings", mappingId, index, "key", keyIndex),
+                                    "extensions",
+                                    "data_source_mappings",
+                                    mappingId,
+                                    index,
+                                    "identifying_properties",
+                                    keyIndex),
                             details));
                 }
             }

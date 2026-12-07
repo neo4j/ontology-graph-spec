@@ -62,6 +62,8 @@ const INLINE_PATHS: &[&str] = &[
     "extensions.data_source_tables.*.foreign_keys.*.columns",
     "extensions.data_source_tables.*.foreign_keys.*.references.columns",
     "extensions.data_source_mappings.*[*].properties.*",
+    "extensions.data_source_mappings.*[*].identifying_properties",
+    "extensions.data_source_mappings.*[*].identifying_columns",
     "extensions.data_source_mappings.*[*].key",
     "extensions.data_source_mappings.*[*].from_node.properties.*",
     "extensions.data_source_mappings.*[*].to_node.properties.*",

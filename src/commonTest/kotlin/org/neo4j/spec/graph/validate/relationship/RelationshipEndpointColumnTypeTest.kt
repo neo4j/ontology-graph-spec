@@ -84,7 +84,7 @@ class RelationshipEndpointColumnTypeTest {
                             } else {
                                 mutableMapOf()
                             },
-                            key = mutableListOf("name")
+                            identifyingProperties = mutableListOf("name")
                         ),
                         RelationshipMapping(
                             relationship = "rel0",
@@ -209,13 +209,13 @@ class RelationshipEndpointColumnTypeTest {
                             node = "node0",
                             table = "local_nodes",
                             properties = mutableMapOf("name" to PropertyMapping("name")),
-                            key = mutableListOf("name")
+                            identifyingProperties = mutableListOf("name")
                         ),
                         NodeMapping(
                             node = "node0",
                             table = "cloud_nodes",
                             properties = mutableMapOf("name" to PropertyMapping("name")),
-                            key = mutableListOf("name")
+                            identifyingProperties = mutableListOf("name")
                         ),
                         RelationshipMapping(
                             relationship = "rel0",

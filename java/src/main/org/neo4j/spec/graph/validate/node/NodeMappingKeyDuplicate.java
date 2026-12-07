@@ -40,8 +40,16 @@ public final class NodeMappingKeyDuplicate implements NodeValidation {
                     "duplicate_node_mapping_key",
                     "mapping key",
                     "node '" + nodeId + "'",
-                    nodeMapping.getKey(),
-                    Issue.jsonPointerOf("extensions", "data_source_mappings", mappingId, index, "key")));
+                    nodeMapping.getIdentifyingProperties(),
+                    Issue.jsonPointerOf(
+                            "extensions", "data_source_mappings", mappingId, index, "identifying_properties")));
+            issues.addAll(DuplicateEntries.duplicateEntryIssues(
+                    "duplicate_node_mapping_key",
+                    "mapping key",
+                    "node '" + nodeId + "'",
+                    nodeMapping.getIdentifyingColumns(),
+                    Issue.jsonPointerOf(
+                            "extensions", "data_source_mappings", mappingId, index, "identifying_columns")));
         }
     }
 }

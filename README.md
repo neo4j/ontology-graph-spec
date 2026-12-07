@@ -39,7 +39,7 @@ An excerpt of a model describing actors, movies and the relationship between the
 
 ```json
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
   "version": "1",
   "id": "movies",
   "name": "Movies",
