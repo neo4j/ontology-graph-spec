@@ -21,7 +21,6 @@ import org.neo4j.spec.graph.model.extension.mapping.Mapping
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.QueryMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.validate.Issue
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -35,8 +34,6 @@ class MappingDependenciesTest {
     private fun rel(id: String = "", dependsOn: String = "") = RelationshipMapping(
         relationship = "r",
         table = "t",
-        fromNode = TargetMapping(),
-        toNode = TargetMapping(),
         id = id,
         dependsOn = dependsOn
     )

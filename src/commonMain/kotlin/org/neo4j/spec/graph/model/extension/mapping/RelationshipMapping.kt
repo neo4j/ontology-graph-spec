@@ -34,12 +34,12 @@ data class RelationshipMapping @JvmOverloads constructor(
     var relationship: String,
     @Description("Id of the source table.")
     var table: String,
-    @SerialName("from_node")
-    @Description("How the start node of the relationship is matched.")
-    val fromNode: TargetMapping,
-    @SerialName("to_node")
-    @Description("How the end node of the relationship is matched.")
-    val toNode: TargetMapping,
+    @SerialName("from_node_identifier")
+    @Description("How the start node of the relationship is matched, one entry per identifying property or column.")
+    val fromNodeIdentifier: MutableList<IdentifierMapping> = mutableListOf(),
+    @SerialName("to_node_identifier")
+    @Description("How the end node of the relationship is matched, one entry per identifying property or column.")
+    val toNodeIdentifier: MutableList<IdentifierMapping> = mutableListOf(),
     @SerialName("match_label")
     @Description("Label used to match existing relationships.")
     var matchLabel: String? = null,
@@ -59,6 +59,16 @@ data class RelationshipMapping @JvmOverloads constructor(
             "Only one of identifying_properties and identifying_columns is used across the mappings of a model."
     )
     val identifyingColumns: MutableList<String> = mutableListOf(),
+    @SerialName("from_node")
+    @Deprecated("Use fromNodeIdentifier, 1.2.0 documents are migrated to it.")
+    @SchemaDeprecated
+    @Description("Use from_node_identifier instead. How the start node of the relationship is matched.")
+    val fromNode: TargetMapping? = null,
+    @SerialName("to_node")
+    @Deprecated("Use toNodeIdentifier, 1.2.0 documents are migrated to it.")
+    @SchemaDeprecated
+    @Description("Use to_node_identifier instead. How the end node of the relationship is matched.")
+    val toNode: TargetMapping? = null,
     @Deprecated("Use identifyingProperties, 1.2.0 documents are migrated to it.")
     @SchemaDeprecated
     @Description("Use identifying_properties instead. Ids of the properties which identify a relationship.")

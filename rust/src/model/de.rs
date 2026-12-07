@@ -84,3 +84,15 @@ where
 
     deserializer.deserialize_any(LenientString)
 }
+
+/// [`string_lenient`] for each element of a list of strings (`one_of: [2024, true]`).
+pub(crate) fn strings_lenient<'de, D>(deserializer: D) -> Result<Vec<String>, D::Error>
+where
+    D: serde::Deserializer<'de>,
+{
+    #[derive(serde::Deserialize)]
+    struct Lenient(#[serde(deserialize_with = "string_lenient")] String);
+
+    let values: Vec<Lenient> = serde::Deserialize::deserialize(deserializer)?;
+    Ok(values.into_iter().map(|Lenient(value)| value).collect())
+}

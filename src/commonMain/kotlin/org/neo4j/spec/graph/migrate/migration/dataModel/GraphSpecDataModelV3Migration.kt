@@ -82,9 +82,8 @@ class GraphSpecDataModelV3Migration :
                     "rel" to schemaMapOf(
                         "relationship" to refOf(relId),
                         "tableName" to mapping.literal("table"),
-                        "fromMappings" toNotEmpty
-                            convertEntityMap(mapping.map("from_node").mapOfMapsOrNull("properties")),
-                        "toMappings" toNotEmpty convertEntityMap(mapping.map("to_node").mapOfMapsOrNull("properties")),
+                        "fromMappings" toNotEmpty convertIdentifiers(mapping, "from_node"),
+                        "toMappings" toNotEmpty convertIdentifiers(mapping, "to_node"),
                         "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties")),
                         MAPPING_FILTER to fileFilter(mapping)
                     )
@@ -139,7 +138,12 @@ class GraphSpecDataModelV3Migration :
      */
     private fun requirePropertyIdentification(mappings: List<SchemaMap>) {
         for (mapping in mappings) {
-            require(mapping.listOrNull("identifying_columns").isNullOrEmpty()) {
+            val identifiers = mapping.listOfMapsOrNull("from_node_identifier").orEmpty() +
+                mapping.listOfMapsOrNull("to_node_identifier").orEmpty()
+            require(
+                mapping.listOrNull("identifying_columns").isNullOrEmpty() &&
+                    identifiers.none { it.stringOrNull("node_column") != null }
+            ) {
                 "Mappings identified by columns can't be migrated to the data model, " +
                     "convert them to property identification first."
             }
@@ -538,6 +542,18 @@ class GraphSpecDataModelV3Migration :
                 "property" to refOf(propId)
             )
         }
+    }
+
+    /**
+     * The node property to relationship column pairs matching one end of a relationship mapping, falling back to the
+     * deprecated target mapping when there are no identifiers.
+     */
+    private fun convertIdentifiers(mapping: SchemaMap, end: String): Map<String, Any> {
+        val identifiers = mapping.listOfMapsOrNull("${end}_identifier").orEmpty()
+        if (identifiers.isEmpty()) {
+            return convertEntityMap(mapping.mapOrNull(end)?.mapOfMapsOrNull("properties"))
+        }
+        return identifiers.associate { "#${it.string("node_property")}" to it.literal("relationship_column") }
     }
 
     internal fun convertEntityMap(properties: Map<String, SchemaMap>?): Map<String, Any> {

@@ -18,10 +18,10 @@ package org.neo4j.spec.graph.validate.relationship
 
 import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions
+import org.neo4j.spec.graph.model.extension.mapping.IdentifierMapping
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.PropertyMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.model.extension.source.Table
 import org.neo4j.spec.graph.model.extension.source.TableColumn
 import org.neo4j.spec.graph.model.node.Labels
@@ -89,18 +89,12 @@ class RelationshipEndpointColumnTypeTest {
                         RelationshipMapping(
                             relationship = "rel0",
                             table = "rels",
-                            fromNode = TargetMapping(
-                                label = "Person",
-                                properties = relSourceColumn?.let {
-                                    mutableMapOf("name" to PropertyMapping(it.name))
-                                } ?: mutableMapOf()
-                            ),
-                            toNode = TargetMapping(
-                                label = "Person",
-                                properties = relTargetColumn?.let {
-                                    mutableMapOf("name" to PropertyMapping(it.name))
-                                } ?: mutableMapOf()
-                            )
+                            fromNodeIdentifier = relSourceColumn?.let {
+                                mutableListOf(IdentifierMapping(nodeProperty = "name", relationshipColumn = it.name))
+                            } ?: mutableListOf(),
+                            toNodeIdentifier = relTargetColumn?.let {
+                                mutableListOf(IdentifierMapping(nodeProperty = "name", relationshipColumn = it.name))
+                            } ?: mutableListOf()
                         )
                     )
                 )
@@ -220,13 +214,11 @@ class RelationshipEndpointColumnTypeTest {
                         RelationshipMapping(
                             relationship = "rel0",
                             table = "rels",
-                            fromNode = TargetMapping(
-                                label = "Person",
-                                properties = mutableMapOf("name" to PropertyMapping("src"))
+                            fromNodeIdentifier = mutableListOf(
+                                IdentifierMapping(nodeProperty = "name", relationshipColumn = "src")
                             ),
-                            toNode = TargetMapping(
-                                label = "Person",
-                                properties = mutableMapOf("name" to PropertyMapping("dst"))
+                            toNodeIdentifier = mutableListOf(
+                                IdentifierMapping(nodeProperty = "name", relationshipColumn = "dst")
                             )
                         )
                     )
@@ -265,7 +257,10 @@ class RelationshipEndpointColumnTypeTest {
         // Replaced legacy code: NO_SUPPORTED_TYPES
         assertEquals(1, issues.size)
         assertEquals("incompatible_relationship_endpoint_column_type", issues.first().code)
-        assertEquals("/extensions/data_source_mappings/mapping0/1/from_node/properties/name", issues.first().path)
+        assertEquals(
+            "/extensions/data_source_mappings/mapping0/1/from_node_identifier/0/relationship_column",
+            issues.first().path
+        )
         assertTrue("src" in issues.first().message && "rels" in issues.first().message)
     }
 
@@ -280,6 +275,9 @@ class RelationshipEndpointColumnTypeTest {
         val issues = validate(model)
 
         assertEquals(1, issues.size)
-        assertEquals("/extensions/data_source_mappings/mapping0/1/to_node/properties/name", issues.first().path)
+        assertEquals(
+            "/extensions/data_source_mappings/mapping0/1/to_node_identifier/0/relationship_column",
+            issues.first().path
+        )
     }
 }

@@ -18,10 +18,10 @@ package org.neo4j.spec.graph.validate.relationship
 
 import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions
+import org.neo4j.spec.graph.model.extension.mapping.IdentifierMapping
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.PropertyMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.model.extension.source.Table
 import org.neo4j.spec.graph.model.node.Labels
 import org.neo4j.spec.graph.model.node.Node
@@ -42,16 +42,13 @@ class RelationshipEndpointMappingTest {
         to = RelationshipTarget(node = "node1")
     )
 
-    private fun mapped(label: String) = TargetMapping(
-        label = label,
-        properties = mutableMapOf("name" to PropertyMapping("name"))
-    )
+    private fun mapped() = listOf(IdentifierMapping(nodeProperty = "name", relationshipColumn = "name"))
 
-    private fun mapping(fromNode: TargetMapping, toNode: TargetMapping) = RelationshipMapping(
+    private fun mapping(fromNode: List<IdentifierMapping>, toNode: List<IdentifierMapping>) = RelationshipMapping(
         relationship = "rel0",
         table = "t",
-        fromNode = fromNode,
-        toNode = toNode
+        fromNodeIdentifier = fromNode.toMutableList(),
+        toNodeIdentifier = toNode.toMutableList()
     )
 
     private fun modelWith(mappings: List<RelationshipMapping>) = GraphModel(
@@ -78,31 +75,31 @@ class RelationshipEndpointMappingTest {
 
     @Test
     fun `pass when both endpoints are mapped`() {
-        val model = modelWith(listOf(mapping(mapped("Person"), mapped("Person"))))
+        val model = modelWith(listOf(mapping(mapped(), mapped())))
 
         assertTrue(validate(model).isEmpty())
     }
 
     @Test
     fun `fail when the source mapping is missing`() {
-        val model = modelWith(listOf(mapping(TargetMapping(), mapped("Person"))))
+        val model = modelWith(listOf(mapping(emptyList(), mapped())))
 
         val issues = validate(model)
 
         assertEquals(1, issues.size)
         assertEquals("missing_relationship_source_mapping", issues.first().code)
-        assertEquals("/extensions/data_source_mappings/mapping0/0/from_node", issues.first().path)
+        assertEquals("/extensions/data_source_mappings/mapping0/0/from_node_identifier", issues.first().path)
     }
 
     @Test
     fun `fail when the target mapping is missing`() {
-        val model = modelWith(listOf(mapping(mapped("Person"), TargetMapping())))
+        val model = modelWith(listOf(mapping(mapped(), emptyList())))
 
         val issues = validate(model)
 
         assertEquals(1, issues.size)
         assertEquals("missing_relationship_target_mapping", issues.first().code)
-        assertEquals("/extensions/data_source_mappings/mapping0/0/to_node", issues.first().path)
+        assertEquals("/extensions/data_source_mappings/mapping0/0/to_node_identifier", issues.first().path)
     }
 
     @Test
@@ -127,15 +124,15 @@ class RelationshipEndpointMappingTest {
     fun `fail only for the incomplete mapping when several exist`() {
         val model = modelWith(
             listOf(
-                mapping(mapped("Person"), mapped("Person")),
-                mapping(TargetMapping(), mapped("Person"))
+                mapping(mapped(), mapped()),
+                mapping(emptyList(), mapped())
             )
         )
 
         val issues = validate(model)
 
         assertEquals(1, issues.size)
-        assertEquals("/extensions/data_source_mappings/mapping0/1/from_node", issues.first().path)
+        assertEquals("/extensions/data_source_mappings/mapping0/1/from_node_identifier", issues.first().path)
     }
     private fun modelWithKeyedEndpoints(
         key: List<String>,
@@ -160,18 +157,8 @@ class RelationshipEndpointMappingTest {
         }
         mappings.add(
             mapping(
-                TargetMapping(
-                    label = "Person",
-                    properties = fromCovers.associateWith {
-                        PropertyMapping(it)
-                    }.toMutableMap()
-                ),
-                TargetMapping(
-                    label = "Person",
-                    properties = toCovers.associateWith {
-                        PropertyMapping(it)
-                    }.toMutableMap()
-                )
+                fromCovers.map { IdentifierMapping(nodeProperty = it, relationshipColumn = it) },
+                toCovers.map { IdentifierMapping(nodeProperty = it, relationshipColumn = it) }
             )
         )
         return GraphModel(

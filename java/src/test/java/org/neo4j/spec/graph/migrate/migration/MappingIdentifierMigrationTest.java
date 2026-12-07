@@ -17,11 +17,14 @@
 package org.neo4j.spec.graph.migrate.migration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertNull;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
 import org.junit.jupiter.api.Test;
 import org.neo4j.spec.graph.GraphSpec;
+import org.neo4j.spec.graph.model.extension.mapping.IdentifierMapping;
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping;
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping;
 
@@ -73,5 +76,41 @@ class MappingIdentifierMigrationTest {
                 model.getExtensions().getDataSourceMappings().get("load").get(0);
         assertTrue(node.getIdentifyingProperties().isEmpty());
         assertEquals(List.of("id"), node.getKey());
+    }
+
+    @Test
+    void targetMappingsMoveToIdentifiers() {
+        var mappings = GraphSpec.json()
+                .decodeFromString(INPUT)
+                .getExtensions()
+                .getDataSourceMappings()
+                .get("load");
+        var relationship = (RelationshipMapping) mappings.get(1);
+        assertNull(relationship.getFromNode());
+        assertNull(relationship.getToNode());
+        assertEquals(
+                List.of(IdentifierMapping.builder("from_id").nodeProperty("id").build()),
+                relationship.getFromNodeIdentifier());
+        assertEquals(
+                List.of(IdentifierMapping.builder("to_id").nodeProperty("id").build()),
+                relationship.getToNodeIdentifier());
+    }
+
+    @Test
+    void identifiersRoundTrip() {
+        var model = GraphSpec.json().decodeFromString(INPUT);
+        var encoded = GraphSpec.json().encodeToString(model);
+        assertTrue(encoded.contains("\"from_node_identifier\""));
+        assertFalse(encoded.contains("\"from_node\""));
+        assertEquals(model, GraphSpec.json().decodeFromString(encoded));
+    }
+
+    @Test
+    void deprecatedTargetMappingsAreKeptOnA130Document() {
+        var model = GraphSpec.json().decodeFromString(INPUT.replace("1.2.0", "1.3.0"));
+        var relationship = (RelationshipMapping)
+                model.getExtensions().getDataSourceMappings().get("load").get(1);
+        assertTrue(relationship.getFromNodeIdentifier().isEmpty());
+        assertEquals("A", relationship.getFromNode().getLabel());
     }
 }

@@ -20,7 +20,6 @@ import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.model.node.Node
 import org.neo4j.spec.graph.model.property.Property
 import org.neo4j.spec.graph.model.relationship.Relationship
@@ -56,8 +55,6 @@ class RelationshipMappingKeyTest {
                     RelationshipMapping(
                         relationship = relationship,
                         table = "t",
-                        fromNode = TargetMapping(),
-                        toNode = TargetMapping(),
                         identifyingProperties = key.toMutableList()
                     )
                 )

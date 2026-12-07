@@ -20,7 +20,6 @@ import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions
 import org.neo4j.spec.graph.model.extension.mapping.PropertyMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.model.extension.source.Table
 import org.neo4j.spec.graph.model.property.Neo4jType
 import org.neo4j.spec.graph.model.property.Property
@@ -52,8 +51,6 @@ class RelationshipPropertyUnsupportedLocalImportTypeTest {
                         RelationshipMapping(
                             relationship = "rel0",
                             table = "t",
-                            fromNode = TargetMapping(),
-                            toNode = TargetMapping(),
                             properties = mutableMapOf("since" to PropertyMapping("since"))
                         )
                     )
@@ -126,15 +123,11 @@ class RelationshipPropertyUnsupportedLocalImportTypeTest {
                     "mapping0" to mutableListOf(
                         RelationshipMapping(
                             relationship = "rel0",
-                            table = "local_t",
-                            fromNode = TargetMapping(),
-                            toNode = TargetMapping()
+                            table = "local_t"
                         ),
                         RelationshipMapping(
                             relationship = "rel0",
                             table = "cloud_t",
-                            fromNode = TargetMapping(),
-                            toNode = TargetMapping(),
                             properties = mutableMapOf("since" to PropertyMapping("since"))
                         )
                     )

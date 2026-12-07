@@ -231,6 +231,8 @@ fn migrate_value(value: &mut serde_json::Value, version: &str) {
         // 1.2.0 -> 1.3.0: the deprecated mapping `key` moves to `identifying_properties`.
         for mapping in mappings_mut(value) {
             migrate_mapping_key(mapping);
+            migrate_target_mapping(mapping, "from_node", "from_node_identifier");
+            migrate_target_mapping(mapping, "to_node", "to_node_identifier");
         }
     }
 }
@@ -266,6 +268,41 @@ fn migrate_mapping_key(mapping: &mut serde_json::Map<String, serde_json::Value>)
     let non_empty = key.as_array().is_some_and(|key| !key.is_empty());
     if non_empty && !mapping.contains_key("identifying_properties") {
         mapping.insert("identifying_properties".to_owned(), key);
+    }
+}
+
+/// Removes the deprecated `from_node` or `to_node` target mapping of a relationship mapping,
+/// moving its properties to identifiers: one per property, in document order, with the label
+/// dropped. Nothing moves when the identifiers are already set or the target has no properties.
+fn migrate_target_mapping(
+    mapping: &mut serde_json::Map<String, serde_json::Value>,
+    target: &str,
+    identifiers: &str,
+) {
+    if mapping.get("type").and_then(serde_json::Value::as_str) != Some("RELATIONSHIP") {
+        return;
+    }
+    let Some(target_mapping) = mapping.remove(target) else {
+        return;
+    };
+    if mapping.contains_key(identifiers) {
+        return;
+    }
+    let entries: Vec<serde_json::Value> = target_mapping
+        .get("properties")
+        .and_then(serde_json::Value::as_object)
+        .into_iter()
+        .flatten()
+        .filter_map(|(property, mapped)| {
+            let column = mapped.get("column")?.as_str()?;
+            let mut entry = serde_json::Map::new();
+            entry.insert("node_property".to_owned(), property.clone().into());
+            entry.insert("relationship_column".to_owned(), column.into());
+            Some(serde_json::Value::Object(entry))
+        })
+        .collect();
+    if !entries.is_empty() {
+        mapping.insert(identifiers.to_owned(), serde_json::Value::Array(entries));
     }
 }
 

@@ -8,8 +8,8 @@ class RelationshipMappingJsTest : JsMappingTest<RelationshipMapping, Relationshi
     override fun createClass() = RelationshipMapping(
         relationship = "relationshipId",
         table = "table_name",
-        fromNode = TargetMapping(label = "from_label"),
-        toNode = TargetMapping(label = "to_label"),
+        fromNodeIdentifier = mutableListOf(IdentifierMapping(nodeProperty = "a", relationshipColumn = "from_a")),
+        toNodeIdentifier = mutableListOf(IdentifierMapping(nodeColumn = "b", relationshipColumn = "to_b")),
         properties = mutableMapOf("prop" to PropertyMapping("field")),
         mode = MappingMode.MERGE,
         matchLabel = "matchLabel",
@@ -25,8 +25,9 @@ class RelationshipMappingJsTest : JsMappingTest<RelationshipMapping, Relationshi
     override fun verifyJsObject(jsObject: RelationshipMappingJs) {
         assertEquals("RELATIONSHIP", jsObject.type)
         assertEquals("table_name", jsObject.table)
-        assertEquals("from_label", jsObject.fromNode.label)
-        assertEquals("to_label", jsObject.toNode.label)
+        assertEquals("a", jsObject.fromNodeIdentifier.single().nodeProperty)
+        assertEquals("from_a", jsObject.fromNodeIdentifier.single().relationshipColumn)
+        assertEquals("b", jsObject.toNodeIdentifier.single().nodeColumn)
         assertJsEquals(propertyMappingJs("field"), jsObject.properties["prop"])
         assertEquals("MERGE", jsObject.mode)
         assertEquals("matchLabel", jsObject.matchLabel)

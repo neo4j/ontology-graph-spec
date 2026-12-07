@@ -20,7 +20,6 @@ import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions
 import org.neo4j.spec.graph.model.extension.mapping.Mapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.model.node.Node
 import org.neo4j.spec.graph.model.relationship.Relationship
 import org.neo4j.spec.graph.model.relationship.RelationshipTarget
@@ -49,8 +48,6 @@ class RelationshipMappingKeyDuplicateTest {
                         RelationshipMapping(
                             relationship = "r",
                             table = "t",
-                            fromNode = TargetMapping(),
-                            toNode = TargetMapping(),
                             identifyingProperties = values
                         )
                     )

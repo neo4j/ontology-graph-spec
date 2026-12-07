@@ -16,8 +16,16 @@
                     "type": "STRING"
                 },
                 "a_id": {
-                    "type": "INTEGER",
-                    "key": true
+                    "type": "INTEGER"
+                }
+            },
+            "constraints": {
+                "key_account_a_id": {
+                    "type": "KEY",
+                    "properties": [
+                        "a_id"
+                    ],
+                    "name": "a__id_Account_key"
                 }
             }
         }
@@ -33,14 +41,22 @@
             },
             "properties": {
                 "tx_id": {
-                    "type": "INTEGER",
-                    "key": true
+                    "type": "INTEGER"
                 },
                 "date": {
                     "type": "DATE"
                 },
                 "amount": {
                     "type": "FLOAT"
+                }
+            },
+            "constraints": {
+                "key_transaction_tx_id": {
+                    "type": "KEY",
+                    "properties": [
+                        "tx_id"
+                    ],
+                    "name": "tx__id_TRANSACTION_key"
                 }
             }
         }

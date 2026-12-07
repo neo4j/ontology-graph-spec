@@ -25,7 +25,7 @@ import kotlin.jvm.JvmOverloads
 @JsExport
 @Serializable
 @SerialName("TargetMapping")
-@Description("Identifies a node at one end of a mapped relationship.")
+@Description("Deprecated, use identifier mappings. Identifies a node at one end of a mapped relationship.")
 data class TargetMapping @JvmOverloads constructor(
     @Description("Label of the node.")
     var label: String = "",

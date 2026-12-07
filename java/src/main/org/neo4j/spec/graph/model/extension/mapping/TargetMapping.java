@@ -20,7 +20,12 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 
-/** Identifies a node at one end of a mapped relationship. */
+/**
+ * Identifies a node at one end of a mapped relationship.
+ *
+ * @deprecated use {@link IdentifierMapping}
+ */
+@Deprecated
 public final class TargetMapping {
     private String label;
 

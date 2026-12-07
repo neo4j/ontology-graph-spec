@@ -25,7 +25,6 @@ import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.PropertyMapping
 import org.neo4j.spec.graph.model.extension.mapping.QueryMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.model.index.FullTextIndexOption
 import org.neo4j.spec.graph.model.node.Node
 import org.neo4j.spec.graph.model.node.extension.NodeExtensions
@@ -173,9 +172,7 @@ class JsonFormatTest {
                         ),
                         RelationshipMapping(
                             relationship = "r0",
-                            table = "t1",
-                            fromNode = TargetMapping(),
-                            toNode = TargetMapping()
+                            table = "t1"
                         ),
                         QueryMapping(table = "t2", query = "MATCH (n) RETURN n")
                     )

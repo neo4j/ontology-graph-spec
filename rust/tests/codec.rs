@@ -471,3 +471,67 @@ fn mapping_key_is_kept_in_1_3_0_documents() {
     );
     assert!(GraphSpec::Json.encode(&model).unwrap().contains("\"key\""));
 }
+
+const TARGETS: &str = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/%V%/schema.json","version":"1","id":"t","extensions":{"data_source_mappings":{"load":[{"type":"RELATIONSHIP","relationship":"knows","table":"t","from_node":{"label":"Person","properties":{"id":{"column":"a"},"name":{"column":"b"}}},"to_node":{"label":"Person","properties":{"id":{"column":"c"}}}},{"type":"RELATIONSHIP","relationship":"empty","table":"t","from_node":{"label":"Person"},"to_node":{"properties":{"id":{"column":"c"}}},"to_node_identifier":[{"node_column":"x","relationship_column":"y"}]}]}}}"#;
+
+fn relationship_mappings(
+    model: &ontology_graph_spec::model::GraphModel,
+) -> Vec<&ontology_graph_spec::model::mapping::RelationshipMapping> {
+    use ontology_graph_spec::model::mapping::Mapping;
+    model.extensions.data_source_mappings["load"]
+        .iter()
+        .map(|mapping| match mapping {
+            Mapping::Relationship(rel) => rel,
+            _ => panic!("unexpected mapping"),
+        })
+        .collect()
+}
+
+#[test]
+fn target_mappings_migrate_to_identifiers_before_1_3_0() {
+    use ontology_graph_spec::model::mapping::IdentifierMapping;
+    let property = |p: &str, c: &str| IdentifierMapping {
+        node_property: Some(p.to_owned()),
+        node_column: None,
+        relationship_column: c.to_owned(),
+    };
+    for version in ["1.0.0", "1.2.0"] {
+        let model = GraphSpec::decode(&TARGETS.replace("%V%", version)).unwrap();
+        let rels = relationship_mappings(&model);
+        assert_eq!(
+            rels[0].from_node_identifier,
+            vec![property("id", "a"), property("name", "b")]
+        );
+        assert_eq!(rels[0].to_node_identifier, vec![property("id", "c")]);
+        assert!(rels[0].from_node.is_none() && rels[0].to_node.is_none());
+        assert!(rels[1].from_node_identifier.is_empty());
+        assert_eq!(
+            rels[1].to_node_identifier,
+            vec![IdentifierMapping {
+                node_property: None,
+                node_column: Some("x".to_owned()),
+                relationship_column: "y".to_owned()
+            }]
+        );
+        let yaml = GraphSpec::Yaml.encode(&model).unwrap();
+        assert!(!yaml.contains("from_node:"), "{yaml}");
+        assert!(
+            yaml.contains(r#"- { node_property: "id", relationship_column: "a" }"#),
+            "{yaml}"
+        );
+        assert!(
+            yaml.contains(r#"- { node_column: "x", relationship_column: "y" }"#),
+            "{yaml}"
+        );
+        assert_eq!(GraphSpec::decode(&yaml).unwrap(), model);
+        let json = GraphSpec::Json.encode(&model).unwrap();
+        assert_eq!(GraphSpec::decode(&json).unwrap(), model);
+    }
+}
+
+#[test]
+fn target_mappings_are_kept_in_1_3_0_documents() {
+    let model = GraphSpec::decode(&TARGETS.replace("%V%", "1.3.0")).unwrap();
+    let rels = relationship_mappings(&model);
+    assert!(rels[0].from_node.is_some() && rels[0].from_node_identifier.is_empty());
+}

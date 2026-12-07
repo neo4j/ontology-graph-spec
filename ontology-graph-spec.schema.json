@@ -1185,13 +1185,19 @@
                     "type": "string",
                     "description": "Id of the source table."
                 },
-                "from_node": {
-                    "$ref": "#/$defs/TargetMapping",
-                    "description": "How the start node of the relationship is matched."
+                "from_node_identifier": {
+                    "type": "array",
+                    "description": "How the start node of the relationship is matched, one entry per identifying property or column.",
+                    "items": {
+                        "$ref": "#/$defs/IdentifierMapping"
+                    }
                 },
-                "to_node": {
-                    "$ref": "#/$defs/TargetMapping",
-                    "description": "How the end node of the relationship is matched."
+                "to_node_identifier": {
+                    "type": "array",
+                    "description": "How the end node of the relationship is matched, one entry per identifying property or column.",
+                    "items": {
+                        "$ref": "#/$defs/IdentifierMapping"
+                    }
                 },
                 "match_label": {
                     "type": [
@@ -1225,6 +1231,30 @@
                         "type": "string"
                     }
                 },
+                "from_node": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/TargetMapping"
+                        }
+                    ],
+                    "description": "Use from_node_identifier instead. How the start node of the relationship is matched.",
+                    "deprecated": true
+                },
+                "to_node": {
+                    "oneOf": [
+                        {
+                            "type": "null"
+                        },
+                        {
+                            "$ref": "#/$defs/TargetMapping"
+                        }
+                    ],
+                    "description": "Use to_node_identifier instead. How the end node of the relationship is matched.",
+                    "deprecated": true
+                },
                 "key": {
                     "type": "array",
                     "description": "Use identifying_properties instead. Ids of the properties which identify a relationship.",
@@ -1250,15 +1280,41 @@
             "required": [
                 "type",
                 "relationship",
-                "table",
-                "from_node",
-                "to_node"
+                "table"
+            ],
+            "additionalProperties": false
+        },
+        "IdentifierMapping": {
+            "type": "object",
+            "description": "Matches a node at one end of a mapped relationship, by one of its identifying properties or columns, to a column of the relationship's table. Exactly one of node_property and node_column is set.",
+            "properties": {
+                "node_property": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Id of an identifying property of the node."
+                },
+                "node_column": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Name of an identifying column of the node's table."
+                },
+                "relationship_column": {
+                    "type": "string",
+                    "description": "Name of the column of the relationship's table holding the node's value."
+                }
+            },
+            "required": [
+                "relationship_column"
             ],
             "additionalProperties": false
         },
         "TargetMapping": {
             "type": "object",
-            "description": "Identifies a node at one end of a mapped relationship.",
+            "description": "Deprecated, use identifier mappings. Identifies a node at one end of a mapped relationship.",
             "properties": {
                 "label": {
                     "type": "string",

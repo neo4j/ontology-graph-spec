@@ -43,7 +43,8 @@ extensions:
       - type: "NODE"
         node: "account"
         table: "undeclared"
-        properties: {}
+        properties:
+          {}
         identifying_columns: ["anything"]
       - type: "NODE"
         node: "account"
@@ -67,4 +68,5 @@ extensions:
       - type: "NODE"
         node: "account"
         table: "accounts"
-        properties: {}
+        properties:
+          {}

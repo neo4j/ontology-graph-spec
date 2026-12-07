@@ -30,13 +30,19 @@ external interface RelationshipMappingJs : MappingJs {
     override val type: String
     var relationship: String
     var table: String
-    val fromNode: TargetMappingJs
-    val toNode: TargetMappingJs
+    val fromNodeIdentifier: Array<IdentifierMappingJs>
+    val toNodeIdentifier: Array<IdentifierMappingJs>
     val properties: Record<String, PropertyMappingJs>
     var mode: String
     var matchLabel: String?
     var identifyingProperties: Array<String>
     var identifyingColumns: Array<String>
+
+    @Deprecated("Use fromNodeIdentifier")
+    val fromNode: TargetMappingJs?
+
+    @Deprecated("Use toNodeIdentifier")
+    val toNode: TargetMappingJs?
 
     @Deprecated("Use identifyingProperties")
     var key: Array<String>
@@ -49,13 +55,15 @@ external interface RelationshipMappingJs : MappingJs {
 fun relationshipMappingJs(
     relationship: String,
     table: String,
-    fromNode: TargetMappingJs,
-    toNode: TargetMappingJs,
+    fromNodeIdentifier: Array<IdentifierMappingJs>,
+    toNodeIdentifier: Array<IdentifierMappingJs>,
     properties: Record<String, PropertyMappingJs>,
     mode: String,
     matchLabel: String?,
     identifyingProperties: Array<String>,
     identifyingColumns: Array<String> = emptyArray(),
+    fromNode: TargetMappingJs? = null,
+    toNode: TargetMappingJs? = null,
     key: Array<String> = emptyArray(),
     dependsOn: String = "",
     id: String = "",
@@ -64,13 +72,15 @@ fun relationshipMappingJs(
     this.type = MappingType.RELATIONSHIP
     this.relationship = relationship
     this.table = table
-    this.fromNode = fromNode
-    this.toNode = toNode
+    this.fromNodeIdentifier = fromNodeIdentifier
+    this.toNodeIdentifier = toNodeIdentifier
     this.properties = properties
     this.mode = mode
     this.matchLabel = matchLabel
     this.identifyingProperties = identifyingProperties
     this.identifyingColumns = identifyingColumns
+    this.fromNode = fromNode
+    this.toNode = toNode
     this.key = key
     this.dependsOn = dependsOn
     this.id = id
@@ -81,13 +91,15 @@ fun relationshipMappingJs(
 fun RelationshipMapping.toJs() = relationshipMappingJs(
     relationship = relationship,
     table = table,
-    fromNode = fromNode.toJs(),
-    toNode = toNode.toJs(),
+    fromNodeIdentifier = fromNodeIdentifier.map { it.toJs() }.toTypedArray(),
+    toNodeIdentifier = toNodeIdentifier.map { it.toJs() }.toTypedArray(),
     properties = properties.map { it.key to it.value.toJs() }.toMap().toRecord(),
     mode = mode.name,
     matchLabel = matchLabel,
     identifyingProperties = identifyingProperties.toTypedArray(),
     identifyingColumns = identifyingColumns.toTypedArray(),
+    fromNode = fromNode?.toJs(),
+    toNode = toNode?.toJs(),
     key = key.toTypedArray(),
     dependsOn = dependsOn,
     id = id,
@@ -98,13 +110,15 @@ fun RelationshipMapping.toJs() = relationshipMappingJs(
 fun RelationshipMappingJs.toClass() = RelationshipMapping(
     relationship = relationship,
     table = table,
-    fromNode = fromNode.toClass(),
-    toNode = toNode.toClass(),
+    fromNodeIdentifier = fromNodeIdentifier.map { it.toClass() }.toMutableList(),
+    toNodeIdentifier = toNodeIdentifier.map { it.toClass() }.toMutableList(),
     properties = properties.associateBy { _, value -> value.toClass() },
     mode = MappingMode.valueOf(mode),
     matchLabel = matchLabel,
     identifyingProperties = identifyingProperties.toMutableList(),
     identifyingColumns = identifyingColumns.toMutableList(),
+    fromNode = fromNode?.toClass(),
+    toNode = toNode?.toClass(),
     key = key.toMutableList(),
     dependsOn = dependsOn,
     id = id,

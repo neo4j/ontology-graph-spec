@@ -29,9 +29,9 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
 
     private String table;
 
-    private final TargetMapping fromNode;
+    private final List<IdentifierMapping> fromNodeIdentifier;
 
-    private final TargetMapping toNode;
+    private final List<IdentifierMapping> toNodeIdentifier;
 
     private String matchLabel;
 
@@ -42,6 +42,10 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
     private final List<String> identifyingProperties;
 
     private final List<String> identifyingColumns;
+
+    private final TargetMapping fromNode;
+
+    private final TargetMapping toNode;
 
     private final List<String> key;
 
@@ -54,19 +58,30 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
     private RelationshipMapping(Builder builder) {
         this.relationship = builder.relationship;
         this.table = builder.table;
-        this.fromNode = builder.fromNode;
-        this.toNode = builder.toNode;
+        this.fromNodeIdentifier = builder.fromNodeIdentifier;
+        this.toNodeIdentifier = builder.toNodeIdentifier;
         this.matchLabel = builder.matchLabel;
         this.properties = builder.properties;
         this.mode = builder.mode;
         this.identifyingProperties = builder.identifyingProperties;
         this.identifyingColumns = builder.identifyingColumns;
+        this.fromNode = builder.fromNode;
+        this.toNode = builder.toNode;
         this.key = builder.key;
         this.dependsOn = builder.dependsOn;
         this.id = builder.id;
         this.custom = builder.custom;
     }
 
+    public static Builder builder(String relationship, String table) {
+        return new Builder(relationship, table, null, null);
+    }
+
+    /**
+     * @deprecated use {@link #builder(String, String)} with {@link Builder#fromNodeIdentifier(List)} and
+     *     {@link Builder#toNodeIdentifier(List)}
+     */
+    @Deprecated
     public static Builder builder(String relationship, String table, TargetMapping fromNode, TargetMapping toNode) {
         return new Builder(relationship, table, fromNode, toNode);
     }
@@ -89,14 +104,14 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         this.table = value;
     }
 
-    /** How the start node of the relationship is matched. */
-    public TargetMapping getFromNode() {
-        return this.fromNode;
+    /** How the start node of the relationship is matched, one entry per identifying property or column. */
+    public List<IdentifierMapping> getFromNodeIdentifier() {
+        return this.fromNodeIdentifier;
     }
 
-    /** How the end node of the relationship is matched. */
-    public TargetMapping getToNode() {
-        return this.toNode;
+    /** How the end node of the relationship is matched, one entry per identifying property or column. */
+    public List<IdentifierMapping> getToNodeIdentifier() {
+        return this.toNodeIdentifier;
     }
 
     /** Label used to match existing relationships. */
@@ -136,6 +151,26 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
      */
     public List<String> getIdentifyingColumns() {
         return this.identifyingColumns;
+    }
+
+    /**
+     * Use from_node_identifier instead. How the start node of the relationship is matched.
+     *
+     * @deprecated use {@link #getFromNodeIdentifier()}, 1.2.0 documents are migrated to it.
+     */
+    @Deprecated
+    public TargetMapping getFromNode() {
+        return this.fromNode;
+    }
+
+    /**
+     * Use to_node_identifier instead. How the end node of the relationship is matched.
+     *
+     * @deprecated use {@link #getToNodeIdentifier()}, 1.2.0 documents are migrated to it.
+     */
+    @Deprecated
+    public TargetMapping getToNode() {
+        return this.toNode;
     }
 
     /**
@@ -179,13 +214,15 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         RelationshipMapping that = (RelationshipMapping) other;
         return Objects.equals(relationship, that.relationship)
                 && Objects.equals(table, that.table)
-                && Objects.equals(fromNode, that.fromNode)
-                && Objects.equals(toNode, that.toNode)
+                && Objects.equals(fromNodeIdentifier, that.fromNodeIdentifier)
+                && Objects.equals(toNodeIdentifier, that.toNodeIdentifier)
                 && Objects.equals(matchLabel, that.matchLabel)
                 && Objects.equals(properties, that.properties)
                 && Objects.equals(mode, that.mode)
                 && Objects.equals(identifyingProperties, that.identifyingProperties)
                 && Objects.equals(identifyingColumns, that.identifyingColumns)
+                && Objects.equals(fromNode, that.fromNode)
+                && Objects.equals(toNode, that.toNode)
                 && Objects.equals(key, that.key)
                 && Objects.equals(dependsOn, that.dependsOn)
                 && Objects.equals(id, that.id)
@@ -197,13 +234,15 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         return Objects.hash(
                 relationship,
                 table,
-                fromNode,
-                toNode,
+                fromNodeIdentifier,
+                toNodeIdentifier,
                 matchLabel,
                 properties,
                 mode,
                 identifyingProperties,
                 identifyingColumns,
+                fromNode,
+                toNode,
                 key,
                 dependsOn,
                 id,
@@ -212,23 +251,28 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
 
     @Override
     public String toString() {
-        return "RelationshipMapping(relationship=" + relationship + ", table=" + table + ", fromNode=" + fromNode
-                + ", toNode=" + toNode + ", matchLabel=" + matchLabel + ", properties=" + properties + ", mode=" + mode
+        return "RelationshipMapping(relationship=" + relationship + ", table=" + table + ", fromNodeIdentifier="
+                + fromNodeIdentifier
+                + ", toNodeIdentifier=" + toNodeIdentifier + ", matchLabel=" + matchLabel + ", properties=" + properties
+                + ", mode=" + mode
                 + ", identifyingProperties=" + identifyingProperties + ", identifyingColumns="
-                + identifyingColumns + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id + ", custom=" + custom
+                + identifyingColumns + ", fromNode=" + fromNode + ", toNode=" + toNode + ", key=" + key + ", dependsOn="
+                + dependsOn + ", id=" + id + ", custom=" + custom
                 + ")";
     }
 
     public static final class Builder {
         private String relationship;
         private String table;
-        private TargetMapping fromNode;
-        private TargetMapping toNode;
+        private List<IdentifierMapping> fromNodeIdentifier = new ArrayList<>();
+        private List<IdentifierMapping> toNodeIdentifier = new ArrayList<>();
         private String matchLabel = null;
         private Map<String, PropertyMapping> properties = new LinkedHashMap<>();
         private MappingMode mode = MappingMode.MERGE;
         private List<String> identifyingProperties = new ArrayList<>();
         private List<String> identifyingColumns = new ArrayList<>();
+        private TargetMapping fromNode;
+        private TargetMapping toNode;
         private List<String> key = new ArrayList<>();
         private String dependsOn = "";
         private String id = "";
@@ -251,13 +295,13 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
             return this;
         }
 
-        public Builder fromNode(TargetMapping fromNode) {
-            this.fromNode = fromNode;
+        public Builder fromNodeIdentifier(List<IdentifierMapping> fromNodeIdentifier) {
+            this.fromNodeIdentifier = fromNodeIdentifier;
             return this;
         }
 
-        public Builder toNode(TargetMapping toNode) {
-            this.toNode = toNode;
+        public Builder toNodeIdentifier(List<IdentifierMapping> toNodeIdentifier) {
+            this.toNodeIdentifier = toNodeIdentifier;
             return this;
         }
 
@@ -283,6 +327,24 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
 
         public Builder identifyingColumns(List<String> identifyingColumns) {
             this.identifyingColumns = identifyingColumns;
+            return this;
+        }
+
+        /**
+         * @deprecated use {@link #fromNodeIdentifier(List)}
+         */
+        @Deprecated
+        public Builder fromNode(TargetMapping fromNode) {
+            this.fromNode = fromNode;
+            return this;
+        }
+
+        /**
+         * @deprecated use {@link #toNodeIdentifier(List)}
+         */
+        @Deprecated
+        public Builder toNode(TargetMapping toNode) {
+            this.toNode = toNode;
             return this;
         }
 
@@ -313,8 +375,6 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         public RelationshipMapping build() {
             Objects.requireNonNull(relationship, "Field 'relationship' is required");
             Objects.requireNonNull(table, "Field 'table' is required");
-            Objects.requireNonNull(fromNode, "Field 'from_node' is required");
-            Objects.requireNonNull(toNode, "Field 'to_node' is required");
             return new RelationshipMapping(this);
         }
     }

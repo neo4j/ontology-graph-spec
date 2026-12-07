@@ -105,6 +105,16 @@ type GraphModelExtensions struct {
 	DataSourceTables *map[string]Table `json:"data_source_tables,omitempty"`
 }
 
+// Matches a node at one end of a mapped relationship, by one of its identifying properties or columns, to a column of the relationship's table. Exactly one of node_property and node_column is set.
+type IdentifierMapping struct {
+	// Name of an identifying column of the node's table.
+	NodeColumn *string `json:"node_column,omitempty"`
+	// Id of an identifying property of the node.
+	NodeProperty *string `json:"node_property,omitempty"`
+	// Name of the column of the relationship's table holding the node's value.
+	RelationshipColumn string `json:"relationship_column"`
+}
+
 // Configuration specific to the type of an index.
 type IndexOption struct {
 	IndexOptionVariant
@@ -579,8 +589,10 @@ type MappingRelationship struct {
 	Custom *map[string]any `json:"custom,omitempty"`
 	// Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency.
 	DependsOn *string `json:"depends_on,omitempty"`
-	// How the start node of the relationship is matched.
-	FromNode TargetMapping `json:"from_node"`
+	// Deprecated: Use from_node_identifier instead. How the start node of the relationship is matched.
+	FromNode *TargetMapping `json:"from_node,omitempty"`
+	// How the start node of the relationship is matched, one entry per identifying property or column.
+	FromNodeIdentifier *[]IdentifierMapping `json:"from_node_identifier,omitempty"`
 	// Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
 	ID *string `json:"id,omitempty"`
 	// Names of the source columns which identify a relationship, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
@@ -599,8 +611,10 @@ type MappingRelationship struct {
 	Relationship string `json:"relationship"`
 	// Id of the source table.
 	Table string `json:"table"`
-	// How the end node of the relationship is matched.
-	ToNode TargetMapping `json:"to_node"`
+	// Deprecated: Use to_node_identifier instead. How the end node of the relationship is matched.
+	ToNode *TargetMapping `json:"to_node,omitempty"`
+	// How the end node of the relationship is matched, one entry per identifying property or column.
+	ToNodeIdentifier *[]IdentifierMapping `json:"to_node_identifier,omitempty"`
 }
 
 func (MappingRelationship) isMapping() {}
@@ -725,7 +739,7 @@ type TableColumn struct {
 	Type *string `json:"type,omitempty"`
 }
 
-// Identifies a node at one end of a mapped relationship.
+// Deprecated, use identifier mappings. Identifies a node at one end of a mapped relationship.
 type TargetMapping struct {
 	// Label of the node.
 	Label *string `json:"label,omitempty"`

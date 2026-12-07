@@ -17,6 +17,7 @@
 package org.neo4j.spec.graph.migrate.migration
 
 import org.neo4j.spec.graph.GraphSpec
+import org.neo4j.spec.graph.model.extension.mapping.IdentifierMapping
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
 import kotlin.test.Test
@@ -60,6 +61,26 @@ class MappingIdentifierMigrationTest {
         assertTrue(relationship.identifyingProperties.isEmpty())
         @Suppress("DEPRECATION")
         assertTrue(relationship.key.isEmpty())
+    }
+
+    @Test
+    fun `target mappings move to node identifiers`() {
+        val relationship =
+            GraphSpec.Json.decodeFromString(
+                input
+            ).extensions.dataSourceMappings.getValue("load")[1] as RelationshipMapping
+        assertEquals(
+            listOf(IdentifierMapping(nodeProperty = "id", relationshipColumn = "from_id")),
+            relationship.fromNodeIdentifier
+        )
+        assertEquals(
+            listOf(IdentifierMapping(nodeProperty = "id", relationshipColumn = "to_id")),
+            relationship.toNodeIdentifier
+        )
+        @Suppress("DEPRECATION")
+        assertEquals(null, relationship.fromNode)
+        @Suppress("DEPRECATION")
+        assertEquals(null, relationship.toNode)
     }
 
     @Test
