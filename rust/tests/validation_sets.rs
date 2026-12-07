@@ -522,3 +522,158 @@ fn all_covers_every_set() {
     // only the key overlap flags.
     assert_eq!(codes.len(), 5, "{codes:?}");
 }
+
+/// A model with node `a` (property `id`), relationship `r` from `a` to `a`, a local `nodes` and a
+/// local `rels` table, and the given mappings in the list `load`.
+fn mapping_model(mappings: &str) -> GraphModel {
+    raw_model(&format!(
+        r#"{{
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+          "version": "1",
+          "id": "t",
+          "nodes": {{ "a": {{ "properties": {{ "id": {{ "type": "STRING" }} }} }} }},
+          "relationships": {{ "r": {{ "type": "R", "from": {{ "node": "a" }}, "to": {{ "node": "a" }} }} }},
+          "extensions": {{
+            "data_source_tables": {{
+              "nodes": {{ "source": "local", "columns": [{{ "name": "id" }}] }},
+              "rels": {{ "source": "local", "columns": [{{ "name": "from_id" }}, {{ "name": "to_id" }}] }}
+            }},
+            "data_source_mappings": {{ "load": [{mappings}] }}
+          }}
+        }}"#
+    ))
+}
+
+const COLUMN_NODE_MAPPING: &str = r#"{ "type": "NODE", "node": "a", "table": "nodes", "properties": {}, "identifying_columns": ["id"] }"#;
+
+fn run_validators(model: &GraphModel, set: &ValidationSet) -> Vec<Issue> {
+    model.validate(set)
+}
+
+#[test]
+fn mapping_columns() {
+    let mappable = ValidationSet::mappable();
+    let ok = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels",
+        "from_node_identifier": [{ "node_column": "id", "relationship_column": "from_id" }] }"#;
+    assert_eq!(
+        run_validators(
+            &mapping_model(&format!("{COLUMN_NODE_MAPPING}, {ok}")),
+            &mappable
+        ),
+        []
+    );
+
+    let bad = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels",
+        "identifying_columns": ["x"],
+        "from_node_identifier": [{ "node_column": "y", "relationship_column": "z" }] }"#;
+    let issues = run_validators(
+        &mapping_model(&format!("{COLUMN_NODE_MAPPING}, {bad}")),
+        &mappable,
+    );
+    assert_eq!(
+        codes_and_paths(&issues),
+        [
+            ("unknown_mapping_column", "/extensions/data_source_mappings/load/1/identifying_columns/0"),
+            ("unknown_mapping_column", "/extensions/data_source_mappings/load/1/from_node_identifier/0/relationship_column"),
+            ("unknown_mapping_column", "/extensions/data_source_mappings/load/1/from_node_identifier/0/node_column"),
+        ]
+        .map(|(code, path)| (code.to_owned(), path.to_owned()))
+    );
+    let details = |table: &str, column: &str| {
+        [("table", table), ("column", column)]
+            .map(|(k, v)| (k.to_owned(), v.to_owned()))
+            .into_iter()
+            .collect::<std::collections::BTreeMap<_, _>>()
+    };
+    assert_eq!(issues[0].details, details("rels", "x"));
+    assert_eq!(issues[1].details, details("rels", "z"));
+    assert_eq!(issues[2].details, details("nodes", "y"));
+
+    // Tables which aren't declared are skipped.
+    let undeclared = r#"{ "type": "NODE", "node": "a", "table": "other", "properties": {}, "identifying_columns": ["q"] }"#;
+    assert_eq!(run_validators(&mapping_model(undeclared), &mappable), []);
+}
+
+#[test]
+fn mapping_node_identifier() {
+    let core = ValidationSet::core();
+    let relationship = |from: &str| {
+        mapping_model(&format!(
+            r#"{{ "type": "RELATIONSHIP", "relationship": "r", "table": "t",
+                 "from_node_identifier": [{from}],
+                 "to_node_identifier": [{{ "node_property": "id", "relationship_column": "to_id" }}] }}"#
+        ))
+    };
+    assert_eq!(
+        run_validators(
+            &relationship(r#"{ "node_column": "id", "relationship_column": "from_id" }"#),
+            &core
+        ),
+        []
+    );
+
+    for identifier in [
+        r#"{ "node_property": "id", "node_column": "id", "relationship_column": "from_id" }"#,
+        r#"{ "relationship_column": "from_id" }"#,
+    ] {
+        let issues = run_validators(&relationship(identifier), &core);
+        assert_eq!(
+            codes_and_paths(&issues),
+            [(
+                "invalid_mapping_node_identifier".to_owned(),
+                "/extensions/data_source_mappings/load/0/from_node_identifier/0".to_owned()
+            )]
+        );
+        assert_eq!(
+            issues[0].details.get("relationship").map(String::as_str),
+            Some("r")
+        );
+    }
+
+    let issues = run_validators(
+        &relationship(r#"{ "node_property": "nope", "relationship_column": "from_id" }"#),
+        &core,
+    );
+    assert_eq!(
+        codes_and_paths(&issues),
+        [(
+            "unknown_mapping_node_identifier_property".to_owned(),
+            "/extensions/data_source_mappings/load/0/from_node_identifier/0/node_property"
+                .to_owned()
+        )]
+    );
+    assert_eq!(issues[0].details.get("node").map(String::as_str), Some("a"));
+    assert_eq!(
+        issues[0].details.get("property").map(String::as_str),
+        Some("nope")
+    );
+}
+
+#[test]
+fn node_mapping_key_column_type() {
+    let model = raw_model(
+        r#"{
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+          "version": "1", "id": "t",
+          "nodes": { "a": {} },
+          "extensions": {
+            "data_source_tables": { "nodes": { "source": "local", "columns": [
+              { "name": "ok", "supported": ["STRING"] },
+              { "name": "any" },
+              { "name": "bad", "supported": ["BOOLEAN"] }
+            ] } },
+            "data_source_mappings": { "load": [
+              { "type": "NODE", "node": "a", "table": "nodes", "properties": {},
+                "identifying_columns": ["ok", "any", "bad", "missing"] }
+            ] }
+          }
+        }"#,
+    );
+    assert_eq!(
+        codes_and_paths(&model.validate(&ValidationSet::bulk_importable())),
+        [(
+            "invalid_node_mapping_key_type".to_owned(),
+            "/extensions/data_source_mappings/load/0/identifying_columns/2".to_owned()
+        )]
+    );
+}

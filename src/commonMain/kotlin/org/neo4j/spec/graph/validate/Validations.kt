@@ -17,7 +17,9 @@
 package org.neo4j.spec.graph.validate
 
 import org.neo4j.spec.graph.validate.length.StringLength
+import org.neo4j.spec.graph.validate.mapping.MappingColumns
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies
+import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage
 import org.neo4j.spec.graph.validate.node.NodeConstraints
@@ -100,6 +102,7 @@ class Validations {
             NodePropertyPatternOneOf,
             RelationshipPropertyPatternOneOf,
             RelationshipMappingKey,
+            MappingNodeIdentifier,
             StringLength,
             NodeAliasDuplicate,
             RelationshipAliasDuplicate,
@@ -144,13 +147,15 @@ class Validations {
             IndexOrConstraintNameConflict
         )
 
-        // Node mappings have a key, mapping ids are unique and dependencies resolve without cycles, and data source
-        // table columns have a unique name and, outside local tables, a type.
+        // Node mappings have identifying properties or columns, identifying and node identifier columns are in their
+        // tables, mapping ids are unique and dependencies resolve without cycles, and data source table columns have
+        // a unique name and, outside local tables, a type.
         @JsStatic
         @JvmStatic
         val mappable: List<Validation> = listOf(
             NodeMappingKey,
             MappingDependencies,
+            MappingColumns,
             TableColumnEmptyName,
             TableColumnDuplicateName,
             TableColumnType

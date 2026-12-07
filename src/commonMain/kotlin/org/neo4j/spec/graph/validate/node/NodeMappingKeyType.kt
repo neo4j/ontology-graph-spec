@@ -44,6 +44,25 @@ object NodeMappingKeyType : NodeValidation {
                     )
                 }
             }
+            val table = model.extensions.dataSourceTables[nodeMapping.table] ?: continue
+            for ((keyIndex, columnName) in nodeMapping.identifyingColumns.withIndex()) {
+                val supported = table.columns.find { it.name == columnName }?.supported ?: continue
+                if (supported.isEmpty() || Neo4jType.STRING in supported || Neo4jType.INTEGER in supported) continue
+                issues.add(
+                    Issue(
+                        code = "invalid_node_mapping_key_type",
+                        message = "Mapping key column '$columnName' on node '$nodeId' must support STRING or INTEGER",
+                        path = jsonPointerOf(
+                            "extensions",
+                            "data_source_mappings",
+                            mappingId,
+                            index,
+                            "identifying_columns",
+                            keyIndex
+                        )
+                    )
+                )
+            }
         }
     }
 }

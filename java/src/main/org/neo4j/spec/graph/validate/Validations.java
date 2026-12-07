@@ -21,7 +21,9 @@ import java.util.List;
 import java.util.stream.Collectors;
 import java.util.stream.Stream;
 import org.neo4j.spec.graph.validate.length.StringLength;
+import org.neo4j.spec.graph.validate.mapping.MappingColumns;
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies;
+import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier;
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate;
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage;
 import org.neo4j.spec.graph.validate.node.NodeConstraints;
@@ -94,6 +96,7 @@ public final class Validations {
             NodePropertyPatternOneOf.INSTANCE,
             RelationshipPropertyPatternOneOf.INSTANCE,
             RelationshipMappingKey.INSTANCE,
+            MappingNodeIdentifier.INSTANCE,
             StringLength.INSTANCE,
             NodeAliasDuplicate.INSTANCE,
             RelationshipAliasDuplicate.INSTANCE,
@@ -128,6 +131,7 @@ public final class Validations {
     private static final List<Validation> MAPPABLE = List.of(
             NodeMappingKey.INSTANCE,
             MappingDependencies.INSTANCE,
+            MappingColumns.INSTANCE,
             TableColumnEmptyName.INSTANCE,
             TableColumnDuplicateName.INSTANCE,
             TableColumnType.INSTANCE);

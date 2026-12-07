@@ -19,6 +19,7 @@
 
 use crate::model::mapping::Mapping;
 use crate::model::node::Node;
+use crate::model::property::Neo4jType;
 use crate::model::GraphModel;
 
 use super::duplicate::duplicate_entry_issues;
@@ -155,6 +156,38 @@ impl NodeValidation for NodeMappingKeyType {
                         ],
                     ));
                 }
+            }
+            let Some(table) = model
+                .extensions
+                .data_source_tables
+                .get(&located.mapping.table)
+            else {
+                continue;
+            };
+            for (key_index, column_name) in located.mapping.identifying_columns.iter().enumerate() {
+                let Some(column) = table.columns.iter().find(|c| &c.name == column_name) else {
+                    continue;
+                };
+                let supported = &column.supported;
+                if supported.is_empty()
+                    || supported.iter().any(Neo4jType::is_bulk_importable_key_type)
+                {
+                    continue;
+                }
+                issues.push(Issue::new(
+                    "invalid_node_mapping_key_type",
+                    format!(
+                        "Mapping key column '{column_name}' on node '{node_id}' must support STRING or INTEGER"
+                    ),
+                    ptr![
+                        "extensions",
+                        "data_source_mappings",
+                        located.list_id,
+                        located.index,
+                        "identifying_columns",
+                        key_index
+                    ],
+                ));
             }
         }
     }

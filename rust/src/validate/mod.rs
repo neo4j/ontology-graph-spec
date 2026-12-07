@@ -39,6 +39,8 @@ pub(crate) mod duplicate;
 pub(crate) mod index_or_constraint;
 pub(crate) mod length;
 pub(crate) mod mapping;
+pub(crate) mod mapping_columns;
+pub(crate) mod mapping_node_identifier;
 pub(crate) mod node;
 pub(crate) mod node_constraint;
 pub(crate) mod node_index;
@@ -210,6 +212,7 @@ impl ValidationSet {
                 Arc::new(node::NodePropertyPatternOneOf),
                 Arc::new(relationship::RelationshipPropertyPatternOneOf),
                 Arc::new(relationship_mapping::RelationshipMappingKey),
+                Arc::new(mapping_node_identifier::MappingNodeIdentifier),
                 Arc::new(length::StringLength),
                 Arc::new(node::NodeAliasDuplicate),
                 Arc::new(relationship::RelationshipAliasDuplicate),
@@ -262,14 +265,17 @@ impl ValidationSet {
         }
     }
 
-    /// Node mappings have a key, mapping ids are unique and dependencies resolve without cycles,
-    /// and data source table columns have a unique name and, outside local tables, a type.
+    /// Node mappings have identifying properties or columns, identifying and node identifier
+    /// columns are in their tables, mapping ids are unique and dependencies resolve without
+    /// cycles, and data source table columns have a unique name and, outside local tables, a
+    /// type.
     #[must_use]
     pub fn mappable() -> ValidationSet {
         ValidationSet {
             validators: vec![
                 Arc::new(node_mapping::NodeMappingKey),
                 Arc::new(mapping::MappingDependencies),
+                Arc::new(mapping_columns::MappingColumns),
                 Arc::new(table::TableColumnEmptyName),
                 Arc::new(table::TableColumnDuplicateName),
                 Arc::new(table::TableColumnType),
