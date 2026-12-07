@@ -1,5 +1,5 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
   "version": "1",
   "id": "constraints",
   "description": "Node and relationship constraints with an invalid number of properties or duplicate properties. Every repeat after the first is reported, and a single repeated property still counts as one.",

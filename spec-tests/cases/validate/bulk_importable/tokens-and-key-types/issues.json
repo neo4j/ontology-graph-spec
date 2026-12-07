@@ -11,7 +11,7 @@
     },
     {
         "code": "invalid_node_mapping_key_type",
-        "path": "/extensions/data_source_mappings/load/0/key/1",
+        "path": "/extensions/data_source_mappings/load/0/identifying_properties/1",
         "details": {}
     },
     {

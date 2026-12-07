@@ -21,7 +21,7 @@
     },
     {
         "code": "missing_node_mapping_key",
-        "path": "/extensions/data_source_mappings/a~1b~0c/1/key",
+        "path": "/extensions/data_source_mappings/a~1b~0c/1/identifying_properties",
         "details": {}
     }
 ]

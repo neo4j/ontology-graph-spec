@@ -1,5 +1,5 @@
 {
-    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
     "version": "1",
     "id": "attack-path-analysis",
     "name": "Attack Path Analysis",
@@ -782,7 +782,7 @@
                             "column": "protocol"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "endpointId"
                     ]
                 },
@@ -804,7 +804,7 @@
                             "column": "networkSegment"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "instanceId"
                     ]
                 },
@@ -832,7 +832,7 @@
                             "column": "publishedDate"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "cveId"
                     ]
                 },
@@ -854,7 +854,7 @@
                             "column": "businessUnit"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "applicationId"
                     ]
                 },
@@ -873,7 +873,7 @@
                             "column": "identityType"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "identityId"
                     ]
                 },
@@ -892,7 +892,7 @@
                             "column": "permissionLevel"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "policyId"
                     ]
                 },
@@ -914,7 +914,7 @@
                             "column": "dataClassification"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "serviceId"
                     ]
                 },
@@ -922,43 +922,35 @@
                     "type": "RELATIONSHIP",
                     "relationship": "resolvesTo",
                     "table": "endpoint_resolves_to.csv",
-                    "from_node": {
-                        "label": "Endpoint",
-                        "properties": {
-                            "endpointId": {
-                                "column": "endpointId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "endpointId",
+                            "relationship_column": "endpointId"
                         }
-                    },
-                    "to_node": {
-                        "label": "ComputeInstance",
-                        "properties": {
-                            "instanceId": {
-                                "column": "instanceId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "instanceId",
+                            "relationship_column": "instanceId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "hasVulnerability",
                     "table": "instance_has_vulnerability.csv",
-                    "from_node": {
-                        "label": "ComputeInstance",
-                        "properties": {
-                            "instanceId": {
-                                "column": "instanceId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "instanceId",
+                            "relationship_column": "instanceId"
                         }
-                    },
-                    "to_node": {
-                        "label": "CVE",
-                        "properties": {
-                            "cveId": {
-                                "column": "cveId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "cveId",
+                            "relationship_column": "cveId"
                         }
-                    },
+                    ],
                     "properties": {
                         "detectedOn": {
                             "column": "detectedOn"
@@ -969,22 +961,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "canReach",
                     "table": "instance_can_reach.csv",
-                    "from_node": {
-                        "label": "ComputeInstance",
-                        "properties": {
-                            "instanceId": {
-                                "column": "fromInstanceId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "instanceId",
+                            "relationship_column": "fromInstanceId"
                         }
-                    },
-                    "to_node": {
-                        "label": "ComputeInstance",
-                        "properties": {
-                            "instanceId": {
-                                "column": "toInstanceId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "instanceId",
+                            "relationship_column": "toInstanceId"
                         }
-                    },
+                    ],
                     "properties": {
                         "port": {
                             "column": "port"
@@ -998,106 +986,86 @@
                     "type": "RELATIONSHIP",
                     "relationship": "runs",
                     "table": "instance_runs.csv",
-                    "from_node": {
-                        "label": "ComputeInstance",
-                        "properties": {
-                            "instanceId": {
-                                "column": "instanceId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "instanceId",
+                            "relationship_column": "instanceId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Application",
-                        "properties": {
-                            "applicationId": {
-                                "column": "applicationId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "applicationId",
+                            "relationship_column": "applicationId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "runsAs",
                     "table": "instance_runs_as.csv",
-                    "from_node": {
-                        "label": "ComputeInstance",
-                        "properties": {
-                            "instanceId": {
-                                "column": "instanceId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "instanceId",
+                            "relationship_column": "instanceId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "assumes",
                     "table": "identity_assumes.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "IAMPolicy",
-                        "properties": {
-                            "policyId": {
-                                "column": "policyId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "policyId",
+                            "relationship_column": "policyId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "policyAccessesService",
                     "table": "policy_accesses_service.csv",
-                    "from_node": {
-                        "label": "IAMPolicy",
-                        "properties": {
-                            "policyId": {
-                                "column": "policyId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "policyId",
+                            "relationship_column": "policyId"
                         }
-                    },
-                    "to_node": {
-                        "label": "CloudService",
-                        "properties": {
-                            "serviceId": {
-                                "column": "serviceId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "serviceId",
+                            "relationship_column": "serviceId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "policyAccessesApplication",
                     "table": "policy_accesses_application.csv",
-                    "from_node": {
-                        "label": "IAMPolicy",
-                        "properties": {
-                            "policyId": {
-                                "column": "policyId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "policyId",
+                            "relationship_column": "policyId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Application",
-                        "properties": {
-                            "applicationId": {
-                                "column": "applicationId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "applicationId",
+                            "relationship_column": "applicationId"
                         }
-                    }
+                    ]
                 }
             ]
         }

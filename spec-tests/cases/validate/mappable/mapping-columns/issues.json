@@ -1,0 +1,60 @@
+[
+    {
+        "code": "missing_node_mapping_key",
+        "path": "/extensions/data_source_mappings/props/1/identifying_properties",
+        "details": {}
+    },
+    {
+        "code": "mixed_mapping_identification",
+        "path": "/extensions/data_source_mappings/load/3/identifying_properties",
+        "details": {
+            "style": "columns"
+        }
+    },
+    {
+        "code": "mixed_mapping_identification",
+        "path": "/extensions/data_source_mappings/load/4/from_node_identifier/0/node_property",
+        "details": {
+            "style": "columns"
+        }
+    },
+    {
+        "code": "mixed_mapping_identification",
+        "path": "/extensions/data_source_mappings/props/0/identifying_properties",
+        "details": {
+            "style": "columns"
+        }
+    },
+    {
+        "code": "unknown_mapping_column",
+        "path": "/extensions/data_source_mappings/load/0/identifying_columns/1",
+        "details": {
+            "table": "accounts",
+            "column": "nope"
+        }
+    },
+    {
+        "code": "unknown_mapping_column",
+        "path": "/extensions/data_source_mappings/load/1/from_node_identifier/0/relationship_column",
+        "details": {
+            "table": "transactions",
+            "column": "bad_from"
+        }
+    },
+    {
+        "code": "unknown_mapping_column",
+        "path": "/extensions/data_source_mappings/load/1/identifying_columns/0",
+        "details": {
+            "table": "transactions",
+            "column": "nope"
+        }
+    },
+    {
+        "code": "unknown_mapping_column",
+        "path": "/extensions/data_source_mappings/load/1/to_node_identifier/0/node_column",
+        "details": {
+            "table": "accounts",
+            "column": "bad"
+        }
+    }
+]

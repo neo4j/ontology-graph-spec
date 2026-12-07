@@ -9,6 +9,7 @@ spec-tests/
   cases/
     documents/<name>/              model.json, model.yaml and alternative forms such as shorthand.yaml
     validate/<set>/<name>/         input.json, input.yaml and expected issues.json
+    convert/<name>/                properties.json and columns.json, the same mappings identified both ways
   runners/
     kotlin/                        the reference, built against this project, regenerates expected files
     go/ java/ js/ rust/            each consuming a local build or a published version
@@ -38,12 +39,29 @@ optional other JSON/YAML files in the same directoy, representing the same model
 > The `sample-*` cases are the sample models shown in the UI. Each `shorthand.json` is a verbatim copy from the 
 > upx project. 
 
+> [!NOTE]
+> An alternative form may be written in an older spec version, which is migrated when decoded. The `shorthand.json`
+> files and `mapping-identifiers/legacy-1.2.0.*` cover the migration of mapping `key`, `from_node` and `to_node` to
+> `identifying_properties`, `from_node_identifier` and `to_node_identifier`.
+
 ### Validation
 
 Each case is formed of an input model and a list of expected validation issues (codes and paths only - not messages).
 
 **Tests assert:**
 * The input model is successfully parsed and validation returns the expected list of issues
+
+### Mapping conversion
+
+Each case holds the same model with its data source mappings identified by properties (`properties.json`) and by
+columns (`columns.json`).
+
+**Tests assert:**
+* Converting `properties.json` to column identification gives `columns.json`
+* Converting `columns.json` to property identification gives `properties.json`
+
+Conversion failures (an identifying property or column with no mapping, or an end node without exactly one node
+mapping in the set) are covered by each library's unit tests.
 
 ## Running
 

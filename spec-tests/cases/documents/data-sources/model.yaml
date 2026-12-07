@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
 version: "1"
 id: "data-sources"
 name: "Data Sources"
@@ -94,7 +94,7 @@ extensions:
           embedding: { column: "embedding" }
         mode: "CREATE"
         match_label: "Customer"
-        key: ["id"]
+        identifying_properties: ["id"]
         id: "customers"
         custom:
           file_filter:
@@ -107,26 +107,22 @@ extensions:
           id: { column: "order_id" }
           placedAt: { column: "placed_at" }
         mode: "CREATE"
-        key: ["id"]
+        identifying_properties: ["id"]
         depends_on: "customers"
         id: "orders"
       - type: "RELATIONSHIP"
         relationship: "placed"
         table: "orders"
-        from_node:
-          label: "Customer"
-          properties:
-            id: { column: "customer_id" }
-        to_node:
-          label: "Order"
-          properties:
-            id: { column: "order_id" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "customer_id" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "order_id" }
         match_label: "PLACED"
         properties:
           channel: { column: "channel" }
           reference: { column: "reference" }
         mode: "CREATE"
-        key: ["reference"]
+        identifying_properties: ["reference"]
         depends_on: "orders"
         id: "placed"
         custom:
@@ -148,13 +144,11 @@ extensions:
         table: "customers"
         properties:
           id: { column: "customer_id" }
-        key: ["id"]
+        identifying_properties: ["id"]
       - type: "RELATIONSHIP"
         relationship: "placed"
         table: "orders"
-        from_node:
-          properties:
-            id: { column: "customer_id" }
-        to_node:
-          properties:
-            id: { column: "order_id" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "customer_id" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "order_id" }

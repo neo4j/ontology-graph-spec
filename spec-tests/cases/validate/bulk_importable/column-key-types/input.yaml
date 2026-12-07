@@ -1,0 +1,31 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
+version: "1"
+id: "column-key-types"
+description: "Identifying columns whose supported types bulk import can't use as a key."
+nodes:
+  event:
+    labels:
+      identifier: "Event"
+    properties:
+      name: { type: "STRING" }
+extensions:
+  data_source_tables:
+    events:
+      source: "sql/postgres"
+      columns:
+        - name: "id"
+          type: "bigint"
+          supported: ["INTEGER", "STRING"]
+        - name: "happened"
+          type: "date"
+          supported: ["DATE"]
+        - name: "name"
+          type: "varchar"
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "event"
+        table: "events"
+        properties:
+          name: { column: "name" }
+        identifying_columns: ["id", "happened", "name"]

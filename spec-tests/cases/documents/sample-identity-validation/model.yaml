@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
 version: "1"
 id: "identity-validation"
 name: "Identity Validation"
@@ -317,7 +317,7 @@ extensions:
         properties:
           identityId: { column: "identityId" }
           sourceSystem: { column: "sourceSystem" }
-        key: ["identityId"]
+        identifying_properties: ["identityId"]
       - type: "NODE"
         node: "PersonName"
         table: "names.csv"
@@ -325,69 +325,53 @@ extensions:
           fullName: { column: "fullName" }
           firstName: { column: "firstName" }
           lastName: { column: "lastName" }
-        key: ["fullName"]
+        identifying_properties: ["fullName"]
       - type: "RELATIONSHIP"
         relationship: "hasName"
         table: "names.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "PersonName"
-          properties:
-            fullName: { column: "fullName" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "fullName", relationship_column: "fullName" }
       - type: "NODE"
         node: "Phone"
         table: "phones.csv"
         properties:
           phoneNumber: { column: "phoneNumber" }
-        key: ["phoneNumber"]
+        identifying_properties: ["phoneNumber"]
       - type: "RELATIONSHIP"
         relationship: "hasPhone"
         table: "phones.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "Phone"
-          properties:
-            phoneNumber: { column: "phoneNumber" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "phoneNumber", relationship_column: "phoneNumber" }
       - type: "NODE"
         node: "Email"
         table: "emails.csv"
         properties:
           email: { column: "email" }
-        key: ["email"]
+        identifying_properties: ["email"]
       - type: "RELATIONSHIP"
         relationship: "hasEmail"
         table: "emails.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "Email"
-          properties:
-            email: { column: "email" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "email", relationship_column: "email" }
       - type: "NODE"
         node: "SSN"
         table: "ssns.csv"
         properties:
           ssn: { column: "ssn" }
-        key: ["ssn"]
+        identifying_properties: ["ssn"]
       - type: "RELATIONSHIP"
         relationship: "hasSsn"
         table: "ssns.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "SSN"
-          properties:
-            ssn: { column: "ssn" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "ssn", relationship_column: "ssn" }
       - type: "NODE"
         node: "Address"
         table: "addresses.csv"
@@ -397,53 +381,41 @@ extensions:
           city: { column: "city" }
           state: { column: "state" }
           zipcode: { column: "zipcode" }
-        key: ["addressId"]
+        identifying_properties: ["addressId"]
       - type: "RELATIONSHIP"
         relationship: "hasAddress"
         table: "addresses.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "Address"
-          properties:
-            addressId: { column: "addressId" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "addressId", relationship_column: "addressId" }
       - type: "NODE"
         node: "DOB"
         table: "dobs.csv"
         properties:
           dateHash: { column: "dateHash" }
           dob: { column: "dob" }
-        key: ["dateHash"]
+        identifying_properties: ["dateHash"]
       - type: "RELATIONSHIP"
         relationship: "hasDob"
         table: "dobs.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "DOB"
-          properties:
-            dateHash: { column: "dateHash" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "dateHash", relationship_column: "dateHash" }
       - type: "NODE"
         node: "IPAddress"
         table: "ip_addresses.csv"
         properties:
           ip: { column: "ip" }
-        key: ["ip"]
+        identifying_properties: ["ip"]
       - type: "RELATIONSHIP"
         relationship: "hasIp"
         table: "ip_addresses.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "IPAddress"
-          properties:
-            ip: { column: "ip" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "ip", relationship_column: "ip" }
       - type: "NODE"
         node: "Location"
         table: "locations.csv"
@@ -451,15 +423,11 @@ extensions:
           locationId: { column: "locationId" }
           latitude: { column: "latitude" }
           longitude: { column: "longitude" }
-        key: ["locationId"]
+        identifying_properties: ["locationId"]
       - type: "RELATIONSHIP"
         relationship: "geocodedTo"
         table: "locations.csv"
-        from_node:
-          label: "Address"
-          properties:
-            addressId: { column: "addressId" }
-        to_node:
-          label: "Location"
-          properties:
-            locationId: { column: "locationId" }
+        from_node_identifier:
+          - { node_property: "addressId", relationship_column: "addressId" }
+        to_node_identifier:
+          - { node_property: "locationId", relationship_column: "locationId" }

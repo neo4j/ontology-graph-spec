@@ -1,5 +1,5 @@
 {
-    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
     "version": "1",
     "id": "patient-journey",
     "name": "Patient Journey",
@@ -633,7 +633,7 @@
                             "column": "birthDate"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -652,7 +652,7 @@
                             "column": "type"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -677,7 +677,7 @@
                             "column": "units"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -693,7 +693,7 @@
                             "column": "description"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "code"
                     ]
                 },
@@ -709,7 +709,7 @@
                             "column": "name"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "code"
                     ]
                 },
@@ -725,7 +725,7 @@
                             "column": "name"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -738,7 +738,7 @@
                             "column": "speciality"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "name"
                     ]
                 },
@@ -757,7 +757,7 @@
                             "column": "address"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -765,169 +765,137 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasEncounter",
                     "table": "encounters.csv",
-                    "from_node": {
-                        "label": "Patient",
-                        "properties": {
-                            "id": {
-                                "column": "patientId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "patientId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Encounter",
-                        "properties": {
-                            "id": {
-                                "column": "id"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "id"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "next",
                     "table": "encounters.csv",
-                    "from_node": {
-                        "label": "Encounter",
-                        "properties": {
-                            "id": {
-                                "column": "id"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "id"
                         }
-                    },
-                    "to_node": {
-                        "label": "Encounter",
-                        "properties": {
-                            "id": {
-                                "column": "nextEncounterId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "nextEncounterId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "hasObservation",
                     "table": "observations.csv",
-                    "from_node": {
-                        "label": "Encounter",
-                        "properties": {
-                            "id": {
-                                "column": "encounterId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "encounterId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Observation",
-                        "properties": {
-                            "id": {
-                                "column": "id"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "id"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "diagnosed",
                     "table": "conditions.csv",
-                    "from_node": {
-                        "label": "Encounter",
-                        "properties": {
-                            "id": {
-                                "column": "encounterId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "encounterId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Condition",
-                        "properties": {
-                            "code": {
-                                "column": "code"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "code",
+                            "relationship_column": "code"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "prescribed",
                     "table": "drugs.csv",
-                    "from_node": {
-                        "label": "Encounter",
-                        "properties": {
-                            "id": {
-                                "column": "encounterId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "encounterId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Drug",
-                        "properties": {
-                            "code": {
-                                "column": "code"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "code",
+                            "relationship_column": "code"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "attendedBy",
                     "table": "encounters.csv",
-                    "from_node": {
-                        "label": "Encounter",
-                        "properties": {
-                            "id": {
-                                "column": "id"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "id"
                         }
-                    },
-                    "to_node": {
-                        "label": "Provider",
-                        "properties": {
-                            "id": {
-                                "column": "providerId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "providerId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "hasSpeciality",
                     "table": "providers.csv",
-                    "from_node": {
-                        "label": "Provider",
-                        "properties": {
-                            "id": {
-                                "column": "id"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "id"
                         }
-                    },
-                    "to_node": {
-                        "label": "Speciality",
-                        "properties": {
-                            "name": {
-                                "column": "speciality"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "name",
+                            "relationship_column": "speciality"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "belongsTo",
                     "table": "providers.csv",
-                    "from_node": {
-                        "label": "Provider",
-                        "properties": {
-                            "id": {
-                                "column": "id"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "id"
                         }
-                    },
-                    "to_node": {
-                        "label": "Organisation",
-                        "properties": {
-                            "id": {
-                                "column": "organisationId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "organisationId"
                         }
-                    }
+                    ]
                 }
             ]
         }

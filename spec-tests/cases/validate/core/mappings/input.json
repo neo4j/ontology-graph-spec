@@ -1,5 +1,5 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
   "version": "1",
   "id": "mappings",
   "description": "Mappings with duplicate or invalid keys and supported types.",
@@ -17,24 +17,20 @@
           "node": "person",
           "table": "people",
           "properties": { "id": { "column": "id" } },
-          "key": ["id", "id"]
+          "identifying_properties": ["id", "id"]
         },
         {
           "type": "RELATIONSHIP",
           "relationship": "knows",
           "table": "friendships",
-          "from_node": {},
-          "to_node": {},
           "properties": { "since": { "column": "since" } },
-          "key": ["since", "since"]
+          "identifying_properties": ["since", "since"]
         },
         {
           "type": "RELATIONSHIP",
           "relationship": "knows",
           "table": "friendships",
-          "from_node": {},
-          "to_node": {},
-          "key": ["weight"]
+          "identifying_properties": ["weight"]
         }
       ]
     }

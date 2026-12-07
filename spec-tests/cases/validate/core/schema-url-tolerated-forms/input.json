@@ -1,5 +1,5 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/",
   "version": "1",
   "id": "schema-url-tolerated-forms",
   "description": "A released schema url with a trailing slash and no schema.json, which is accepted."

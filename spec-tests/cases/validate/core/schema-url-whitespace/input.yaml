@@ -1,4 +1,4 @@
-schema: "  https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json  "
+schema: "  https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json  "
 version: "1"
 id: "schema-url-whitespace"
 description: "A released schema url with surrounding whitespace, which is rejected."

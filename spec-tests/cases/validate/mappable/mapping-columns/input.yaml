@@ -1,0 +1,70 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
+version: "1"
+id: "mapping-columns"
+description: "Identifying columns missing from their tables and mappings mixing column and property identification."
+nodes:
+  account:
+    properties:
+      email: { type: "STRING" }
+relationships:
+  transaction:
+    type: "TRANSACTION"
+    from: { node: "account" }
+    to: { node: "account" }
+extensions:
+  data_source_tables:
+    accounts:
+      source: "local"
+      columns:
+        - name: "id"
+        - name: "email"
+    transactions:
+      source: "local"
+      columns:
+        - name: "id"
+        - name: "from_id"
+        - name: "to_id"
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "account"
+        table: "accounts"
+        properties:
+          email: { column: "email" }
+        identifying_columns: ["id", "nope"]
+      - type: "RELATIONSHIP"
+        relationship: "transaction"
+        table: "transactions"
+        from_node_identifier:
+          - { node_column: "id", relationship_column: "bad_from" }
+        to_node_identifier:
+          - { node_column: "bad", relationship_column: "to_id" }
+        identifying_columns: ["nope"]
+      - type: "NODE"
+        node: "account"
+        table: "undeclared"
+        properties: {}
+        identifying_columns: ["anything"]
+      - type: "NODE"
+        node: "account"
+        table: "accounts"
+        properties:
+          email: { column: "email" }
+        identifying_properties: ["email"]
+        identifying_columns: ["id"]
+      - type: "RELATIONSHIP"
+        relationship: "transaction"
+        table: "transactions"
+        from_node_identifier:
+          - { node_property: "email", relationship_column: "from_id" }
+    props:
+      - type: "NODE"
+        node: "account"
+        table: "accounts"
+        properties:
+          email: { column: "email" }
+        identifying_properties: ["email"]
+      - type: "NODE"
+        node: "account"
+        table: "accounts"
+        properties: {}

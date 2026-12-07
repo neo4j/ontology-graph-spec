@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
 version: "1"
 id: "configurable-bom"
 name: "Configurable Bill of Materials"
@@ -278,7 +278,7 @@ extensions:
         properties:
           productId: { column: "productId" }
           description: { column: "description" }
-        key: ["productId"]
+        identifying_properties: ["productId"]
       - type: "NODE"
         node: "Assembly"
         table: "assemblies.csv"
@@ -286,7 +286,7 @@ extensions:
           assemblyId: { column: "assemblyId" }
           description: { column: "description" }
           wheelSize: { column: "wheelSize" }
-        key: ["assemblyId"]
+        identifying_properties: ["assemblyId"]
       - type: "NODE"
         node: "ConfigGroup"
         table: "config_groups.csv"
@@ -295,7 +295,7 @@ extensions:
           category: { column: "category" }
           optionProperty: { column: "optionProperty" }
           description: { column: "description" }
-        key: ["configGroupId"]
+        identifying_properties: ["configGroupId"]
       - type: "NODE"
         node: "Part"
         table: "parts.csv"
@@ -309,81 +309,57 @@ extensions:
           gearSystem: { column: "gearSystem" }
           color: { column: "color" }
           brakeType: { column: "brakeType" }
-        key: ["partId"]
+        identifying_properties: ["partId"]
       - type: "RELATIONSHIP"
         relationship: "productRequiresAssembly"
         table: "product_requires_assembly.csv"
-        from_node:
-          label: "Product"
-          properties:
-            productId: { column: "productId" }
-        to_node:
-          label: "Assembly"
-          properties:
-            assemblyId: { column: "assemblyId" }
+        from_node_identifier:
+          - { node_property: "productId", relationship_column: "productId" }
+        to_node_identifier:
+          - { node_property: "assemblyId", relationship_column: "assemblyId" }
         properties:
           qty: { column: "qty" }
           note: { column: "note" }
       - type: "RELATIONSHIP"
         relationship: "productRequiresConfigGroup"
         table: "product_requires_config_group.csv"
-        from_node:
-          label: "Product"
-          properties:
-            productId: { column: "productId" }
-        to_node:
-          label: "ConfigGroup"
-          properties:
-            configGroupId: { column: "configGroupId" }
+        from_node_identifier:
+          - { node_property: "productId", relationship_column: "productId" }
+        to_node_identifier:
+          - { node_property: "configGroupId", relationship_column: "configGroupId" }
         properties:
           qty: { column: "qty" }
           note: { column: "note" }
       - type: "RELATIONSHIP"
         relationship: "assemblyRequiresConfigGroup"
         table: "assembly_requires_config_group.csv"
-        from_node:
-          label: "Assembly"
-          properties:
-            assemblyId: { column: "assemblyId" }
-        to_node:
-          label: "ConfigGroup"
-          properties:
-            configGroupId: { column: "configGroupId" }
+        from_node_identifier:
+          - { node_property: "assemblyId", relationship_column: "assemblyId" }
+        to_node_identifier:
+          - { node_property: "configGroupId", relationship_column: "configGroupId" }
         properties:
           qty: { column: "qty" }
           note: { column: "note" }
       - type: "RELATIONSHIP"
         relationship: "assemblyHasPart"
         table: "assembly_has_part.csv"
-        from_node:
-          label: "Assembly"
-          properties:
-            assemblyId: { column: "assemblyId" }
-        to_node:
-          label: "Part"
-          properties:
-            partId: { column: "partId" }
+        from_node_identifier:
+          - { node_property: "assemblyId", relationship_column: "assemblyId" }
+        to_node_identifier:
+          - { node_property: "partId", relationship_column: "partId" }
         properties:
           qty: { column: "qty" }
       - type: "RELATIONSHIP"
         relationship: "configGroupHasOptionPart"
         table: "config_group_has_option_part.csv"
-        from_node:
-          label: "ConfigGroup"
-          properties:
-            configGroupId: { column: "configGroupId" }
-        to_node:
-          label: "Part"
-          properties:
-            partId: { column: "partId" }
+        from_node_identifier:
+          - { node_property: "configGroupId", relationship_column: "configGroupId" }
+        to_node_identifier:
+          - { node_property: "partId", relationship_column: "partId" }
       - type: "RELATIONSHIP"
         relationship: "configGroupHasOptionAssembly"
         table: "config_group_has_option_assembly.csv"
-        from_node:
-          label: "ConfigGroup"
-          properties:
-            configGroupId: { column: "configGroupId" }
-        to_node:
-          label: "Assembly"
-          properties:
-            assemblyId: { column: "assemblyId" }
+        from_node_identifier:
+          - { node_property: "configGroupId", relationship_column: "configGroupId" }
+        to_node_identifier:
+          - { node_property: "assemblyId", relationship_column: "assemblyId" }
