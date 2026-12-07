@@ -23,6 +23,7 @@ import java.util.stream.Stream;
 import org.neo4j.spec.graph.validate.length.StringLength;
 import org.neo4j.spec.graph.validate.mapping.MappingColumns;
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies;
+import org.neo4j.spec.graph.validate.mapping.MappingIdentification;
 import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier;
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate;
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage;
@@ -132,6 +133,7 @@ public final class Validations {
             NodeMappingKey.INSTANCE,
             MappingDependencies.INSTANCE,
             MappingColumns.INSTANCE,
+            MappingIdentification.INSTANCE,
             TableColumnEmptyName.INSTANCE,
             TableColumnDuplicateName.INSTANCE,
             TableColumnType.INSTANCE);

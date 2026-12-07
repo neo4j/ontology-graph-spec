@@ -595,6 +595,49 @@ fn mapping_columns() {
 }
 
 #[test]
+fn mapping_identification() {
+    let mappable = ValidationSet::mappable();
+    let relationship = |identifier: &str| {
+        format!(
+            r#"{{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels", "from_node_identifier": [{identifier}] }}"#
+        )
+    };
+    let column = relationship(r#"{ "node_column": "id", "relationship_column": "from_id" }"#);
+    assert_eq!(
+        run_validators(
+            &mapping_model(&format!("{COLUMN_NODE_MAPPING}, {column}")),
+            &mappable
+        ),
+        []
+    );
+
+    let node = r#"{ "type": "NODE", "node": "a", "table": "nodes", "properties": { "id": { "column": "id" } },
+        "identifying_properties": ["id"], "identifying_columns": ["id"] }"#;
+    let issues = run_validators(&mapping_model(&format!("{node}, {column}")), &mappable);
+    assert_eq!(
+        codes_and_paths(&issues),
+        [
+            (
+                "mixed_mapping_identification",
+                "/extensions/data_source_mappings/load/0/identifying_columns"
+            ),
+            (
+                "mixed_mapping_identification",
+                "/extensions/data_source_mappings/load/1/from_node_identifier/0/node_column"
+            ),
+        ]
+        .map(|(code, path)| (code.to_owned(), path.to_owned()))
+    );
+    let details: std::collections::BTreeMap<String, String> =
+        [("style".to_owned(), "properties".to_owned())].into();
+    assert_eq!(issues[0].details, details);
+    assert_eq!(
+        issues[0].message,
+        "Mappings are identified by properties, so this one can't be identified by columns"
+    );
+}
+
+#[test]
 fn mapping_node_identifier() {
     let core = ValidationSet::core();
     let relationship = |from: &str| {
