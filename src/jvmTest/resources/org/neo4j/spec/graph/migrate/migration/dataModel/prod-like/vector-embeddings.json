@@ -54,12 +54,7 @@
           "options": {
             "type": "VECTOR",
             "vector.default_search_expansion_factor": null,
-            "vector.dimensions": 123,
-            "vector.hnsw.ef_construction": 100,
-            "vector.hnsw.m": 16,
-            "vector.quantization.enabled": true,
-            "vector.quantization.type": "scalar",
-            "vector.similarity_function": "euclidean"
+            "vector.quantization.type": "scalar"
           }
         }
       ]
@@ -70,6 +65,16 @@
       {
         "node": { "$ref": "#n:0" },
         "keyProperties": [{ "$ref": "#p:0_0" }]
+      }
+    ],
+    "vectorIndexConfigurations": [
+      {
+        "index": { "$ref": "#i:0" },
+        "dimensions": 123,
+        "similarityFunction": "euclidean",
+        "quantizationEnabled": true,
+        "hnswM": 16,
+        "hnswEfConstruction": 100
       }
     ]
   },
