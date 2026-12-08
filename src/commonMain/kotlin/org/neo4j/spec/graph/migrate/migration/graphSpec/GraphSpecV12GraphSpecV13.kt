@@ -28,7 +28,7 @@ import org.neo4j.spec.graph.model.Version
  * `from_node` and `to_node` of relationship mappings to `from_node_identifier` and `to_node_identifier`, one identifier
  * per property. The `label` of a target mapping was never used and is dropped.
  */
-class GraphSpecV1_2GraphSpecV1_3 :
+class GraphSpecV12GraphSpecV13 :
     Migration(fromType = Type.GRAPH_SPEC, from = Version.V1_2, toType = Type.GRAPH_SPEC, to = Version.V1_3) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {

@@ -31,7 +31,7 @@ import org.neo4j.spec.graph.migrate.migration.dataModel.DataModelWrapMigration
 import org.neo4j.spec.graph.migrate.migration.dataModel.GraphSpecDataModelV3Migration
 import org.neo4j.spec.graph.migrate.migration.dataModel.GraphSpecDataModelWrappedMigration
 import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecNoOpMigration
-import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV1_2GraphSpecV1_3
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV12GraphSpecV13
 import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
@@ -117,7 +117,7 @@ fun defaultConfig(format: Format): GraphSpecConfig {
     builder.migrate(DataModelWrapMigration())
     builder.migrate(GraphSpecNoOpMigration(Version.V1, Version.V1_1))
     builder.migrate(GraphSpecNoOpMigration(Version.V1_1, Version.V1_2))
-    builder.migrate(GraphSpecV1_2GraphSpecV1_3())
+    builder.migrate(GraphSpecV12GraphSpecV13())
     return builder.build()
 }
 
