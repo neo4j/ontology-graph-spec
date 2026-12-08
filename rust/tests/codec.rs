@@ -535,3 +535,24 @@ fn target_mappings_are_kept_in_1_3_0_documents() {
     let rels = relationship_mappings(&model);
     assert!(rels[0].from_node.is_some() && rels[0].from_node_identifier.is_empty());
 }
+
+#[test]
+fn target_mapping_property_without_a_column_fails_to_migrate() {
+    let document = |extra: &str| {
+        format!(
+            r#"{{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","extensions":{{"data_source_mappings":{{"load":[{{"type":"RELATIONSHIP","relationship":"knows","table":"t","from_node":{{"properties":{{"id":{{}}}}}}{extra}}}]}}}}}}"#
+        )
+    };
+    for extra in [
+        "",
+        r#","from_node_identifier":[{"node_property":"id","relationship_column":"a"}]"#,
+    ] {
+        let error = GraphSpec::decode(&document(extra)).unwrap_err().to_string();
+        assert!(
+            error.contains(
+                "Missing required literal at /extensions/data_source_mappings/load/0/from_node/properties/id/column"
+            ),
+            "{error}"
+        );
+    }
+}

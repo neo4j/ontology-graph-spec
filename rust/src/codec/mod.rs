@@ -219,37 +219,54 @@ enum MigrateError {
 fn migrated_model(mut value: serde_json::Value) -> Result<GraphModel, MigrateError> {
     if let Some(schema) = value.get("schema").and_then(serde_json::Value::as_str) {
         let version = schema_version(schema).map_err(MigrateError::Unsupported)?;
-        migrate_value(&mut value, &version);
+        migrate_value(&mut value, &version).map_err(MigrateError::Model)?;
     }
     serde_json::from_value(value).map_err(MigrateError::Model)
 }
 
 /// Rewrites a document value from `version` to the latest version, applying the migrations of
-/// every step in between. The schema url is re-stamped separately, see [`expand`].
-fn migrate_value(value: &mut serde_json::Value, version: &str) {
+/// every step in between. The schema url is re-stamped separately, see [`expand`]. An error when
+/// a deprecated target mapping property has no `column` to move.
+fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), serde_json::Error> {
     if version == V1 || version == V1_1 || version == V1_2 {
         // 1.2.0 -> 1.3.0: the deprecated mapping `key` moves to `identifying_properties`.
-        for mapping in mappings_mut(value) {
+        for (base, mapping) in mappings_mut(value) {
             migrate_mapping_key(mapping);
-            migrate_target_mapping(mapping, "from_node", "from_node_identifier");
-            migrate_target_mapping(mapping, "to_node", "to_node_identifier");
+            migrate_target_mapping(mapping, "from_node", "from_node_identifier", &base)?;
+            migrate_target_mapping(mapping, "to_node", "to_node_identifier", &base)?;
         }
     }
+    Ok(())
 }
 
-/// Every mapping object in every list of the document's `extensions.data_source_mappings`.
+/// Every mapping object in every list of the document's `extensions.data_source_mappings`, with
+/// its JSON pointer.
 fn mappings_mut(
     value: &mut serde_json::Value,
-) -> impl Iterator<Item = &mut serde_json::Map<String, serde_json::Value>> {
+) -> impl Iterator<Item = (String, &mut serde_json::Map<String, serde_json::Value>)> {
     value
         .get_mut("extensions")
         .and_then(|extensions| extensions.get_mut("data_source_mappings"))
         .and_then(serde_json::Value::as_object_mut)
         .into_iter()
-        .flat_map(|sets| sets.values_mut())
-        .filter_map(serde_json::Value::as_array_mut)
-        .flat_map(|list| list.iter_mut())
-        .filter_map(serde_json::Value::as_object_mut)
+        .flat_map(|sets| sets.iter_mut())
+        .filter_map(|(list_id, list)| Some((list_id, list.as_array_mut()?)))
+        .flat_map(|(list_id, list)| {
+            list.iter_mut().enumerate().map(move |(index, mapping)| {
+                (
+                    format!(
+                        "/extensions/data_source_mappings/{}/{index}",
+                        escape_pointer(list_id)
+                    ),
+                    mapping,
+                )
+            })
+        })
+        .filter_map(|(base, mapping)| Some((base, mapping.as_object_mut()?)))
+}
+
+fn escape_pointer(segment: &str) -> String {
+    segment.replace('~', "~0").replace('/', "~1")
 }
 
 /// Removes the deprecated `key` of a node or relationship mapping, moving a non-empty one to
@@ -274,36 +291,58 @@ fn migrate_mapping_key(mapping: &mut serde_json::Map<String, serde_json::Value>)
 /// Removes the deprecated `from_node` or `to_node` target mapping of a relationship mapping,
 /// moving its properties to identifiers: one per property, in document order, with the label
 /// dropped. Nothing moves when the identifiers are already set or the target has no properties.
+/// An error when a property has no `column`, even when the identifiers are already set.
 fn migrate_target_mapping(
     mapping: &mut serde_json::Map<String, serde_json::Value>,
     target: &str,
     identifiers: &str,
-) {
+    base: &str,
+) -> Result<(), serde_json::Error> {
     if mapping.get("type").and_then(serde_json::Value::as_str) != Some("RELATIONSHIP") {
-        return;
+        return Ok(());
     }
     let Some(target_mapping) = mapping.remove(target) else {
-        return;
+        return Ok(());
     };
-    if mapping.contains_key(identifiers) {
-        return;
-    }
-    let entries: Vec<serde_json::Value> = target_mapping
+    let mut entries = Vec::new();
+    for (property, mapped) in target_mapping
         .get("properties")
         .and_then(serde_json::Value::as_object)
         .into_iter()
         .flatten()
-        .filter_map(|(property, mapped)| {
-            let column = mapped.get("column")?.as_str()?;
-            let mut entry = serde_json::Map::new();
-            entry.insert("node_property".to_owned(), property.clone().into());
-            entry.insert("relationship_column".to_owned(), column.into());
-            Some(serde_json::Value::Object(entry))
-        })
-        .collect();
-    if !entries.is_empty() {
+    {
+        let Some(mapped) = mapped.as_object() else {
+            continue;
+        };
+        let path = format!(
+            "{base}/{target}/properties/{}/column",
+            escape_pointer(property)
+        );
+        let column = match mapped.get("column") {
+            None | Some(serde_json::Value::Null) => {
+                return Err(serde::de::Error::custom(format!(
+                    "Missing required literal at {path}"
+                )));
+            }
+            Some(serde_json::Value::String(column)) => column.clone(),
+            Some(column @ (serde_json::Value::Number(_) | serde_json::Value::Bool(_))) => {
+                column.to_string()
+            }
+            Some(_) => {
+                return Err(serde::de::Error::custom(format!(
+                    "Expected literal, found invalid type at {path}"
+                )));
+            }
+        };
+        let mut entry = serde_json::Map::new();
+        entry.insert("node_property".to_owned(), property.clone().into());
+        entry.insert("relationship_column".to_owned(), column.into());
+        entries.push(serde_json::Value::Object(entry));
+    }
+    if !entries.is_empty() && !mapping.contains_key(identifiers) {
         mapping.insert(identifiers.to_owned(), serde_json::Value::Array(entries));
     }
+    Ok(())
 }
 
 /// Brings a decoded model to the model the library works with: documents from older released
