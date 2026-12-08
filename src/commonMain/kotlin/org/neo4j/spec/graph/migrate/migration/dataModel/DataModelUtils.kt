@@ -39,6 +39,8 @@ internal fun SchemaMap.id() = string("\$id")
 
 internal fun refOf(id: String) = schemaMapOf("\$ref" to "#${id.removePrefix("#")}")
 
+internal fun ownerPrefix(entityType: String, ownerId: String) = "$entityType:$ownerId/"
+
 internal fun dataModelConstraintTypeFrom(word: String): ConstraintType? = when (word) {
     "uniqueness" -> UNIQUE
     "propertyExistence" -> EXISTS
