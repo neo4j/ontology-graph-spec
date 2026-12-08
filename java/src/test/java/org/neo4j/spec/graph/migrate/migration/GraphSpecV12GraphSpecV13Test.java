@@ -29,7 +29,7 @@ import org.neo4j.spec.graph.model.extension.mapping.NodeMapping;
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping;
 
 @SuppressWarnings("deprecation")
-class MappingIdentifierMigrationTest {
+class GraphSpecV12GraphSpecV13Test {
     private static final String INPUT = """
             {
               "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",

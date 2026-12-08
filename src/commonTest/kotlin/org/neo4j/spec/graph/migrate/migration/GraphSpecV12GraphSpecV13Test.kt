@@ -24,7 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class MappingIdentifierMigrationTest {
+class GraphSpecV12GraphSpecV13Test {
 
     private val input = """
         {
