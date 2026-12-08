@@ -21,6 +21,11 @@ TIP: The xref:libraries:validation.adoc[libraries] check these rules when they v
 * The `node_property` of an entry in a relationship mapping's `from_node_identifier` or `to_node_identifier` must be the
 id of a property of the relationship's `from` or `to` node.
 
+== Mappings
+
+* Every mapping of a node or relationship must have the same `identifying_properties` and `identifying_columns` as its
+first mapping, ignoring order.
+
 == Identifier mappings
 
 * An entry of a relationship mapping's `from_node_identifier` or `to_node_identifier` must set exactly one of

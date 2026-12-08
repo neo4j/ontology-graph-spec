@@ -25,6 +25,7 @@ import org.neo4j.spec.graph.validate.mapping.MappingColumns;
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies;
 import org.neo4j.spec.graph.validate.mapping.MappingDeprecatedFields;
 import org.neo4j.spec.graph.validate.mapping.MappingIdentification;
+import org.neo4j.spec.graph.validate.mapping.MappingIdentifyingConsistency;
 import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier;
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate;
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage;
@@ -135,6 +136,7 @@ public final class Validations {
             MappingDependencies.INSTANCE,
             MappingColumns.INSTANCE,
             MappingIdentification.INSTANCE,
+            MappingIdentifyingConsistency.INSTANCE,
             MappingDeprecatedFields.INSTANCE,
             TableColumnEmptyName.INSTANCE,
             TableColumnDuplicateName.INSTANCE,

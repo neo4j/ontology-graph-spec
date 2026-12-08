@@ -1,0 +1,23 @@
+[
+    {
+        "code": "inconsistent_node_mapping_key",
+        "path": "/extensions/data_source_mappings/load/1/identifying_columns",
+        "details": {
+            "node": "person"
+        }
+    },
+    {
+        "code": "inconsistent_node_mapping_key",
+        "path": "/extensions/data_source_mappings/load/2/identifying_columns",
+        "details": {
+            "node": "person"
+        }
+    },
+    {
+        "code": "inconsistent_relationship_mapping_key",
+        "path": "/extensions/data_source_mappings/load/4/identifying_columns",
+        "details": {
+            "relationship": "knows"
+        }
+    }
+]

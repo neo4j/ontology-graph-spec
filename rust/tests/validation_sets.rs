@@ -680,6 +680,67 @@ fn mapping_deprecated_fields() {
 }
 
 #[test]
+fn mapping_identifying_consistency() {
+    let mappable = ValidationSet::mappable();
+    let node = |table: &str, identifying: &str| {
+        format!(
+            r#"{{ "type": "NODE", "node": "a", "table": "{table}", "properties": {{}}, {identifying} }}"#
+        )
+    };
+    let same = format!(
+        "{}, {}",
+        node("nodes", r#""identifying_columns": ["id", "x"]"#),
+        node("nodes", r#""identifying_columns": ["x", "id"]"#)
+    );
+    let consistent: Vec<_> = run_validators(&mapping_model(&same), &mappable)
+        .into_iter()
+        .filter(|issue| issue.code.starts_with("inconsistent_"))
+        .collect();
+    assert_eq!(consistent, []);
+
+    let differing = format!(
+        "{}, {}, {}",
+        node("nodes", r#""identifying_columns": ["id"]"#),
+        node("nodes", r#""identifying_columns": ["x"]"#),
+        node("nodes", r#""identifying_properties": ["id"]"#),
+    );
+    let relationships = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels", "identifying_properties": ["w"] },
+        { "type": "RELATIONSHIP", "relationship": "r", "table": "rels" }"#;
+    let issues: Vec<_> = run_validators(
+        &mapping_model(&format!("{differing}, {relationships}")),
+        &mappable,
+    )
+    .into_iter()
+    .filter(|issue| issue.code.starts_with("inconsistent_"))
+    .collect();
+    assert_eq!(
+        codes_and_paths(&issues),
+        [
+            (
+                "inconsistent_node_mapping_key",
+                "/extensions/data_source_mappings/load/1/identifying_columns"
+            ),
+            (
+                "inconsistent_node_mapping_key",
+                "/extensions/data_source_mappings/load/2/identifying_properties"
+            ),
+            (
+                "inconsistent_node_mapping_key",
+                "/extensions/data_source_mappings/load/2/identifying_columns"
+            ),
+            (
+                "inconsistent_relationship_mapping_key",
+                "/extensions/data_source_mappings/load/4/identifying_properties"
+            ),
+        ]
+        .map(|(code, path)| (code.to_owned(), path.to_owned()))
+    );
+    let details: std::collections::BTreeMap<String, String> =
+        [("node".to_owned(), "a".to_owned())].into();
+    assert_eq!(issues[0].details, details);
+}
+
+#[test]
 fn mapping_node_identifier() {
     let core = ValidationSet::core();
     let relationship = |from: &str| {
