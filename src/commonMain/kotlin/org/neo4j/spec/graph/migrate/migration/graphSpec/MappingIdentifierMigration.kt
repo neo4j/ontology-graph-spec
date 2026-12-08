@@ -14,7 +14,7 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.neo4j.spec.graph.migrate.migration
+package org.neo4j.spec.graph.migrate.migration.graphSpec
 
 import org.neo4j.spec.graph.codec.schema.SchemaList
 import org.neo4j.spec.graph.codec.schema.SchemaMap

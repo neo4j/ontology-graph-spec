@@ -24,8 +24,8 @@ import org.neo4j.spec.graph.codec.format.JsonFormat
 import org.neo4j.spec.graph.codec.format.YamlFormat
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.migrate.MigrationPath
-import org.neo4j.spec.graph.migrate.migration.GraphSpecNoOpMigration
-import org.neo4j.spec.graph.migrate.migration.MappingIdentifierMigration
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecNoOpMigration
+import org.neo4j.spec.graph.migrate.migration.graphSpec.MappingIdentifierMigration
 import org.neo4j.spec.graph.migrate.migration.dataModel.DataModelUnwrapMigration
 import org.neo4j.spec.graph.migrate.migration.dataModel.DataModelV2V3Migration
 import org.neo4j.spec.graph.migrate.migration.dataModel.DataModelV3GraphSpecMigration
