@@ -40,6 +40,7 @@ pub(crate) mod index_or_constraint;
 pub(crate) mod length;
 pub(crate) mod mapping;
 pub(crate) mod mapping_columns;
+pub(crate) mod mapping_deprecated_fields;
 pub(crate) mod mapping_identification;
 pub(crate) mod mapping_node_identifier;
 pub(crate) mod node;
@@ -268,9 +269,9 @@ impl ValidationSet {
 
     /// Node mappings have identifying properties or columns, identifying and node identifier
     /// columns are in their tables, mappings identify by properties or by columns but not both,
-    /// mapping ids are unique and dependencies resolve without
-    /// cycles, and data source table columns have a unique name and, outside local tables, a
-    /// type.
+    /// deprecated mapping fields aren't set, mapping ids are unique and dependencies resolve
+    /// without cycles, and data source table columns have a unique name and, outside local
+    /// tables, a type.
     #[must_use]
     pub fn mappable() -> ValidationSet {
         ValidationSet {
@@ -279,6 +280,7 @@ impl ValidationSet {
                 Arc::new(mapping::MappingDependencies),
                 Arc::new(mapping_columns::MappingColumns),
                 Arc::new(mapping_identification::MappingIdentification),
+                Arc::new(mapping_deprecated_fields::MappingDeprecatedFields),
                 Arc::new(table::TableColumnEmptyName),
                 Arc::new(table::TableColumnDuplicateName),
                 Arc::new(table::TableColumnType),

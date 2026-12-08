@@ -36,7 +36,7 @@ try {
 Reading a `graph_spec` document written in 1.2.0 or earlier moves the `key` of each node and relationship mapping to
 `identifying_properties`, and the `from_node` and `to_node` of each relationship mapping to `from_node_identifier` and
 `to_node_identifier`, dropping their unused `label`. A 1.3.0 document that still sets the deprecated fields is read as
-it is.
+it is, and the xref:libraries:validation.adoc[Mappable] validations report each one as `deprecated_mapping_field`.
 
 The data model only identifies nodes and relationships by properties, so a model whose mappings use
 `identifying_columns` can't be migrated to it until its mappings are converted to property identification.

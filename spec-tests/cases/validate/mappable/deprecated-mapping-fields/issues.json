@@ -1,0 +1,34 @@
+[
+    {
+        "code": "deprecated_mapping_field",
+        "path": "/extensions/data_source_mappings/load/0/key",
+        "details": {
+            "field": "key",
+            "replacement": "identifying_properties"
+        }
+    },
+    {
+        "code": "deprecated_mapping_field",
+        "path": "/extensions/data_source_mappings/load/1/from_node",
+        "details": {
+            "field": "from_node",
+            "replacement": "from_node_identifier"
+        }
+    },
+    {
+        "code": "deprecated_mapping_field",
+        "path": "/extensions/data_source_mappings/load/1/key",
+        "details": {
+            "field": "key",
+            "replacement": "identifying_properties"
+        }
+    },
+    {
+        "code": "deprecated_mapping_field",
+        "path": "/extensions/data_source_mappings/load/1/to_node",
+        "details": {
+            "field": "to_node",
+            "replacement": "to_node_identifier"
+        }
+    }
+]

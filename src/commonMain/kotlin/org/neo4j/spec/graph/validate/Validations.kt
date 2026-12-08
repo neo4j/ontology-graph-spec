@@ -19,6 +19,7 @@ package org.neo4j.spec.graph.validate
 import org.neo4j.spec.graph.validate.length.StringLength
 import org.neo4j.spec.graph.validate.mapping.MappingColumns
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies
+import org.neo4j.spec.graph.validate.mapping.MappingDeprecatedFields
 import org.neo4j.spec.graph.validate.mapping.MappingIdentification
 import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate
@@ -149,8 +150,9 @@ class Validations {
         )
 
         // Node mappings have identifying properties or columns, all mappings use only one of the two, identifying and
-        // node identifier columns are in their tables, mapping ids are unique and dependencies resolve without cycles, and data source table columns have
-        // a unique name and, outside local tables, a type.
+        // node identifier columns are in their tables, deprecated mapping fields aren't set, mapping ids are unique and
+        // dependencies resolve without cycles, and data source table columns have a unique name and, outside local
+        // tables, a type.
         @JsStatic
         @JvmStatic
         val mappable: List<Validation> = listOf(
@@ -158,6 +160,7 @@ class Validations {
             MappingDependencies,
             MappingColumns,
             MappingIdentification,
+            MappingDeprecatedFields,
             TableColumnEmptyName,
             TableColumnDuplicateName,
             TableColumnType

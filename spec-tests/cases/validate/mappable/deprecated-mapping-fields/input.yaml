@@ -1,0 +1,54 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
+version: "1"
+id: "deprecated-mapping-fields"
+description: "Deprecated mapping fields set on a current version document, which aren't migrated."
+nodes:
+  account:
+    properties:
+      id: { type: "STRING" }
+relationships:
+  transaction:
+    type: "TRANSACTION"
+    from: { node: "account" }
+    to: { node: "account" }
+    properties:
+      reference: { type: "STRING" }
+extensions:
+  data_source_tables:
+    accounts:
+      source: "local"
+      columns:
+        - name: "id"
+    transactions:
+      source: "local"
+      columns:
+        - name: "reference"
+        - name: "from_id"
+        - name: "to_id"
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "account"
+        table: "accounts"
+        properties:
+          id: { column: "id" }
+        identifying_properties: ["id"]
+        key: ["id"]
+      - type: "RELATIONSHIP"
+        relationship: "transaction"
+        table: "transactions"
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "from_id" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "to_id" }
+        properties:
+          reference: { column: "reference" }
+        identifying_properties: ["reference"]
+        from_node:
+          label: "account"
+          properties:
+            id: { column: "from_id" }
+        to_node:
+          properties:
+            id: { column: "to_id" }
+        key: ["reference"]

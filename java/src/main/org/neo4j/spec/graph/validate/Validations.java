@@ -23,6 +23,7 @@ import java.util.stream.Stream;
 import org.neo4j.spec.graph.validate.length.StringLength;
 import org.neo4j.spec.graph.validate.mapping.MappingColumns;
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies;
+import org.neo4j.spec.graph.validate.mapping.MappingDeprecatedFields;
 import org.neo4j.spec.graph.validate.mapping.MappingIdentification;
 import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier;
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate;
@@ -134,6 +135,7 @@ public final class Validations {
             MappingDependencies.INSTANCE,
             MappingColumns.INSTANCE,
             MappingIdentification.INSTANCE,
+            MappingDeprecatedFields.INSTANCE,
             TableColumnEmptyName.INSTANCE,
             TableColumnDuplicateName.INSTANCE,
             TableColumnType.INSTANCE);
