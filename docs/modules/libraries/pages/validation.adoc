@@ -18,7 +18,8 @@ node, and a type and `from` and `to` nodes set on every relationship.
 and unique, constraints aren't duplicated and definitions don't conflict.
 | Mappable | Checking a model's data source mappings can be used to import data, so every node mapping has identifying
 properties or columns, all mappings identify by properties or all by columns, every mapping of a node or relationship
-has the same identifying properties or columns, the deprecated `key`, `from_node` and `to_node` aren't set, mappings and
+has the same identifying properties or columns, every relationship mapping identifies both end nodes by one of their
+keys with column types the node's properties accept, the deprecated `key`, `from_node` and `to_node` aren't set, mappings and
 table columns are complete, and the columns a mapping identifies by are columns of its tables.
 | Well Constrained | Reviewing a model's design against recommended practice, such as every node having properties and a
 constraint.

@@ -270,7 +270,9 @@ impl ValidationSet {
 
     /// Node mappings have identifying properties or columns, identifying and node identifier
     /// columns are in their tables, mappings identify by properties or by columns but not both,
-    /// every mapping of a node or relationship has the same identifying fields, deprecated mapping fields aren't set, mapping ids are unique and dependencies resolve
+    /// every mapping of a node or relationship has the same identifying fields, relationship
+    /// mappings identify both end nodes by one of their keys with compatible column types,
+    /// deprecated mapping fields aren't set, mapping ids are unique and dependencies resolve
     /// without cycles, and data source table columns have a unique name and, outside local
     /// tables, a type.
     #[must_use]
@@ -279,6 +281,8 @@ impl ValidationSet {
             validators: vec![
                 Arc::new(node_mapping::NodeMappingKey),
                 Arc::new(mapping::MappingDependencies),
+                Arc::new(relationship_mapping::RelationshipEndpointMapping),
+                Arc::new(relationship_mapping::RelationshipEndpointColumnType),
                 Arc::new(mapping_columns::MappingColumns),
                 Arc::new(mapping_identification::MappingIdentification),
                 Arc::new(mapping_identifying_consistency::MappingIdentifyingConsistency),

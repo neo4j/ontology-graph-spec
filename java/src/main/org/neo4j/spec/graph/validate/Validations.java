@@ -56,6 +56,8 @@ import org.neo4j.spec.graph.validate.node.constraint.NodeKeyOverlap;
 import org.neo4j.spec.graph.validate.node.constraint.NodeTypeConstraint;
 import org.neo4j.spec.graph.validate.relationship.RelationshipAliasDuplicate;
 import org.neo4j.spec.graph.validate.relationship.RelationshipConstraints;
+import org.neo4j.spec.graph.validate.relationship.RelationshipEndpointColumnType;
+import org.neo4j.spec.graph.validate.relationship.RelationshipEndpointMapping;
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexOptions;
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexProperties;
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexPropertyDuplicate;
@@ -134,6 +136,8 @@ public final class Validations {
     private static final List<Validation> MAPPABLE = List.of(
             NodeMappingKey.INSTANCE,
             MappingDependencies.INSTANCE,
+            RelationshipEndpointMapping.INSTANCE,
+            RelationshipEndpointColumnType.INSTANCE,
             MappingColumns.INSTANCE,
             MappingIdentification.INSTANCE,
             MappingIdentifyingConsistency.INSTANCE,

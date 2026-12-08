@@ -52,6 +52,8 @@ import org.neo4j.spec.graph.validate.node.constraint.NodeKeyOverlap
 import org.neo4j.spec.graph.validate.node.constraint.NodeTypeConstraint
 import org.neo4j.spec.graph.validate.relationship.RelationshipAliasDuplicate
 import org.neo4j.spec.graph.validate.relationship.RelationshipConstraints
+import org.neo4j.spec.graph.validate.relationship.RelationshipEndpointColumnType
+import org.neo4j.spec.graph.validate.relationship.RelationshipEndpointMapping
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexOptions
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexProperties
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexPropertyDuplicate
@@ -151,14 +153,17 @@ class Validations {
         )
 
         // Node mappings have identifying properties or columns, all mappings use only one of the two, every mapping of
-        // a node or relationship has the same ones, identifying and node identifier columns are in their tables,
-        // deprecated mapping fields aren't set, mapping ids are unique and dependencies resolve without cycles, and
-        // data source table columns have a unique name and, outside local tables, a type.
+        // a node or relationship has the same ones, relationship mappings identify both end nodes by one of their keys
+        // with compatible column types, identifying and node identifier columns are in their tables, deprecated
+        // mapping fields aren't set, mapping ids are unique and dependencies resolve without cycles, and data source
+        // table columns have a unique name and, outside local tables, a type.
         @JsStatic
         @JvmStatic
         val mappable: List<Validation> = listOf(
             NodeMappingKey,
             MappingDependencies,
+            RelationshipEndpointMapping,
+            RelationshipEndpointColumnType,
             MappingColumns,
             MappingIdentification,
             MappingIdentifyingConsistency,
