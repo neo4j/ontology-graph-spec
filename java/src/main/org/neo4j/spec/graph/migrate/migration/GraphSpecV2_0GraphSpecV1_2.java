@@ -27,6 +27,7 @@ import org.neo4j.spec.graph.codec.schema.SchemaMap;
 import org.neo4j.spec.graph.migrate.Migration;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
+import org.neo4j.spec.graph.validate.Issue;
 
 /**
  * The reverse of {@link GraphSpecV1_2GraphSpecV2_0}: moves {@code identifying_properties} of node and relationship
@@ -56,7 +57,7 @@ public final class GraphSpecV2_0GraphSpecV1_2 extends Migration {
                 if (mappings.get(index) instanceof SchemaMap) {
                     migrateMapping(
                             (SchemaMap) mappings.get(index),
-                            "/extensions/data_source_mappings/" + set.getKey() + "/" + index);
+                            Issue.jsonPointerOf("extensions", "data_source_mappings", set.getKey(), index));
                 }
             }
         }

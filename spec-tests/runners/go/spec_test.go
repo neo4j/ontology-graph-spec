@@ -40,9 +40,12 @@ func TestDocuments(t *testing.T) {
 			for _, file := range files {
 				if !strings.Contains(read(t, file), "/"+string(migration.ModelVersionGraphSpecLatest)+"/schema.json") {
 					// Forms written in an older spec version are migrated, as they may use fields the Go model
-					// no longer has, so they can't round-trip.
+					// no longer has, so they can't round-trip as written. They encode to the canonical model.json.
 					graph, err := migration.ToGraphSpec(read(t, file), migration.ModelTypeGraphSpec)
 					require.NoError(t, err)
+					encoded, err := json.Marshal(graph)
+					require.NoError(t, err)
+					require.JSONEq(t, read(t, filepath.Join(dir, "model.json")), string(encoded), "%s migrated", filepath.Base(file))
 					issues, err := validation.Validate(graph, validation.SetCore)
 					require.NoError(t, err)
 					require.Empty(t, issues, "%s core issues", filepath.Base(file))
