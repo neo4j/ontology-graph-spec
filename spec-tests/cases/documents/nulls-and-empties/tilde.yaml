@@ -20,7 +20,6 @@ nodes:
         must_exist: ~
         unique: ~
         key: ~
-        name: ~
         aliases: []
         one_of: []
         extensions:
@@ -91,7 +90,6 @@ relationships:
     properties:
       since:
         type: DATE
-        name: ~
     constraints:
       knows-since-exists:
         type: EXISTS
