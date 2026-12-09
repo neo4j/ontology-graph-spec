@@ -40,7 +40,7 @@
         },
         "extensions": {
             "$ref": "#/$defs/GraphModelExtensions",
-            "description": "Extensions to the model: data source tables, mappings and external custom data."
+            "description": "Extensions to the model: data source tables, mappings, tools and external custom data."
         }
     },
     "additionalProperties": false,

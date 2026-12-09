@@ -97,7 +97,7 @@ public final class GraphModel {
         return this.relationships;
     }
 
-    /** Extensions to the model: data source tables, mappings and external custom data. */
+    /** Extensions to the model: data source tables, mappings, tools and external custom data. */
     public GraphModelExtensions getExtensions() {
         return this.extensions;
     }

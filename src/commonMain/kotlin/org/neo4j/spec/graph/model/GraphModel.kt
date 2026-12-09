@@ -57,7 +57,7 @@ data class GraphModel @JvmOverloads constructor(
     val nodes: MutableMap<String, Node> = mutableMapOf(),
     @Description("Relationship definitions keyed by relationship id.")
     val relationships: MutableMap<String, Relationship> = mutableMapOf(),
-    @Description("Extensions to the model: data source tables, mappings and external custom data.")
+    @Description("Extensions to the model: data source tables, mappings, tools and external custom data.")
     val extensions: GraphModelExtensions = GraphModelExtensions()
 ) {
     /**

@@ -79,7 +79,7 @@ pub struct GraphModel {
     /// Relationship definitions keyed by relationship id.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub relationships: IndexMap<String, Relationship>,
-    /// Extensions to the model: data source tables, mappings and external custom data.
+    /// Extensions to the model: data source tables, mappings, tools and external custom data.
     #[serde(default, skip_serializing_if = "is_default")]
     pub extensions: GraphModelExtensions,
 }

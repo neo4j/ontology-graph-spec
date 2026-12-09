@@ -11,7 +11,7 @@ import (
 type GraphModel struct {
 	// Description of the model.
 	Description *string `json:"description,omitempty"`
-	// Extensions to the model: data source tables, mappings and external custom data.
+	// Extensions to the model: data source tables, mappings, tools and external custom data.
 	Extensions *GraphModelExtensions `json:"extensions,omitempty"`
 	// Unique identifier of the model, typically a kebab-case version of the name, used for referencing.
 	ID string `json:"id"`
