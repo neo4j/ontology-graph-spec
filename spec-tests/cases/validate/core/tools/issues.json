@@ -1,0 +1,144 @@
+[
+    {
+        "code": "description_too_long",
+        "path": "/extensions/tools/long_text/description",
+        "details": {
+            "length": "1025",
+            "max": "1024"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/extensions/tools/movies by actor",
+        "details": {
+            "value": "movies by actor"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/extensions/tools/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "details": {
+            "value": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/nodes/person/extensions/tools/find person",
+        "details": {
+            "value": "find person"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/relationships/knows/extensions/tools/knows.since",
+        "details": {
+            "value": "knows.since"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/any/type",
+        "details": {
+            "value": "ANY"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/date/type",
+        "details": {
+            "value": "DATE"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/duration/type",
+        "details": {
+            "value": "DURATION"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/float32/type",
+        "details": {
+            "value": "FLOAT32"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/integer32/type",
+        "details": {
+            "value": "INTEGER32"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/list_any/type",
+        "details": {
+            "value": "LIST<ANY>"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/list_float32/type",
+        "details": {
+            "value": "LIST<FLOAT32>"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/list_point/type",
+        "details": {
+            "value": "LIST<POINT>"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/point/type",
+        "details": {
+            "value": "POINT"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/uuid/type",
+        "details": {
+            "value": "UUID"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/vector_float/type",
+        "details": {
+            "value": "VECTOR<FLOAT>"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/extensions/tools/every_unsupported_type/parameters/zoned_datetime/type",
+        "details": {
+            "value": "ZONED DATETIME"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/nodes/person/extensions/tools/find person/parameters/location/type",
+        "details": {
+            "value": "POINT"
+        }
+    },
+    {
+        "code": "invalid_tool_parameter_type",
+        "path": "/relationships/knows/extensions/tools/knows.since/parameters/since/type",
+        "details": {
+            "value": "DATE"
+        }
+    },
+    {
+        "code": "name_too_long",
+        "path": "/extensions/tools/long_text/name",
+        "details": {
+            "length": "257",
+            "max": "256"
+        }
+    }
+]
