@@ -91,7 +91,7 @@ fn expand(
     label: &str,
 ) {
     for (property_id, property) in properties.iter_mut() {
-        let token = property.name.clone().unwrap_or_else(|| property_id.clone());
+        let token = property_id.clone();
         let add = |constraint_type: ConstraintType,
                    constraints: &mut IndexMap<String, Constraint>| {
             let mut created = Constraint {
@@ -163,7 +163,6 @@ mod tests {
             "since".to_owned(),
             Property {
                 key: Some(true),
-                name: Some("since_date".to_owned()),
                 ..Default::default()
             },
         );
@@ -193,13 +192,10 @@ mod tests {
 
         let knows = &model.relationships["knows"];
         assert_eq!(knows.properties["since"].key, None);
+        assert_eq!(knows.constraints["key_knows_since"].properties, ["since"]);
         assert_eq!(
-            knows.constraints["key_knows_since_date"].properties,
-            ["since"]
-        );
-        assert_eq!(
-            knows.constraints["key_knows_since_date"].name,
-            Some("since__date_KNOWS_key".to_owned())
+            knows.constraints["key_knows_since"].name,
+            Some("since_KNOWS_key".to_owned())
         );
     }
 

@@ -158,9 +158,6 @@ pub struct Property {
     /// Extensions for the property.
     #[serde(default, skip_serializing_if = "is_default")]
     pub extensions: CustomExtensions,
-    /// Name of the property in the database, when different from its id.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub name: Option<String>,
     /// Description of the property.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[serde(deserialize_with = "string_lenient")]

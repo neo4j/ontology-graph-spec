@@ -100,16 +100,10 @@ fn check_entity<I>(
     for (property_id, property) in properties {
         check(
             "name",
-            property.name.as_deref(),
+            Some(property_id.as_str()),
             StringLength::MAX_NAME_LENGTH,
             issues,
-            &ptr![
-                entity_path[0],
-                entity_path[1],
-                "properties",
-                property_id,
-                "name"
-            ],
+            &ptr![entity_path[0], entity_path[1], "properties", property_id],
         );
         check(
             "description",

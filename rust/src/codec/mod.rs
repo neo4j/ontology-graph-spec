@@ -246,11 +246,60 @@ fn migrated_model(mut value: serde_json::Value) -> Result<GraphModel, MigrateErr
 /// a deprecated target mapping property has no `column` to move.
 fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), serde_json::Error> {
     if version == V1 || version == V1_1 || version == V1_2 {
+        // 1.2.0 -> 2.0.0: a property's id is its name, so `name` is dropped when it matches and
+        // rejected when it doesn't.
+        migrate_property_names(value)?;
         // 1.2.0 -> 2.0.0: the deprecated mapping `key` moves to `identifying_properties`.
         for (base, mapping) in mappings_mut(value) {
             migrate_mapping_key(mapping);
             migrate_target_mapping(mapping, "from_node", "from_node_identifier", &base)?;
             migrate_target_mapping(mapping, "to_node", "to_node_identifier", &base)?;
+        }
+    }
+    Ok(())
+}
+
+/// Drops each property's `name`. A name that differs from the property id is an error, as 2.0.0
+/// has nowhere to keep it.
+fn migrate_property_names(value: &mut serde_json::Value) -> Result<(), serde_json::Error> {
+    for entity_type in ["nodes", "relationships"] {
+        let Some(entities) = value
+            .get_mut(entity_type)
+            .and_then(serde_json::Value::as_object_mut)
+        else {
+            continue;
+        };
+        for (entity_id, entity) in entities.iter_mut() {
+            let Some(properties) = entity
+                .get_mut("properties")
+                .and_then(serde_json::Value::as_object_mut)
+            else {
+                continue;
+            };
+            for (property_id, property) in properties.iter_mut() {
+                let Some(property) = property.as_object_mut() else {
+                    continue;
+                };
+                let name = match property.get("name") {
+                    None => continue,
+                    Some(serde_json::Value::String(name)) => name.clone(),
+                    Some(_) => {
+                        property.remove("name");
+                        continue;
+                    }
+                };
+                if name.as_str() != property_id.as_str() {
+                    let path = format!(
+                        "/{entity_type}/{}/properties/{}/name",
+                        escape_pointer(entity_id),
+                        escape_pointer(property_id)
+                    );
+                    return Err(serde::de::Error::custom(format!(
+                        "Property '{property_id}' at {path} has name '{name}', but in 2.0.0 a property's id is its name"
+                    )));
+                }
+                property.remove("name");
+            }
         }
     }
     Ok(())
@@ -456,6 +505,7 @@ pub fn model_to_json_value_as(
 /// `to_node` target mappings. An error when a mapping identifies by columns, which 1.2.0 can't
 /// express.
 fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
+    restore_property_names(value);
     for (base, mapping) in mappings_mut(value) {
         let relationship = match mapping.get("type").and_then(serde_json::Value::as_str) {
             Some("NODE") => false,
@@ -489,6 +539,37 @@ fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
         restore_order(mapping, &order);
     }
     Ok(())
+}
+
+/// Writes each property's id as its `name`, the reverse of [`migrate_property_names`].
+fn restore_property_names(value: &mut serde_json::Value) {
+    for entity_type in ["nodes", "relationships"] {
+        let Some(entities) = value
+            .get_mut(entity_type)
+            .and_then(serde_json::Value::as_object_mut)
+        else {
+            continue;
+        };
+        for entity in entities.values_mut() {
+            let Some(properties) = entity
+                .get_mut("properties")
+                .and_then(serde_json::Value::as_object_mut)
+            else {
+                continue;
+            };
+            for (property_id, property) in properties.iter_mut() {
+                let Some(property) = property.as_object_mut() else {
+                    continue;
+                };
+                if !property.contains_key("name") {
+                    property.insert(
+                        "name".to_owned(),
+                        serde_json::Value::String(property_id.clone()),
+                    );
+                }
+            }
+        }
+    }
 }
 
 /// Puts the remaining keys of a mapping back in their original order, followed by the keys the

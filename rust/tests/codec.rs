@@ -472,6 +472,31 @@ fn relationship_mappings(
 }
 
 #[test]
+fn property_names_are_dropped_before_2_0_0() {
+    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"id":{"type":"STRING","name":"id"}}}}}"#;
+    let model = GraphSpec::decode(json).unwrap();
+    assert!(model.nodes["a"].properties.contains_key("id"));
+}
+
+#[test]
+fn a_property_name_that_differs_from_the_id_fails_to_migrate() {
+    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"id":{"type":"STRING","name":"other"}}}}}"#;
+    let error = GraphSpec::decode(json).unwrap_err().to_string();
+    assert!(
+        error.contains("in 2.0.0 a property's id is its name"),
+        "{error}"
+    );
+}
+
+#[test]
+fn property_names_are_written_as_the_property_id() {
+    let model = GraphSpec::decode(&reverse_document(IDENTIFIED)).unwrap();
+    let encoded = GraphSpec::Json.encode_to_version(&model, "1.2.0").unwrap();
+    let compact = encoded.replace(' ', "");
+    assert!(compact.contains(r#""name":"id""#), "{encoded}");
+}
+
+#[test]
 fn target_mappings_migrate_to_identifiers_before_2_0_0() {
     use ontology_graph_spec::model::mapping::IdentifierMapping;
     let property = |p: &str, c: &str| IdentifierMapping {
