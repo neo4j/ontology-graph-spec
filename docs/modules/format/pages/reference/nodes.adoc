@@ -27,7 +27,8 @@ A node of the graph.
 
 | `label` | string | No | Shorthand for the identifying label. Expanded into labels when the model is decoded.
 | `labels` | <<_labels,labels>> | No | Labels of the node.
-| `properties` | map of xref:reference/properties.adoc#_property[property] | No | Properties of the node keyed by id.
+| `properties` | map of xref:reference/properties.adoc#_property[property] | No | Properties of the node keyed by
+their name in the database.
 | `constraints` | map of xref:reference/constraints-and-indexes.adoc#_node_constraint[node constraint] | No |
 Constraints on the node keyed by id.
 | `extensions` | xref:reference/extensions.adoc#_node_extensions[node extensions] | No | Extensions for the node.
