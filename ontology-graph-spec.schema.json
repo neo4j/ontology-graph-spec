@@ -188,13 +188,6 @@
                     "$ref": "#/$defs/PropertyExtensions",
                     "description": "Extensions for the property."
                 },
-                "name": {
-                    "type": [
-                        "string",
-                        "null"
-                    ],
-                    "description": "Name of the property in the database, when different from its id."
-                },
                 "description": {
                     "type": "string",
                     "description": "Description of the property."
