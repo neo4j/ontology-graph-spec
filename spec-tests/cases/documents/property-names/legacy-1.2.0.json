@@ -1,0 +1,79 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+  "version": "1",
+  "id": "property-names",
+  "description": "Property names become keys and every reference follows.",
+  "nodes": {
+    "person": {
+      "labels": { "identifier": "Person" },
+      "properties": {
+        "p0": { "type": "STRING", "name": "email" },
+        "id": { "type": "INTEGER", "name": "personId" },
+        "display": { "type": "STRING" }
+      },
+      "constraints": {
+        "person_email_unique": { "type": "UNIQUE", "properties": ["p0"] }
+      },
+      "extensions": {
+        "indexes": {
+          "person_email": { "type": "RANGE", "labels": ["Person"], "properties": ["p0"] }
+        }
+      }
+    }
+  },
+  "relationships": {
+    "knows": {
+      "type": "KNOWS",
+      "from": { "node": "person" },
+      "to": { "node": "person" },
+      "properties": {
+        "r0": { "type": "DATE", "name": "since" }
+      },
+      "constraints": {
+        "knows_since_exists": { "type": "EXISTS", "properties": ["r0"] }
+      }
+    }
+  },
+  "extensions": {
+    "data_source_tables": {
+      "people": {
+        "source": "sql/postgres",
+        "columns": [
+          { "name": "email", "type": "varchar", "supported": ["STRING"] },
+          { "name": "person_id", "type": "bigint", "supported": ["INTEGER"] }
+        ]
+      },
+      "knows": {
+        "source": "sql/postgres",
+        "columns": [
+          { "name": "email", "type": "varchar", "supported": ["STRING"] },
+          { "name": "since", "type": "date", "supported": ["DATE"] }
+        ]
+      }
+    },
+    "data_source_mappings": {
+      "load": [
+        {
+          "type": "NODE",
+          "node": "person",
+          "table": "people",
+          "properties": {
+            "p0": { "column": "email" },
+            "id": { "column": "person_id" }
+          },
+          "key": ["id"]
+        },
+        {
+          "type": "RELATIONSHIP",
+          "relationship": "knows",
+          "table": "knows",
+          "properties": {
+            "r0": { "column": "since" }
+          },
+          "from_node": { "label": "Person", "properties": { "id": { "column": "email" } } },
+          "to_node": { "label": "Person", "properties": { "id": { "column": "email" } } }
+        }
+      ]
+    }
+  }
+}

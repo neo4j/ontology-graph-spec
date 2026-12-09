@@ -1,0 +1,71 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+version: "1"
+id: "property-names"
+description: "Property names become keys and every reference follows."
+nodes:
+  person:
+    labels:
+      identifier: "Person"
+    properties:
+      email: { type: "STRING" }
+      personId: { type: "INTEGER" }
+      display: { type: "STRING" }
+    constraints:
+      person_email_unique:
+        type: "UNIQUE"
+        properties: ["email"]
+    extensions:
+      indexes:
+        person_email:
+          type: "RANGE"
+          labels: ["Person"]
+          properties: ["email"]
+relationships:
+  knows:
+    type: "KNOWS"
+    from: { node: "person" }
+    to: { node: "person" }
+    properties:
+      since: { type: "DATE" }
+    constraints:
+      knows_since_exists:
+        type: "EXISTS"
+        properties: ["since"]
+extensions:
+  data_source_tables:
+    people:
+      source: "sql/postgres"
+      columns:
+        - name: "email"
+          type: "varchar"
+          supported: ["STRING"]
+        - name: "person_id"
+          type: "bigint"
+          supported: ["INTEGER"]
+    knows:
+      source: "sql/postgres"
+      columns:
+        - name: "email"
+          type: "varchar"
+          supported: ["STRING"]
+        - name: "since"
+          type: "date"
+          supported: ["DATE"]
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "person"
+        table: "people"
+        properties:
+          email: { column: "email" }
+          personId: { column: "person_id" }
+        identifying_properties: ["personId"]
+      - type: "RELATIONSHIP"
+        relationship: "knows"
+        table: "knows"
+        from_node_identifier:
+          - { node_property: "personId", relationship_column: "email" }
+        to_node_identifier:
+          - { node_property: "personId", relationship_column: "email" }
+        properties:
+          since: { column: "since" }

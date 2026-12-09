@@ -16,17 +16,18 @@
  */
 package org.neo4j.spec.graph.migrate.migration.graphSpec
 
+import org.neo4j.spec.graph.codec.schema.SchemaElement
 import org.neo4j.spec.graph.codec.schema.SchemaList
+import org.neo4j.spec.graph.codec.schema.SchemaLiteral
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
 import org.neo4j.spec.graph.migrate.Migration
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
-import org.neo4j.spec.graph.validate.jsonPointerOf
 
 /**
- * Drops the `name` of properties, whose id is their name in 2.0.0. A name that differs from the property id is
- * rejected, as there is nowhere to keep it.
+ * Re-keys properties by their `name`, which is the property id in 2.0.0, rewriting every reference to them. A name
+ * that is absent or blank keeps the property id. Two properties whose names collide are rejected.
  *
  * Moves the deprecated `key` of node and relationship mappings to `identifying_properties`, and the deprecated
  * `from_node` and `to_node` of relationship mappings to `from_node_identifier` and `to_node_identifier`, one identifier
@@ -36,7 +37,8 @@ class GraphSpecV12GraphSpecV20 :
     Migration(fromType = Type.GRAPH_SPEC, from = Version.V1_2, toType = Type.GRAPH_SPEC, to = Version.V2_0) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {
-        migrateProperties(schema)
+        val renames = migrateProperties(schema)
+        migrateMappingReferences(schema, renames)
         val sets = schema.mapOrNull("extensions")?.mapOrNull("data_source_mappings") ?: return schema
         for (set in sets.values) {
             val mappings = set as? SchemaList ?: continue
@@ -47,24 +49,122 @@ class GraphSpecV12GraphSpecV20 :
         return schema
     }
 
-    private fun migrateProperties(schema: SchemaMap) {
-        for (entityType in listOf("nodes", "relationships")) {
-            val entities = schema.mapOrNull(entityType) ?: continue
-            for ((entityId, entityElement) in entities.content) {
-                val entity = entityElement as? SchemaMap ?: continue
-                val properties = entity.mapOrNull("properties") ?: continue
-                for ((propertyId, propertyElement) in properties.content) {
-                    val property = propertyElement as? SchemaMap ?: continue
-                    val name = property.stringOrNull("name")
-                    if (name != null) {
-                        val path = jsonPointerOf(entityType, entityId, "properties", propertyId, "name")
-                        require(name == propertyId) {
-                            "Property '$propertyId' at $path has name '$name', but in 2.0.0 a property's id is its name"
-                        }
+    private class PropertyRenames(
+        val nodes: Map<String, Map<String, String>>,
+        val relationships: Map<String, Map<String, String>>
+    )
+
+    private fun migrateProperties(schema: SchemaMap) = PropertyRenames(
+        migrateEntityProperties(schema, "nodes"),
+        migrateEntityProperties(schema, "relationships")
+    )
+
+    private fun migrateEntityProperties(schema: SchemaMap, entityType: String): Map<String, Map<String, String>> {
+        val entities = schema.mapOrNull(entityType) ?: return emptyMap()
+        val renames = mutableMapOf<String, Map<String, String>>()
+        for ((entityId, entityElement) in entities.content) {
+            val entity = entityElement as? SchemaMap ?: continue
+            val properties = entity.mapOrNull("properties") ?: continue
+            val rekeyed = linkedMapOf<String, SchemaElement>()
+            val owners = mutableMapOf<String, String>()
+            val rename = mutableMapOf<String, String>()
+            for ((propertyId, propertyElement) in properties.content) {
+                val property = propertyElement as? SchemaMap
+                if (property == null) {
+                    rekeyed[propertyId] = propertyElement
+                    continue
+                }
+                val name = property.stringOrNull("name")?.takeUnless { it.isBlank() }
+                property.remove("name")
+                val newId = name ?: propertyId
+                val previous = owners.put(newId, propertyId)
+                require(previous == null) {
+                    "Properties '$previous' and '$propertyId' on $entityType '$entityId' both use the name '$newId'"
+                }
+                rekeyed[newId] = property
+                if (newId != propertyId) rename[propertyId] = newId
+            }
+            properties.content.clear()
+            properties.content.putAll(rekeyed)
+            rekeyEntityReferences(entity, rename)
+            renames[entityId] = rename
+        }
+        return renames
+    }
+
+    private fun rekeyEntityReferences(entity: SchemaMap, renames: Map<String, String>) {
+        if (renames.isEmpty()) return
+        entity.mapOrNull("constraints")?.content?.values.orEmpty()
+            .filterIsInstance<SchemaMap>()
+            .forEach { element -> element.listOrNull("properties")?.let { rekeyList(it, renames) } }
+        entity.mapOrNull("extensions")?.mapOrNull("indexes")?.content?.values.orEmpty()
+            .filterIsInstance<SchemaMap>()
+            .forEach { element -> element.listOrNull("properties")?.let { rekeyList(it, renames) } }
+    }
+
+    private fun migrateMappingReferences(schema: SchemaMap, renames: PropertyRenames) {
+        val sets = schema.mapOrNull("extensions")?.mapOrNull("data_source_mappings") ?: return
+        val relationships = schema.mapOfMapsOrNull("relationships").orEmpty()
+        for (set in sets.values) {
+            val mappings = set as? SchemaList ?: continue
+            for (mappingElement in mappings.content) {
+                val mapping = mappingElement as? SchemaMap ?: continue
+                when (mapping.stringOrNull("type")) {
+                    "NODE" -> {
+                        val entityId = mapping.stringOrNull("node") ?: continue
+                        rekeyMapping(mapping, renames.nodes[entityId].orEmpty())
                     }
-                    property.remove("name")
+                    "RELATIONSHIP" -> {
+                        val entityId = mapping.stringOrNull("relationship") ?: continue
+                        rekeyMapping(mapping, renames.relationships[entityId].orEmpty())
+                        val relationship = relationships[entityId]
+                        val from = renames.nodes[relationshipNode(relationship, "from")].orEmpty()
+                        val to = renames.nodes[relationshipNode(relationship, "to")].orEmpty()
+                        rekeyTarget(mapping, "from_node", from)
+                        rekeyTarget(mapping, "to_node", to)
+                        rekeyIdentifiers(mapping, "from_node_identifier", from)
+                        rekeyIdentifiers(mapping, "to_node_identifier", to)
+                    }
                 }
             }
+        }
+    }
+
+    private fun relationshipNode(relationship: SchemaMap?, end: String): String =
+        relationship?.mapOrNull(end)?.stringOrNull("node")?.removePrefix("#").orEmpty()
+
+    private fun rekeyMapping(mapping: SchemaMap, renames: Map<String, String>) {
+        if (renames.isEmpty()) return
+        mapping.mapOrNull("properties")?.let { rekeyMapKeys(it, renames) }
+        mapping.listOrNull("key")?.let { rekeyList(it, renames) }
+        mapping.listOrNull("identifying_properties")?.let { rekeyList(it, renames) }
+    }
+
+    private fun rekeyTarget(mapping: SchemaMap, field: String, renames: Map<String, String>) {
+        if (renames.isEmpty()) return
+        mapping.mapOrNull(field)?.mapOrNull("properties")?.let { rekeyMapKeys(it, renames) }
+    }
+
+    private fun rekeyIdentifiers(mapping: SchemaMap, field: String, renames: Map<String, String>) {
+        if (renames.isEmpty()) return
+        mapping.listOfMapsOrNull(field)?.forEach { identifier ->
+            val property = identifier.stringOrNull("node_property") ?: return@forEach
+            renames[property]?.let { identifier["node_property"] = it }
+        }
+    }
+
+    private fun rekeyMapKeys(map: SchemaMap, renames: Map<String, String>) {
+        val rekeyed = linkedMapOf<String, SchemaElement>()
+        for ((key, value) in map.content) rekeyed[renames[key] ?: key] = value
+        map.content.clear()
+        map.content.putAll(rekeyed)
+    }
+
+    private fun rekeyList(list: SchemaList, renames: Map<String, String>) {
+        for ((index, element) in list.content.withIndex()) {
+            val literal = element as? SchemaLiteral ?: continue
+            val newId = renames[literal.string] ?: continue
+            list.content[index] = SchemaLiteral(newId, literal.identifier, literal.isString)
         }
     }
 

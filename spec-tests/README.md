@@ -44,7 +44,8 @@ optional other JSON/YAML files in the same directoy, representing the same model
 > [!NOTE]
 > An alternative form may be written in an older spec version, which is migrated when decoded. The `shorthand.json`
 > files and `mapping-identifiers/legacy-1.2.0.*` cover the migration of mapping `key`, `from_node` and `to_node` to
-> `identifying_properties`, `from_node_identifier` and `to_node_identifier`.
+> `identifying_properties`, `from_node_identifier` and `to_node_identifier`. `property-names/legacy-1.2.0.json` covers
+> re-keying properties by `name` and updating their references.
 
 ### Validation
 

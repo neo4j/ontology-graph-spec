@@ -61,8 +61,10 @@ to a property, or an end node doesn't have exactly one node mapping.
 == Property names
 
 A property's key is its name in the database in 2.0.0. Reading a `graph_spec` document written in 1.2.0 or earlier
-drops each property's `name`. When `name` is set and differs from the property id, the document is rejected: 2.0.0 has
-nowhere to keep both. Writing a model as 1.2.0 or earlier writes each property's id as its `name`.
+re-keys each property by its `name` and rewrites every reference to it, including constraint and index properties and
+data source mappings. A `name` that is absent or blank keeps the property id. Two properties whose names collide in the
+same node or relationship are rejected. Writing a model as 1.2.0 or earlier writes each property's key as its `name`,
+so the original id is not preserved. References inside `custom` extension data are not rewritten.
 
 The data model's property `$id` is not carried through the graph spec: the graph spec key is the data model `token`.
 Converting a data model to the graph spec and back therefore regenerates the property `$id`s. A key shared by more

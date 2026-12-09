@@ -472,30 +472,82 @@ fn relationship_mappings(
 }
 
 #[test]
-fn property_names_are_dropped_before_2_0_0() {
-    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"id":{"type":"STRING","name":"id"}}}}}"#;
+fn property_names_become_the_property_id_and_references_follow() {
+    let json = r#"{
+      "schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t",
+      "nodes":{"n":{"labels":{"identifier":"Person"},
+        "properties":{"p0":{"type":"STRING","name":"email"},"id":{"type":"INTEGER","name":"personId"}},
+        "constraints":{"c":{"type":"UNIQUE","properties":["p0"]}},
+        "extensions":{"indexes":{"i":{"type":"RANGE","labels":["Person"],"properties":["p0"]}}}}},
+      "relationships":{"r":{"type":"KNOWS","from":{"node":"n"},"to":{"node":"n"},
+        "properties":{"r0":{"type":"DATE","name":"since"}},
+        "constraints":{"rc":{"type":"EXISTS","properties":["r0"]}}}},
+      "extensions":{"data_source_mappings":{"load":[
+        {"type":"NODE","node":"n","table":"t","properties":{"p0":{"column":"email"},"id":{"column":"id"}},"key":["id"]},
+        {"type":"RELATIONSHIP","relationship":"r","table":"rt","properties":{"r0":{"column":"since"}},
+          "from_node":{"properties":{"id":{"column":"from_id"}}},"to_node":{"properties":{"id":{"column":"to_id"}}}}
+      ]}}
+    }"#;
+    let model = GraphSpec::decode(json).unwrap();
+
+    let node = &model.nodes["n"];
+    assert!(node.properties.contains_key("email"));
+    assert!(node.properties.contains_key("personId"));
+    assert!(!node.properties.contains_key("p0"));
+    assert_eq!(node.constraints["c"].properties, ["email"]);
+    assert_eq!(node.extensions.indexes["i"].properties, ["email"]);
+
+    let relationship = &model.relationships["r"];
+    assert!(relationship.properties.contains_key("since"));
+    assert_eq!(relationship.constraints["rc"].properties, ["since"]);
+
+    use ontology_graph_spec::model::mapping::Mapping;
+    let node_mapping = match &model.extensions.data_source_mappings["load"][0] {
+        Mapping::Node(mapping) => mapping,
+        _ => panic!("expected a node mapping"),
+    };
+    assert!(node_mapping.properties.contains_key("email"));
+    assert!(node_mapping.properties.contains_key("personId"));
+    assert_eq!(node_mapping.identifying_properties, ["personId"]);
+
+    let relationship_mapping = match &model.extensions.data_source_mappings["load"][1] {
+        Mapping::Relationship(mapping) => mapping,
+        _ => panic!("expected a relationship mapping"),
+    };
+    assert!(relationship_mapping.properties.contains_key("since"));
+    assert_eq!(
+        relationship_mapping.from_node_identifier[0]
+            .node_property
+            .as_deref(),
+        Some("personId")
+    );
+    assert_eq!(
+        relationship_mapping.to_node_identifier[0]
+            .node_property
+            .as_deref(),
+        Some("personId")
+    );
+}
+
+#[test]
+fn a_blank_property_name_keeps_the_property_id() {
+    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"id":{"type":"STRING","name":"  "}}}}}"#;
     let model = GraphSpec::decode(json).unwrap();
     assert!(model.nodes["a"].properties.contains_key("id"));
 }
 
 #[test]
-fn a_property_name_that_differs_from_the_id_fails_to_migrate() {
-    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"id":{"type":"STRING","name":"other"}}}}}"#;
-    let error = GraphSpec::decode(json).unwrap_err().to_string();
-    assert!(
-        error.contains("in 2.0.0 a property's id is its name"),
-        "{error}"
-    );
+fn a_scalar_property_name_becomes_the_property_id() {
+    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"p0":{"type":"STRING","name":123}}}}}"#;
+    let model = GraphSpec::decode(json).unwrap();
+    assert!(model.nodes["a"].properties.contains_key("123"));
 }
 
 #[test]
-fn a_scalar_property_name_that_differs_from_the_id_fails_to_migrate() {
-    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"id":{"type":"STRING","name":123}}}}}"#;
+fn property_names_that_collide_fail_to_migrate() {
+    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"a":{"type":"STRING","name":"b"},"b":{"type":"STRING"}}}}}"#;
     let error = GraphSpec::decode(json).unwrap_err().to_string();
-    assert!(
-        error.contains("in 2.0.0 a property's id is its name"),
-        "{error}"
-    );
+    assert!(error.contains("both use the name"), "{error}");
 }
 
 #[test]

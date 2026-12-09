@@ -18,6 +18,7 @@ package org.neo4j.spec.graph.migrate.migration;
 
 import static org.junit.jupiter.api.Assertions.assertEquals;
 import static org.junit.jupiter.api.Assertions.assertFalse;
+import static org.junit.jupiter.api.Assertions.assertThrows;
 import static org.junit.jupiter.api.Assertions.assertTrue;
 
 import java.util.List;
@@ -67,17 +68,110 @@ class GraphSpecV12GraphSpecV20Test {
     }
 
     @Test
-    void rejectsPropertyNameThatDiffersFromTheId() {
+    void rekeysPropertyByItsNameAndUpdatesEveryReference() {
         var input = """
                 {
                   "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
                   "version": "1",
                   "id": "test",
-                  "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "other" } } } }
+                  "nodes": {
+                    "n": {
+                      "labels": { "identifier": "Person" },
+                      "properties": {
+                        "p0": { "type": "STRING", "name": "email" },
+                        "id": { "type": "INTEGER", "name": "id" }
+                      },
+                      "constraints": { "c": { "type": "UNIQUE", "properties": ["p0"] } },
+                      "extensions": {
+                        "indexes": { "i": { "type": "RANGE", "labels": ["Person"], "properties": ["p0"] } }
+                      }
+                    }
+                  },
+                  "relationships": {
+                    "r": {
+                      "type": "KNOWS",
+                      "from": { "node": "n" },
+                      "to": { "node": "n" },
+                      "properties": { "r0": { "type": "DATE", "name": "since" } },
+                      "constraints": { "rc": { "type": "EXISTS", "properties": ["r0"] } }
+                    }
+                  },
+                  "extensions": {
+                    "data_source_mappings": {
+                      "load": [
+                        {
+                          "type": "NODE", "node": "n", "table": "t",
+                          "properties": { "p0": { "column": "email" }, "id": { "column": "id" } },
+                          "key": ["id"]
+                        },
+                        {
+                          "type": "RELATIONSHIP", "relationship": "r", "table": "rt",
+                          "properties": { "r0": { "column": "since" } },
+                          "from_node": { "properties": { "id": { "column": "from_id" } } },
+                          "to_node": { "properties": { "id": { "column": "to_id" } } }
+                        }
+                      ]
+                    }
+                  }
                 }
                 """;
-        org.junit.jupiter.api.Assertions.assertThrows(
-                IllegalArgumentException.class, () -> GraphSpec.json().decodeFromString(input));
+
+        var model = GraphSpec.json().decodeFromString(input);
+
+        var node = model.getNodes().get("n");
+        assertEquals(List.of("email", "id"), List.copyOf(node.getProperties().keySet()));
+        assertEquals(List.of("email"), node.getConstraints().get("c").getProperties());
+        assertEquals(
+                List.of("email"), node.getExtensions().getIndexes().get("i").getProperties());
+        var relationship = model.getRelationships().get("r");
+        assertEquals(List.of("since"), List.copyOf(relationship.getProperties().keySet()));
+        assertEquals(List.of("since"), relationship.getConstraints().get("rc").getProperties());
+
+        var mappings = model.getExtensions().getDataSourceMappings().get("load");
+        var nodeMapping = (NodeMapping) mappings.get(0);
+        assertEquals(
+                List.of("email", "id"), List.copyOf(nodeMapping.getProperties().keySet()));
+        assertEquals(List.of("id"), nodeMapping.getIdentifyingProperties());
+        var relationshipMapping = (RelationshipMapping) mappings.get(1);
+        assertEquals(
+                List.of("since"),
+                List.copyOf(relationshipMapping.getProperties().keySet()));
+        assertEquals(
+                List.of(IdentifierMapping.builder("from_id").nodeProperty("id").build()),
+                relationshipMapping.getFromNodeIdentifier());
+        assertEquals(
+                List.of(IdentifierMapping.builder("to_id").nodeProperty("id").build()),
+                relationshipMapping.getToNodeIdentifier());
+    }
+
+    @Test
+    void aBlankNameKeepsThePropertyId() {
+        var input = """
+                {
+                  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+                  "version": "1",
+                  "id": "test",
+                  "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "  " } } } }
+                }
+                """;
+        var model = GraphSpec.json().decodeFromString(input);
+        assertTrue(model.getNodes().get("a").getProperties().containsKey("id"));
+    }
+
+    @Test
+    void rejectsPropertyNamesThatCollide() {
+        var input = """
+                {
+                  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+                  "version": "1",
+                  "id": "test",
+                  "nodes": { "a": { "properties": {
+                    "a": { "type": "STRING", "name": "b" },
+                    "b": { "type": "STRING" }
+                  } } }
+                }
+                """;
+        assertThrows(IllegalArgumentException.class, () -> GraphSpec.json().decodeFromString(input));
     }
 
     @Test
