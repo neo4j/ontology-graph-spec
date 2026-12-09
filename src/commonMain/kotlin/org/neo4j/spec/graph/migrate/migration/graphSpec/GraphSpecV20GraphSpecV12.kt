@@ -22,6 +22,7 @@ import org.neo4j.spec.graph.codec.schema.schemaMapOf
 import org.neo4j.spec.graph.migrate.Migration
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
+import org.neo4j.spec.graph.validate.jsonPointerOf
 
 /**
  * The reverse of [GraphSpecV12GraphSpecV20]: moves `identifying_properties` of node and relationship mappings back to
@@ -37,7 +38,7 @@ class GraphSpecV20GraphSpecV12 :
         for ((setId, set) in sets.content) {
             val mappings = set as? SchemaList ?: continue
             for ((index, mapping) in mappings.content.withIndex()) {
-                if (mapping is SchemaMap) migrateMapping(mapping, "/extensions/data_source_mappings/$setId/$index")
+                if (mapping is SchemaMap) migrateMapping(mapping, jsonPointerOf("extensions", "data_source_mappings", setId, index))
             }
         }
         return schema

@@ -18,7 +18,7 @@
 //! Mappings from data source tables to the graph, used for importing.
 
 use super::custom::CustomValue;
-use super::de::string_lenient;
+use super::de::{string_lenient, strings_lenient};
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
@@ -95,11 +95,13 @@ pub struct NodeMapping {
     /// Ids of the properties which identify a node. Only one of `identifying_properties` and
     /// `identifying_columns` is used across the mappings of a model.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(deserialize_with = "strings_lenient")]
     pub identifying_properties: Vec<String>,
     /// Names of the source columns which identify a node, which don't need to be mapped to a
     /// property. Only one of `identifying_properties` and `identifying_columns` is used across
     /// the mappings of a model.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(deserialize_with = "strings_lenient")]
     pub identifying_columns: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when
     /// there is no dependency.
@@ -145,10 +147,12 @@ pub struct RelationshipMapping {
     pub mode: MappingMode,
     /// Ids of the properties which identify a relationship.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(deserialize_with = "strings_lenient")]
     pub identifying_properties: Vec<String>,
     /// Names of the source columns which identify a relationship, which don't need to be mapped
     /// to a property.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(deserialize_with = "strings_lenient")]
     pub identifying_columns: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when
     /// there is no dependency.

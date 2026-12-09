@@ -29,9 +29,14 @@ func TestDocuments(t *testing.T) {
 			files, err := filepath.Glob(filepath.Join(dir, "*.json"))
 			require.NoError(t, err)
 			for _, file := range files {
-				// Forms written in an older spec version are migrated by the other libraries, and may use fields
-				// the Go model no longer has, so they can't round-trip.
 				if !strings.Contains(read(t, file), "/"+string(migration.ModelVersionGraphSpecLatest)+"/schema.json") {
+					// Forms written in an older spec version are migrated, as they may use fields the Go model
+					// no longer has, so they can't round-trip.
+					graph, err := migration.ToGraphSpec(read(t, file), migration.ModelTypeGraphSpec)
+					require.NoError(t, err)
+					issues, err := validation.Validate(graph, validation.SetCore)
+					require.NoError(t, err)
+					require.Empty(t, issues, "%s core issues", filepath.Base(file))
 					continue
 				}
 				graph := decode(t, file)
