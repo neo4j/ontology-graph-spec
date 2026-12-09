@@ -21,7 +21,7 @@ serde_json = { version = "1", features = ["preserve_order"] }
 serde_norway = "0.9"
 # Optional: validates documents against the published JSON Schema, for consumers that gate on
 # the schema rather than the model. Default features are off so no HTTP resolver is pulled in.
-jsonschema = { version = "0.26", optional = true, default-features = false }
+jsonschema = { version = "0.64", optional = true, default-features = false }
 
 # jsonschema's ahash dependency seeds its hash maps through getrandom at runtime; on the
 # wasm32-unknown-unknown target getrandom needs the wasm_js backend, which nothing in that tree
