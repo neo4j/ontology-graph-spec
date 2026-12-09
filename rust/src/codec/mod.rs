@@ -462,6 +462,7 @@ fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
             Some("RELATIONSHIP") => true,
             _ => continue,
         };
+        let order: Vec<String> = mapping.keys().cloned().collect();
         let columns = mapping.remove("identifying_columns");
         if columns
             .as_ref()
@@ -485,8 +486,27 @@ fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
             downgrade_identifiers(mapping, "from_node", &base)?;
             downgrade_identifiers(mapping, "to_node", &base)?;
         }
+        restore_order(mapping, &order);
     }
     Ok(())
+}
+
+/// Puts the remaining keys of a mapping back in their original order, followed by the keys the
+/// downgrade added. Removing a key from a value map swaps the last key into its place, which would
+/// otherwise reorder the mapping.
+fn restore_order(mapping: &mut serde_json::Map<String, serde_json::Value>, order: &[String]) {
+    let mut old = std::mem::take(mapping);
+    for key in order {
+        if let Some(value) = old.remove(key) {
+            mapping.insert(key.clone(), value);
+        }
+    }
+    for key in ["key", "from_node", "to_node"] {
+        if let Some(value) = old.remove(key) {
+            mapping.insert(key.to_owned(), value);
+        }
+    }
+    mapping.extend(old);
 }
 
 /// Moves the node identifiers of one end of a relationship mapping to a target mapping with one
