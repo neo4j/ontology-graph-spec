@@ -25,6 +25,7 @@ import org.neo4j.spec.graph.model.relationship.extension.relationshipExtensionsJ
 import org.neo4j.spec.graph.model.relationship.extension.relationshipIndexJs
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertNotNull
 import kotlin.test.assertNull
 
@@ -148,5 +149,28 @@ class PropertyRekeyTest {
         assertNull(mapping.properties["old"])
         assertNotNull(mapping.properties["new"])
         assertEquals(listOf("new"), mapping.identifyingProperties.toList())
+    }
+
+    @Test
+    fun `an unknown property fails even when the name is unchanged`() {
+        val nodeModel = graphModelJs(version = "1", id = "test", nodes = recordOf("n:0" to nodeJs(id = "n:0")))
+        assertFailsWith<IllegalStateException> {
+            NodeEditor.setPropertyName(nodeModel, "n:0", "missing", "missing")
+        }
+        assertFailsWith<IllegalStateException> {
+            NodeEditor.setPropertyName(nodeModel, "missing", "missing", "missing")
+        }
+
+        val relationshipModel = graphModelJs(
+            version = "1",
+            id = "test",
+            relationships = recordOf("r:0" to relationshipJs(type = "KNOWS", id = "r:0"))
+        )
+        assertFailsWith<IllegalStateException> {
+            RelationshipEditor.setPropertyName(relationshipModel, "r:0", "missing", "missing")
+        }
+        assertFailsWith<IllegalStateException> {
+            RelationshipEditor.setPropertyName(relationshipModel, "missing", "missing", "missing")
+        }
     }
 }

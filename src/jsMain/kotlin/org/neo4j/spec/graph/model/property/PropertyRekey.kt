@@ -31,8 +31,9 @@ import org.neo4j.spec.graph.model.remove
  * property's name in the database, so renaming the key is what renames the property.
  */
 internal fun rekeyNodeProperty(model: GraphModelJs, nodeId: String, propertyId: String, name: String) {
-    if (name == propertyId) return
     val node = model.nodes.getOrThrow(nodeId, "Node")
+    node.properties.getOrThrow(propertyId, "Property")
+    if (name == propertyId) return
     rekeyProperty(node.properties, propertyId, name, "node '$nodeId'")
     for (constraintId in Object.keys(node.constraints)) {
         val constraint = node.constraints[constraintId] ?: continue
@@ -78,8 +79,9 @@ internal fun rekeyNodeProperty(model: GraphModelJs, nodeId: String, propertyId: 
  * Renames a relationship property by moving it to a new key and updating every reference to it.
  */
 internal fun rekeyRelationshipProperty(model: GraphModelJs, relationshipId: String, propertyId: String, name: String) {
-    if (name == propertyId) return
     val relationship = model.relationships.getOrThrow(relationshipId, "Relationship")
+    relationship.properties.getOrThrow(propertyId, "Property")
+    if (name == propertyId) return
     rekeyProperty(relationship.properties, propertyId, name, "relationship '$relationshipId'")
     for (constraintId in Object.keys(relationship.constraints)) {
         val constraint = relationship.constraints[constraintId] ?: continue
