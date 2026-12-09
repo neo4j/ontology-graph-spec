@@ -48,8 +48,16 @@ public final class RelationshipMappingKeyDuplicate implements RelationshipValida
                         "duplicate_relationship_mapping_key",
                         "mapping key",
                         "relationship '" + relationshipId + "'",
-                        ((RelationshipMapping) mapping).getKey(),
-                        Issue.jsonPointerOf("extensions", "data_source_mappings", mappingId, index, "key")));
+                        ((RelationshipMapping) mapping).getIdentifyingProperties(),
+                        Issue.jsonPointerOf(
+                                "extensions", "data_source_mappings", mappingId, index, "identifying_properties")));
+                issues.addAll(DuplicateEntries.duplicateEntryIssues(
+                        "duplicate_relationship_mapping_key",
+                        "mapping key",
+                        "relationship '" + relationshipId + "'",
+                        ((RelationshipMapping) mapping).getIdentifyingColumns(),
+                        Issue.jsonPointerOf(
+                                "extensions", "data_source_mappings", mappingId, index, "identifying_columns")));
             }
         }
     }

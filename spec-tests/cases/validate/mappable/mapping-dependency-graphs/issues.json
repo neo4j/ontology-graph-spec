@@ -21,7 +21,17 @@
     },
     {
         "code": "missing_node_mapping_key",
-        "path": "/extensions/data_source_mappings/a~1b~0c/1/key",
+        "path": "/extensions/data_source_mappings/a~1b~0c/1/identifying_properties",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_source_mapping",
+        "path": "/extensions/data_source_mappings/load/5/from_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_target_mapping",
+        "path": "/extensions/data_source_mappings/load/5/to_node_identifier",
         "details": {}
     }
 ]

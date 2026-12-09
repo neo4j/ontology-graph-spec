@@ -17,7 +17,11 @@
 package org.neo4j.spec.graph.validate
 
 import org.neo4j.spec.graph.validate.length.StringLength
+import org.neo4j.spec.graph.validate.mapping.MappingColumns
 import org.neo4j.spec.graph.validate.mapping.MappingDependencies
+import org.neo4j.spec.graph.validate.mapping.MappingIdentification
+import org.neo4j.spec.graph.validate.mapping.MappingIdentifyingConsistency
+import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage
 import org.neo4j.spec.graph.validate.node.NodeConstraints
@@ -47,6 +51,8 @@ import org.neo4j.spec.graph.validate.node.constraint.NodeKeyOverlap
 import org.neo4j.spec.graph.validate.node.constraint.NodeTypeConstraint
 import org.neo4j.spec.graph.validate.relationship.RelationshipAliasDuplicate
 import org.neo4j.spec.graph.validate.relationship.RelationshipConstraints
+import org.neo4j.spec.graph.validate.relationship.RelationshipEndpointColumnType
+import org.neo4j.spec.graph.validate.relationship.RelationshipEndpointMapping
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexOptions
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexProperties
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexPropertyDuplicate
@@ -100,6 +106,7 @@ class Validations {
             NodePropertyPatternOneOf,
             RelationshipPropertyPatternOneOf,
             RelationshipMappingKey,
+            MappingNodeIdentifier,
             StringLength,
             NodeAliasDuplicate,
             RelationshipAliasDuplicate,
@@ -144,13 +151,20 @@ class Validations {
             IndexOrConstraintNameConflict
         )
 
-        // Node mappings have a key, mapping ids are unique and dependencies resolve without cycles, and data source
-        // table columns have a unique name and, outside local tables, a type.
+        // Node mappings have identifying properties or columns, all mappings use only one of the two, every mapping of
+        // a node or relationship has the same ones, relationship mappings identify both end nodes by one of their keys
+        // with compatible column types, identifying and node identifier columns are in their tables, mapping ids are unique and dependencies resolve
+        // without cycles, and data source table columns have a unique name and, outside local tables, a type.
         @JsStatic
         @JvmStatic
         val mappable: List<Validation> = listOf(
             NodeMappingKey,
             MappingDependencies,
+            RelationshipEndpointMapping,
+            RelationshipEndpointColumnType,
+            MappingColumns,
+            MappingIdentification,
+            MappingIdentifyingConsistency,
             TableColumnEmptyName,
             TableColumnDuplicateName,
             TableColumnType

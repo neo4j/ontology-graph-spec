@@ -18,7 +18,7 @@ package org.neo4j.spec.graph.migrate
 
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
-import org.neo4j.spec.graph.migrate.migration.GraphSpecNoOpMigration
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecNoOpMigration
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
 import kotlin.test.Test

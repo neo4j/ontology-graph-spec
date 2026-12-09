@@ -42,13 +42,14 @@ object Version {
     const val V1 = "1.0.0"
     const val V1_1 = "1.1.0"
     const val V1_2 = "1.2.0"
-    const val LATEST = V1_2
+    const val V2_0 = "2.0.0"
+    const val LATEST = V2_0
 
     /**
      * Every released graph spec version, oldest first, ending with [LATEST].
      * Check-list:
      *  - Update [LATEST]
-     *  - Migration support in [org.neo4j.spec.graph.defaultConfig]
+     *  - Migration support in [org.neo4j.spec.graph.defaultConfig], in both directions
      *  - Update consts in /go/migration/migration.go
      *  - Update docs
      *    - `README.md`
@@ -58,7 +59,7 @@ object Version {
      *    - `docs/modules/libraries/pages/migration.adoc`
      */
     @JvmStatic
-    val GRAPH_SPEC_VERSIONS = listOf(V1, V1_1, LATEST)
+    val GRAPH_SPEC_VERSIONS = listOf(V1, V1_1, V1_2, LATEST)
 
     /*
         Schema urls, the spec version is always the path segment before schema.json.

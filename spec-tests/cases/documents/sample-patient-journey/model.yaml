@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "patient-journey"
 name: "Patient Journey"
@@ -327,7 +327,7 @@ extensions:
           id: { column: "id" }
           name: { column: "name" }
           birthDate: { column: "birthDate" }
-        key: ["id"]
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "Encounter"
         table: "encounters.csv"
@@ -335,7 +335,7 @@ extensions:
           id: { column: "id" }
           date: { column: "date" }
           type: { column: "type" }
-        key: ["id"]
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "Observation"
         table: "observations.csv"
@@ -345,34 +345,34 @@ extensions:
           description: { column: "description" }
           value: { column: "value" }
           units: { column: "units" }
-        key: ["id"]
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "Condition"
         table: "conditions.csv"
         properties:
           code: { column: "code" }
           description: { column: "description" }
-        key: ["code"]
+        identifying_properties: ["code"]
       - type: "NODE"
         node: "Drug"
         table: "drugs.csv"
         properties:
           code: { column: "code" }
           name: { column: "name" }
-        key: ["code"]
+        identifying_properties: ["code"]
       - type: "NODE"
         node: "Provider"
         table: "providers.csv"
         properties:
           id: { column: "id" }
           name: { column: "name" }
-        key: ["id"]
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "Speciality"
         table: "providers.csv"
         properties:
           name: { column: "speciality" }
-        key: ["name"]
+        identifying_properties: ["name"]
       - type: "NODE"
         node: "Organisation"
         table: "organisations.csv"
@@ -380,92 +380,60 @@ extensions:
           id: { column: "id" }
           name: { column: "name" }
           address: { column: "address" }
-        key: ["id"]
+        identifying_properties: ["id"]
       - type: "RELATIONSHIP"
         relationship: "hasEncounter"
         table: "encounters.csv"
-        from_node:
-          label: "Patient"
-          properties:
-            id: { column: "patientId" }
-        to_node:
-          label: "Encounter"
-          properties:
-            id: { column: "id" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "patientId" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "id" }
       - type: "RELATIONSHIP"
         relationship: "next"
         table: "encounters.csv"
-        from_node:
-          label: "Encounter"
-          properties:
-            id: { column: "id" }
-        to_node:
-          label: "Encounter"
-          properties:
-            id: { column: "nextEncounterId" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "id" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "nextEncounterId" }
       - type: "RELATIONSHIP"
         relationship: "hasObservation"
         table: "observations.csv"
-        from_node:
-          label: "Encounter"
-          properties:
-            id: { column: "encounterId" }
-        to_node:
-          label: "Observation"
-          properties:
-            id: { column: "id" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "encounterId" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "id" }
       - type: "RELATIONSHIP"
         relationship: "diagnosed"
         table: "conditions.csv"
-        from_node:
-          label: "Encounter"
-          properties:
-            id: { column: "encounterId" }
-        to_node:
-          label: "Condition"
-          properties:
-            code: { column: "code" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "encounterId" }
+        to_node_identifier:
+          - { node_property: "code", relationship_column: "code" }
       - type: "RELATIONSHIP"
         relationship: "prescribed"
         table: "drugs.csv"
-        from_node:
-          label: "Encounter"
-          properties:
-            id: { column: "encounterId" }
-        to_node:
-          label: "Drug"
-          properties:
-            code: { column: "code" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "encounterId" }
+        to_node_identifier:
+          - { node_property: "code", relationship_column: "code" }
       - type: "RELATIONSHIP"
         relationship: "attendedBy"
         table: "encounters.csv"
-        from_node:
-          label: "Encounter"
-          properties:
-            id: { column: "id" }
-        to_node:
-          label: "Provider"
-          properties:
-            id: { column: "providerId" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "id" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "providerId" }
       - type: "RELATIONSHIP"
         relationship: "hasSpeciality"
         table: "providers.csv"
-        from_node:
-          label: "Provider"
-          properties:
-            id: { column: "id" }
-        to_node:
-          label: "Speciality"
-          properties:
-            name: { column: "speciality" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "id" }
+        to_node_identifier:
+          - { node_property: "name", relationship_column: "speciality" }
       - type: "RELATIONSHIP"
         relationship: "belongsTo"
         table: "providers.csv"
-        from_node:
-          label: "Provider"
-          properties:
-            id: { column: "id" }
-        to_node:
-          label: "Organisation"
-          properties:
-            id: { column: "organisationId" }
+        from_node_identifier:
+          - { node_property: "id", relationship_column: "id" }
+        to_node_identifier:
+          - { node_property: "id", relationship_column: "organisationId" }

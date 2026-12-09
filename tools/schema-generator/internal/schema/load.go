@@ -46,6 +46,8 @@ func (d *Document) parse(raw json.RawMessage, path string, root bool) (*Element,
 			err = decode(val, &e.Title, p, "a string")
 		case "description":
 			err = decode(val, &e.Description, p, "a string")
+		case "deprecated":
+			err = decode(val, &e.Deprecated, p, "a boolean")
 		case "$ref":
 			err = decode(val, &e.Ref, p, "a string")
 		case "type":

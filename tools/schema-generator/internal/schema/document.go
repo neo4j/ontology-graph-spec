@@ -22,6 +22,7 @@ type Element struct {
 
 	Title       string
 	Description string
+	Deprecated  bool
 
 	Ref                  string
 	Types                []string

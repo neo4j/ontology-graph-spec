@@ -43,8 +43,8 @@ class IssuePathTest {
     @Test
     fun `array indexes are plain segments`() {
         assertEquals(
-            "/extensions/data_source_mappings/m0/1/key",
-            jsonPointerOf("extensions", "data_source_mappings", "m0", 1, "key")
+            "/extensions/data_source_mappings/m0/1/identifying_properties",
+            jsonPointerOf("extensions", "data_source_mappings", "m0", 1, "identifying_properties")
         )
     }
 
@@ -102,7 +102,7 @@ class IssuePathTest {
                 },
                 "data_source_mappings": {
                     "m0": [
-                        { "type": "NODE", "node": "n0", "table": "t0", "properties": {}, "key": ["email"] }
+                        { "type": "NODE", "node": "n0", "table": "t0", "properties": {}, "identifying_properties": ["email"] }
                     ]
                 }
             }

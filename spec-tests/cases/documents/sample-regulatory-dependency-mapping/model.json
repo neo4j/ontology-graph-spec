@@ -1,5 +1,5 @@
 {
-    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
     "version": "1",
     "id": "regulatory-dependency-mapping",
     "name": "Regulatory Dependency Mapping",
@@ -204,7 +204,7 @@
                             "column": "standardId"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -223,7 +223,7 @@
                             "column": "lastUpdated"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -231,64 +231,52 @@
                     "type": "RELATIONSHIP",
                     "relationship": "sectionInStandard",
                     "table": "sections.csv",
-                    "from_node": {
-                        "label": "Section",
-                        "properties": {
-                            "id": {
-                                "column": "sectionId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "sectionId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Standard",
-                        "properties": {
-                            "id": {
-                                "column": "standardId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "standardId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "sectionInSection",
                     "table": "sections.csv",
-                    "from_node": {
-                        "label": "Section",
-                        "properties": {
-                            "id": {
-                                "column": "sectionId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "sectionId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Section",
-                        "properties": {
-                            "id": {
-                                "column": "parentSectionId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "parentSectionId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "sectionRelated",
                     "table": "section_references.csv",
-                    "from_node": {
-                        "label": "Section",
-                        "properties": {
-                            "id": {
-                                "column": "citingSectionId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "citingSectionId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Section",
-                        "properties": {
-                            "id": {
-                                "column": "citedSectionId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "citedSectionId"
                         }
-                    },
+                    ],
                     "properties": {
                         "subsection": {
                             "column": "subsection"

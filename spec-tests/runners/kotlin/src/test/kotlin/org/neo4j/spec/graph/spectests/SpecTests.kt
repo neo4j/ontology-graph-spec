@@ -31,6 +31,8 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.model.GraphModel
+import org.neo4j.spec.graph.model.Version
+import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification
 import org.neo4j.spec.graph.validate.Issue
 import org.neo4j.spec.graph.validate.Validations
 import java.io.File
@@ -68,7 +70,18 @@ class SpecTests {
                 val model = decode(documentFiles(dir).first { it.exists() })
                 json.writeText(prettyJson(GraphSpec.Json.encodeToString(model)))
                 yaml.writeText(GraphSpec.Yaml.encodeToString(model))
+                for ((file, version) in legacyFiles(dir)) {
+                    file.writeText(encodeLegacy(model, file, version))
+                }
                 return@dynamicTest
+            }
+            for ((file, version) in legacyFiles(dir)) {
+                val encoded = encodeLegacy(decode(json), file, version)
+                if (file.extension == "json") {
+                    assertJsonEquals(file.readText(), encoded, "model.json encoded as $version JSON")
+                } else {
+                    assertEquals(file.readText(), encoded, "model.json encoded as $version YAML")
+                }
             }
             for (file in documentFiles(dir)) {
                 val model = decode(file)
@@ -79,7 +92,10 @@ class SpecTests {
         }
     }
 
-    /** Every JSON document in a documents case is valid against the published JSON Schema. */
+    /**
+     * Every JSON document in a documents case written in the latest spec version is valid against the published JSON
+     * Schema. Documents of older versions are migrated when decoded, and may use fields the schema no longer has.
+     */
     @TestFactory
     fun schema(): List<DynamicTest> {
         val schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
@@ -87,9 +103,11 @@ class SpecTests {
         val mapper = ObjectMapper()
         return caseDirs("documents").flatMap(::documentFiles)
             .filter { it.extension == "json" }
-            .map { file ->
+            .map { file -> file to mapper.readTree(file) }
+            .filter { (_, tree) -> tree.path("schema").asText().contains("/${Version.LATEST}/") }
+            .map { (file, tree) ->
                 dynamicTest(file.relativeTo(cases).path) {
-                    val errors = schema.validate(mapper.readTree(file))
+                    val errors = schema.validate(tree)
                     assertTrue(errors.isEmpty(), "schema errors: $errors")
                 }
             }
@@ -125,12 +143,46 @@ class SpecTests {
         }
     }
 
+    /** Converting the mappings of `properties.json` to columns gives `columns.json`, and back again. */
+    @TestFactory
+    fun convert(): List<DynamicTest> = caseDirs("convert").map { dir ->
+        dynamicTest(dir.name) {
+            val properties = dir.resolve("properties.json")
+            val columns = dir.resolve("columns.json")
+            if (update) {
+                val model = decode(properties)
+                val converted = model.convertMappingIdentification(MappingIdentification.COLUMNS)
+                properties.writeText(prettyJson(GraphSpec.Json.encodeToString(model)))
+                columns.writeText(prettyJson(GraphSpec.Json.encodeToString(converted)))
+                return@dynamicTest
+            }
+            val toColumns = decode(properties).convertMappingIdentification(MappingIdentification.COLUMNS)
+            assertJsonEquals(columns.readText(), GraphSpec.Json.encodeToString(toColumns), "properties to columns")
+            val toProperties = decode(columns).convertMappingIdentification(MappingIdentification.PROPERTIES)
+            assertJsonEquals(properties.readText(), GraphSpec.Json.encodeToString(toProperties), "columns to properties")
+        }
+    }
+
     private fun caseDirs(path: String): List<File> =
         cases.resolve(path).listFiles { file -> file.isDirectory }!!.sortedBy { it.name }
 
     private fun documentFiles(dir: File): List<File> =
         listOf(dir.resolve("model.json"), dir.resolve("model.yaml")) +
             dir.listFiles { file -> file.extension in setOf("json", "yaml") && !file.name.startsWith("model.") }!!.sorted()
+
+    /**
+     * The `as-<version>.json` and `.yaml` files of a documents case, which `model.json` is encoded as when
+     * targeting that older spec version.
+     */
+    private fun legacyFiles(dir: File): List<Pair<File, String>> =
+        dir.listFiles { file -> Regex("as-.+\\.(json|yaml)").matches(file.name) }!!
+            .sorted()
+            .map { it to it.name.removePrefix("as-").substringBeforeLast('.') }
+
+    private fun encodeLegacy(model: GraphModel, file: File, version: String): String {
+        if (file.extension == "yaml") return GraphSpec.Yaml.encodeToString(model, targetVersion = version)
+        return prettyJson(GraphSpec.Json.encodeToString(model, targetVersion = version))
+    }
 
     private fun decode(file: File): GraphModel =
         (if (file.extension == "yaml") GraphSpec.Yaml else GraphSpec.Json).decodeFromString(file.readText())

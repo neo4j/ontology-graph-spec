@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1.0.0"
 id: "graph-model"
 nodes:
@@ -1039,7 +1039,7 @@ extensions:
           "p:0_1": { column: "first_name" }
           "p:0_2": { column: "last_name" }
           "p:0_3": { column: "last_update" }
-        key: ["p:0_0"]
+        identifying_properties: ["p:0_0"]
       - type: "NODE"
         node: "n:1"
         table: "address"
@@ -1051,7 +1051,7 @@ extensions:
           "p:1_5": { column: "postal_code" }
           "p:1_6": { column: "phone" }
           "p:1_7": { column: "last_update" }
-        key: ["p:1_0"]
+        identifying_properties: ["p:1_0"]
       - type: "NODE"
         node: "n:2"
         table: "category"
@@ -1059,7 +1059,7 @@ extensions:
           "p:2_0": { column: "category_id" }
           "p:2_1": { column: "name" }
           "p:2_2": { column: "last_update" }
-        key: ["p:2_0"]
+        identifying_properties: ["p:2_0"]
       - type: "NODE"
         node: "n:3"
         table: "city"
@@ -1067,7 +1067,7 @@ extensions:
           "p:3_0": { column: "city_id" }
           "p:3_1": { column: "city" }
           "p:3_3": { column: "last_update" }
-        key: ["p:3_0"]
+        identifying_properties: ["p:3_0"]
       - type: "NODE"
         node: "n:4"
         table: "country"
@@ -1075,7 +1075,7 @@ extensions:
           "p:4_0": { column: "country_id" }
           "p:4_1": { column: "country" }
           "p:4_2": { column: "last_update" }
-        key: ["p:4_0"]
+        identifying_properties: ["p:4_0"]
       - type: "NODE"
         node: "n:5"
         table: "customer"
@@ -1089,7 +1089,7 @@ extensions:
           "p:5_7": { column: "create_date" }
           "p:5_8": { column: "last_update" }
           "p:5_9": { column: "active" }
-        key: ["p:5_0"]
+        identifying_properties: ["p:5_0"]
       - type: "NODE"
         node: "n:6"
         table: "film"
@@ -1103,7 +1103,7 @@ extensions:
           "p:6_8": { column: "replacement_cost" }
           "p:6_9": { column: "rating" }
           "p:6_10": { column: "last_update" }
-        key: ["p:6_0"]
+        identifying_properties: ["p:6_0"]
       - type: "NODE"
         node: "n:7"
         table: "inventory"
@@ -1111,7 +1111,7 @@ extensions:
           "p:7_0": { column: "inventory_id" }
           "p:7_2": { column: "store_id" }
           "p:7_3": { column: "last_update" }
-        key: ["p:7_0"]
+        identifying_properties: ["p:7_0"]
       - type: "NODE"
         node: "n:8"
         table: "language"
@@ -1119,7 +1119,7 @@ extensions:
           "p:8_0": { column: "language_id" }
           "p:8_1": { column: "name" }
           "p:8_2": { column: "last_update" }
-        key: ["p:8_0"]
+        identifying_properties: ["p:8_0"]
       - type: "NODE"
         node: "n:9"
         table: "payment"
@@ -1127,7 +1127,7 @@ extensions:
           "p:9_0": { column: "payment_id" }
           "p:9_4": { column: "amount" }
           "p:9_5": { column: "payment_date" }
-        key: ["p:9_0"]
+        identifying_properties: ["p:9_0"]
       - type: "NODE"
         node: "n:10"
         table: "rental"
@@ -1136,7 +1136,7 @@ extensions:
           "p:10_1": { column: "rental_date" }
           "p:10_4": { column: "return_date" }
           "p:10_6": { column: "last_update" }
-        key: ["p:10_0"]
+        identifying_properties: ["p:10_0"]
       - type: "NODE"
         node: "n:11"
         table: "staff"
@@ -1150,159 +1150,127 @@ extensions:
           "p:11_7": { column: "username" }
           "p:11_8": { column: "password" }
           "p:11_9": { column: "last_update" }
-        key: ["p:11_0"]
+        identifying_properties: ["p:11_0"]
       - type: "NODE"
         node: "n:12"
         table: "store"
         properties:
           "p:12_0": { column: "store_id" }
           "p:12_3": { column: "last_update" }
-        key: ["p:12_0"]
+        identifying_properties: ["p:12_0"]
       - type: "RELATIONSHIP"
         relationship: "r:0"
         table: "address"
-        from_node:
-          properties:
-            "p:1_0": { column: "address_id" }
-        to_node:
-          properties:
-            "p:3_0": { column: "city_id" }
+        from_node_identifier:
+          - { node_property: "p:1_0", relationship_column: "address_id" }
+        to_node_identifier:
+          - { node_property: "p:3_0", relationship_column: "city_id" }
       - type: "RELATIONSHIP"
         relationship: "r:1"
         table: "city"
-        from_node:
-          properties:
-            "p:3_0": { column: "city_id" }
-        to_node:
-          properties:
-            "p:4_0": { column: "country_id" }
+        from_node_identifier:
+          - { node_property: "p:3_0", relationship_column: "city_id" }
+        to_node_identifier:
+          - { node_property: "p:4_0", relationship_column: "country_id" }
       - type: "RELATIONSHIP"
         relationship: "r:2"
         table: "customer"
-        from_node:
-          properties:
-            "p:5_0": { column: "customer_id" }
-        to_node:
-          properties:
-            "p:1_0": { column: "address_id" }
+        from_node_identifier:
+          - { node_property: "p:5_0", relationship_column: "customer_id" }
+        to_node_identifier:
+          - { node_property: "p:1_0", relationship_column: "address_id" }
       - type: "RELATIONSHIP"
         relationship: "r:3"
         table: "film"
-        from_node:
-          properties:
-            "p:6_0": { column: "film_id" }
-        to_node:
-          properties:
-            "p:8_0": { column: "language_id" }
+        from_node_identifier:
+          - { node_property: "p:6_0", relationship_column: "film_id" }
+        to_node_identifier:
+          - { node_property: "p:8_0", relationship_column: "language_id" }
       - type: "RELATIONSHIP"
         relationship: "r:4"
         table: "film_actor"
-        from_node:
-          properties:
-            "p:0_0": { column: "actor_id" }
-        to_node:
-          properties:
-            "p:6_0": { column: "film_id" }
+        from_node_identifier:
+          - { node_property: "p:0_0", relationship_column: "actor_id" }
+        to_node_identifier:
+          - { node_property: "p:6_0", relationship_column: "film_id" }
         properties:
           "p:4_0": { column: "last_update" }
       - type: "RELATIONSHIP"
         relationship: "r:5"
         table: "film_category"
-        from_node:
-          properties:
-            "p:2_0": { column: "category_id" }
-        to_node:
-          properties:
-            "p:6_0": { column: "film_id" }
+        from_node_identifier:
+          - { node_property: "p:2_0", relationship_column: "category_id" }
+        to_node_identifier:
+          - { node_property: "p:6_0", relationship_column: "film_id" }
         properties:
           "p:5_0": { column: "last_update" }
       - type: "RELATIONSHIP"
         relationship: "r:6"
         table: "inventory"
-        from_node:
-          properties:
-            "p:7_0": { column: "inventory_id" }
-        to_node:
-          properties:
-            "p:6_0": { column: "film_id" }
+        from_node_identifier:
+          - { node_property: "p:7_0", relationship_column: "inventory_id" }
+        to_node_identifier:
+          - { node_property: "p:6_0", relationship_column: "film_id" }
       - type: "RELATIONSHIP"
         relationship: "r:7"
         table: "payment"
-        from_node:
-          properties:
-            "p:9_0": { column: "payment_id" }
-        to_node:
-          properties:
-            "p:5_0": { column: "customer_id" }
+        from_node_identifier:
+          - { node_property: "p:9_0", relationship_column: "payment_id" }
+        to_node_identifier:
+          - { node_property: "p:5_0", relationship_column: "customer_id" }
       - type: "RELATIONSHIP"
         relationship: "r:8"
         table: "payment"
-        from_node:
-          properties:
-            "p:9_0": { column: "payment_id" }
-        to_node:
-          properties:
-            "p:10_0": { column: "rental_id" }
+        from_node_identifier:
+          - { node_property: "p:9_0", relationship_column: "payment_id" }
+        to_node_identifier:
+          - { node_property: "p:10_0", relationship_column: "rental_id" }
       - type: "RELATIONSHIP"
         relationship: "r:9"
         table: "payment"
-        from_node:
-          properties:
-            "p:9_0": { column: "payment_id" }
-        to_node:
-          properties:
-            "p:11_0": { column: "staff_id" }
+        from_node_identifier:
+          - { node_property: "p:9_0", relationship_column: "payment_id" }
+        to_node_identifier:
+          - { node_property: "p:11_0", relationship_column: "staff_id" }
       - type: "RELATIONSHIP"
         relationship: "r:10"
         table: "rental"
-        from_node:
-          properties:
-            "p:10_0": { column: "rental_id" }
-        to_node:
-          properties:
-            "p:5_0": { column: "customer_id" }
+        from_node_identifier:
+          - { node_property: "p:10_0", relationship_column: "rental_id" }
+        to_node_identifier:
+          - { node_property: "p:5_0", relationship_column: "customer_id" }
       - type: "RELATIONSHIP"
         relationship: "r:11"
         table: "rental"
-        from_node:
-          properties:
-            "p:10_0": { column: "rental_id" }
-        to_node:
-          properties:
-            "p:7_0": { column: "inventory_id" }
+        from_node_identifier:
+          - { node_property: "p:10_0", relationship_column: "rental_id" }
+        to_node_identifier:
+          - { node_property: "p:7_0", relationship_column: "inventory_id" }
       - type: "RELATIONSHIP"
         relationship: "r:12"
         table: "rental"
-        from_node:
-          properties:
-            "p:10_0": { column: "rental_id" }
-        to_node:
-          properties:
-            "p:11_0": { column: "staff_id" }
+        from_node_identifier:
+          - { node_property: "p:10_0", relationship_column: "rental_id" }
+        to_node_identifier:
+          - { node_property: "p:11_0", relationship_column: "staff_id" }
       - type: "RELATIONSHIP"
         relationship: "r:13"
         table: "staff"
-        from_node:
-          properties:
-            "p:11_0": { column: "staff_id" }
-        to_node:
-          properties:
-            "p:1_0": { column: "address_id" }
+        from_node_identifier:
+          - { node_property: "p:11_0", relationship_column: "staff_id" }
+        to_node_identifier:
+          - { node_property: "p:1_0", relationship_column: "address_id" }
       - type: "RELATIONSHIP"
         relationship: "r:14"
         table: "store"
-        from_node:
-          properties:
-            "p:12_0": { column: "store_id" }
-        to_node:
-          properties:
-            "p:1_0": { column: "address_id" }
+        from_node_identifier:
+          - { node_property: "p:12_0", relationship_column: "store_id" }
+        to_node_identifier:
+          - { node_property: "p:1_0", relationship_column: "address_id" }
       - type: "RELATIONSHIP"
         relationship: "r:15"
         table: "store"
-        from_node:
-          properties:
-            "p:12_0": { column: "store_id" }
-        to_node:
-          properties:
-            "p:11_0": { column: "manager_staff_id" }
+        from_node_identifier:
+          - { node_property: "p:12_0", relationship_column: "store_id" }
+        to_node_identifier:
+          - { node_property: "p:11_0", relationship_column: "manager_staff_id" }

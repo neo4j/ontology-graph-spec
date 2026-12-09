@@ -42,6 +42,17 @@ validation.SetLabelled)`.
 
 See xref:validation.adoc[] for the validator sets and issues.
 
+== Convert mapping identification
+
+[source,go]
+----
+import "github.com/neo4j/ontology-graph-spec/go/mapping"
+
+columns, err := mapping.ConvertIdentification(graph, mapping.IdentificationColumns)
+----
+
+See xref:migration.adoc#_mapping_identification[] for how the conversion resolves properties and columns.
+
 == Version errors
 
 When a model's version is missing, can't be parsed, or has no migration path to the requested version, `migration`

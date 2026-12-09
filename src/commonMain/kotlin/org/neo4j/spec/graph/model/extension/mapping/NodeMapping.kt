@@ -40,8 +40,18 @@ data class NodeMapping @JvmOverloads constructor(
     @SerialName("match_label")
     @Description("Label used to match existing nodes.")
     var matchLabel: String? = null,
-    @Description("Ids of the properties which identify a node.")
-    val key: MutableList<String> = mutableListOf(),
+    @SerialName("identifying_properties")
+    @Description(
+        "Ids of the properties which identify a node. Only one of identifying_properties and identifying_columns " +
+            "is used across the mappings of a model."
+    )
+    val identifyingProperties: MutableList<String> = mutableListOf(),
+    @SerialName("identifying_columns")
+    @Description(
+        "Names of the source columns which identify a node, which don't need to be mapped to a property. Only " +
+            "one of identifying_properties and identifying_columns is used across the mappings of a model."
+    )
+    val identifyingColumns: MutableList<String> = mutableListOf(),
     @SerialName("depends_on")
     @Description(
         "Id of another mapping in the same list which must be imported before this one. " +

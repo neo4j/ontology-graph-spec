@@ -39,6 +39,10 @@ pub(crate) mod duplicate;
 pub(crate) mod index_or_constraint;
 pub(crate) mod length;
 pub(crate) mod mapping;
+pub(crate) mod mapping_columns;
+pub(crate) mod mapping_identification;
+pub(crate) mod mapping_identifying_consistency;
+pub(crate) mod mapping_node_identifier;
 pub(crate) mod node;
 pub(crate) mod node_constraint;
 pub(crate) mod node_index;
@@ -210,6 +214,7 @@ impl ValidationSet {
                 Arc::new(node::NodePropertyPatternOneOf),
                 Arc::new(relationship::RelationshipPropertyPatternOneOf),
                 Arc::new(relationship_mapping::RelationshipMappingKey),
+                Arc::new(mapping_node_identifier::MappingNodeIdentifier),
                 Arc::new(length::StringLength),
                 Arc::new(node::NodeAliasDuplicate),
                 Arc::new(relationship::RelationshipAliasDuplicate),
@@ -262,14 +267,24 @@ impl ValidationSet {
         }
     }
 
-    /// Node mappings have a key, mapping ids are unique and dependencies resolve without cycles,
-    /// and data source table columns have a unique name and, outside local tables, a type.
+    /// Node mappings have identifying properties or columns, identifying and node identifier
+    /// columns are in their tables, mappings identify by properties or by columns but not both,
+    /// every mapping of a node or relationship has the same identifying fields, relationship
+    /// mappings identify both end nodes by one of their keys with compatible column types,
+    /// mapping ids are unique and dependencies resolve
+    /// without cycles, and data source table columns have a unique name and, outside local
+    /// tables, a type.
     #[must_use]
     pub fn mappable() -> ValidationSet {
         ValidationSet {
             validators: vec![
                 Arc::new(node_mapping::NodeMappingKey),
                 Arc::new(mapping::MappingDependencies),
+                Arc::new(relationship_mapping::RelationshipEndpointMapping),
+                Arc::new(relationship_mapping::RelationshipEndpointColumnType),
+                Arc::new(mapping_columns::MappingColumns),
+                Arc::new(mapping_identification::MappingIdentification),
+                Arc::new(mapping_identifying_consistency::MappingIdentifyingConsistency),
                 Arc::new(table::TableColumnEmptyName),
                 Arc::new(table::TableColumnDuplicateName),
                 Arc::new(table::TableColumnType),

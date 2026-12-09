@@ -24,7 +24,7 @@ import org.neo4j.spec.graph.validate.jsonPointerOf
 object NodeMappingKeyType : NodeValidation {
     override fun validateNode(model: GraphModel, nodeId: String, node: Node, issues: MutableList<Issue>) {
         for ((mappingId, index, nodeMapping) in findNodeMappings(model, nodeId)) {
-            for ((keyIndex, propertyId) in nodeMapping.key.withIndex()) {
+            for ((keyIndex, propertyId) in nodeMapping.identifyingProperties.withIndex()) {
                 val property = node.properties[propertyId] ?: continue
                 if (property.type != Neo4jType.STRING && property.type != Neo4jType.INTEGER) {
                     issues.add(
@@ -37,12 +37,31 @@ object NodeMappingKeyType : NodeValidation {
                                 "data_source_mappings",
                                 mappingId,
                                 index,
-                                "key",
+                                "identifying_properties",
                                 keyIndex
                             )
                         )
                     )
                 }
+            }
+            val table = model.extensions.dataSourceTables[nodeMapping.table] ?: continue
+            for ((keyIndex, columnName) in nodeMapping.identifyingColumns.withIndex()) {
+                val supported = table.columns.find { it.name == columnName }?.supported ?: continue
+                if (supported.isEmpty() || Neo4jType.STRING in supported || Neo4jType.INTEGER in supported) continue
+                issues.add(
+                    Issue(
+                        code = "invalid_node_mapping_key_type",
+                        message = "Mapping key column '$columnName' on node '$nodeId' must support STRING or INTEGER",
+                        path = jsonPointerOf(
+                            "extensions",
+                            "data_source_mappings",
+                            mappingId,
+                            index,
+                            "identifying_columns",
+                            keyIndex
+                        )
+                    )
+                )
             }
         }
     }

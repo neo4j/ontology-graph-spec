@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "attack-path-analysis"
 name: "Attack Path Analysis"
@@ -390,7 +390,7 @@ extensions:
           dnsName: { column: "dnsName" }
           port: { column: "port" }
           protocol: { column: "protocol" }
-        key: ["endpointId"]
+        identifying_properties: ["endpointId"]
       - type: "NODE"
         node: "ComputeInstance"
         table: "compute_instances.csv"
@@ -399,7 +399,7 @@ extensions:
           hostname: { column: "hostname" }
           environment: { column: "environment" }
           networkSegment: { column: "networkSegment" }
-        key: ["instanceId"]
+        identifying_properties: ["instanceId"]
       - type: "NODE"
         node: "CVE"
         table: "cves.csv"
@@ -410,7 +410,7 @@ extensions:
           epssScore: { column: "epssScore" }
           knownExploited: { column: "knownExploited" }
           publishedDate: { column: "publishedDate" }
-        key: ["cveId"]
+        identifying_properties: ["cveId"]
       - type: "NODE"
         node: "Application"
         table: "applications.csv"
@@ -419,7 +419,7 @@ extensions:
           name: { column: "name" }
           tier: { column: "tier" }
           businessUnit: { column: "businessUnit" }
-        key: ["applicationId"]
+        identifying_properties: ["applicationId"]
       - type: "NODE"
         node: "Identity"
         table: "identities.csv"
@@ -427,7 +427,7 @@ extensions:
           identityId: { column: "identityId" }
           name: { column: "name" }
           identityType: { column: "identityType" }
-        key: ["identityId"]
+        identifying_properties: ["identityId"]
       - type: "NODE"
         node: "IAMPolicy"
         table: "iam_policies.csv"
@@ -435,7 +435,7 @@ extensions:
           policyId: { column: "policyId" }
           name: { column: "name" }
           permissionLevel: { column: "permissionLevel" }
-        key: ["policyId"]
+        identifying_properties: ["policyId"]
       - type: "NODE"
         node: "CloudService"
         table: "cloud_services.csv"
@@ -444,97 +444,65 @@ extensions:
           name: { column: "name" }
           serviceType: { column: "serviceType" }
           dataClassification: { column: "dataClassification" }
-        key: ["serviceId"]
+        identifying_properties: ["serviceId"]
       - type: "RELATIONSHIP"
         relationship: "resolvesTo"
         table: "endpoint_resolves_to.csv"
-        from_node:
-          label: "Endpoint"
-          properties:
-            endpointId: { column: "endpointId" }
-        to_node:
-          label: "ComputeInstance"
-          properties:
-            instanceId: { column: "instanceId" }
+        from_node_identifier:
+          - { node_property: "endpointId", relationship_column: "endpointId" }
+        to_node_identifier:
+          - { node_property: "instanceId", relationship_column: "instanceId" }
       - type: "RELATIONSHIP"
         relationship: "hasVulnerability"
         table: "instance_has_vulnerability.csv"
-        from_node:
-          label: "ComputeInstance"
-          properties:
-            instanceId: { column: "instanceId" }
-        to_node:
-          label: "CVE"
-          properties:
-            cveId: { column: "cveId" }
+        from_node_identifier:
+          - { node_property: "instanceId", relationship_column: "instanceId" }
+        to_node_identifier:
+          - { node_property: "cveId", relationship_column: "cveId" }
         properties:
           detectedOn: { column: "detectedOn" }
       - type: "RELATIONSHIP"
         relationship: "canReach"
         table: "instance_can_reach.csv"
-        from_node:
-          label: "ComputeInstance"
-          properties:
-            instanceId: { column: "fromInstanceId" }
-        to_node:
-          label: "ComputeInstance"
-          properties:
-            instanceId: { column: "toInstanceId" }
+        from_node_identifier:
+          - { node_property: "instanceId", relationship_column: "fromInstanceId" }
+        to_node_identifier:
+          - { node_property: "instanceId", relationship_column: "toInstanceId" }
         properties:
           port: { column: "port" }
           protocol: { column: "protocol" }
       - type: "RELATIONSHIP"
         relationship: "runs"
         table: "instance_runs.csv"
-        from_node:
-          label: "ComputeInstance"
-          properties:
-            instanceId: { column: "instanceId" }
-        to_node:
-          label: "Application"
-          properties:
-            applicationId: { column: "applicationId" }
+        from_node_identifier:
+          - { node_property: "instanceId", relationship_column: "instanceId" }
+        to_node_identifier:
+          - { node_property: "applicationId", relationship_column: "applicationId" }
       - type: "RELATIONSHIP"
         relationship: "runsAs"
         table: "instance_runs_as.csv"
-        from_node:
-          label: "ComputeInstance"
-          properties:
-            instanceId: { column: "instanceId" }
-        to_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
+        from_node_identifier:
+          - { node_property: "instanceId", relationship_column: "instanceId" }
+        to_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
       - type: "RELATIONSHIP"
         relationship: "assumes"
         table: "identity_assumes.csv"
-        from_node:
-          label: "Identity"
-          properties:
-            identityId: { column: "identityId" }
-        to_node:
-          label: "IAMPolicy"
-          properties:
-            policyId: { column: "policyId" }
+        from_node_identifier:
+          - { node_property: "identityId", relationship_column: "identityId" }
+        to_node_identifier:
+          - { node_property: "policyId", relationship_column: "policyId" }
       - type: "RELATIONSHIP"
         relationship: "policyAccessesService"
         table: "policy_accesses_service.csv"
-        from_node:
-          label: "IAMPolicy"
-          properties:
-            policyId: { column: "policyId" }
-        to_node:
-          label: "CloudService"
-          properties:
-            serviceId: { column: "serviceId" }
+        from_node_identifier:
+          - { node_property: "policyId", relationship_column: "policyId" }
+        to_node_identifier:
+          - { node_property: "serviceId", relationship_column: "serviceId" }
       - type: "RELATIONSHIP"
         relationship: "policyAccessesApplication"
         table: "policy_accesses_application.csv"
-        from_node:
-          label: "IAMPolicy"
-          properties:
-            policyId: { column: "policyId" }
-        to_node:
-          label: "Application"
-          properties:
-            applicationId: { column: "applicationId" }
+        from_node_identifier:
+          - { node_property: "policyId", relationship_column: "policyId" }
+        to_node_identifier:
+          - { node_property: "applicationId", relationship_column: "applicationId" }

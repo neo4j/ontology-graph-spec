@@ -58,7 +58,7 @@ class NodeMappingKeyTest {
                 node = "person",
                 table = "people.csv",
                 properties = mutableMapOf(),
-                key = mutableListOf("name")
+                identifyingProperties = mutableListOf("name")
             )
         )
         val issues = mutableListOf<Issue>()
@@ -80,7 +80,7 @@ class NodeMappingKeyTest {
                 node = "person",
                 table = "people.csv",
                 properties = mutableMapOf(),
-                key = mutableListOf()
+                identifyingProperties = mutableListOf()
             )
         )
         val issues = mutableListOf<Issue>()
@@ -104,13 +104,13 @@ class NodeMappingKeyTest {
                 node = "person",
                 table = "people.csv",
                 properties = mutableMapOf(),
-                key = mutableListOf("name")
+                identifyingProperties = mutableListOf("name")
             ),
             NodeMapping(
                 node = "person",
                 table = "more_people.csv",
                 properties = mutableMapOf(),
-                key = mutableListOf()
+                identifyingProperties = mutableListOf()
             )
         )
         val issues = mutableListOf<Issue>()
@@ -118,6 +118,25 @@ class NodeMappingKeyTest {
         validator.validateNode(model, "person", node, issues)
 
         assertEquals(1, issues.size)
-        assertEquals("/extensions/data_source_mappings/mapping0/1/key", issues[0].path)
+        assertEquals("/extensions/data_source_mappings/mapping0/1/identifying_properties", issues[0].path)
+    }
+
+    @Test
+    fun `pass when node mapping has identifying columns`() {
+        val node = Node(labels = Labels(identifier = "Person"))
+        model.nodes["person"] = node
+        model.extensions.dataSourceMappings["mapping0"] = mutableListOf(
+            NodeMapping(
+                node = "person",
+                table = "people.csv",
+                properties = mutableMapOf(),
+                identifyingColumns = mutableListOf("id")
+            )
+        )
+        val issues = mutableListOf<Issue>()
+
+        validator.validateNode(model, "person", node, issues)
+
+        assertTrue(issues.isEmpty(), "Expected no issues when node mapping has identifying columns")
     }
 }

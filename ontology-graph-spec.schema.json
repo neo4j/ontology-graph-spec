@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "$id": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
     "title": "GraphModel",
     "type": "object",
     "properties": {
@@ -1066,9 +1066,16 @@
                     ],
                     "description": "Label used to match existing nodes."
                 },
-                "key": {
+                "identifying_properties": {
                     "type": "array",
-                    "description": "Ids of the properties which identify a node.",
+                    "description": "Ids of the properties which identify a node. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "identifying_columns": {
+                    "type": "array",
+                    "description": "Names of the source columns which identify a node, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
                     "items": {
                         "type": "string"
                     }
@@ -1170,13 +1177,19 @@
                     "type": "string",
                     "description": "Id of the source table."
                 },
-                "from_node": {
-                    "$ref": "#/$defs/TargetMapping",
-                    "description": "How the start node of the relationship is matched."
+                "from_node_identifier": {
+                    "type": "array",
+                    "description": "How the start node of the relationship is matched, one entry per identifying property or column.",
+                    "items": {
+                        "$ref": "#/$defs/IdentifierMapping"
+                    }
                 },
-                "to_node": {
-                    "$ref": "#/$defs/TargetMapping",
-                    "description": "How the end node of the relationship is matched."
+                "to_node_identifier": {
+                    "type": "array",
+                    "description": "How the end node of the relationship is matched, one entry per identifying property or column.",
+                    "items": {
+                        "$ref": "#/$defs/IdentifierMapping"
+                    }
                 },
                 "match_label": {
                     "type": [
@@ -1196,9 +1209,16 @@
                     "$ref": "#/$defs/MappingMode",
                     "description": "Whether relationships are merged with existing relationships or always created."
                 },
-                "key": {
+                "identifying_properties": {
                     "type": "array",
-                    "description": "Ids of the properties which identify a relationship.",
+                    "description": "Ids of the properties which identify a relationship. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
+                    "items": {
+                        "type": "string"
+                    }
+                },
+                "identifying_columns": {
+                    "type": "array",
+                    "description": "Names of the source columns which identify a relationship, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.",
                     "items": {
                         "type": "string"
                     }
@@ -1220,29 +1240,36 @@
             "required": [
                 "type",
                 "relationship",
-                "table",
-                "from_node",
-                "to_node"
+                "table"
             ],
             "additionalProperties": false
         },
-        "TargetMapping": {
+        "IdentifierMapping": {
             "type": "object",
-            "description": "Identifies a node at one end of a mapped relationship.",
+            "description": "Matches a node at one end of a mapped relationship, by one of its identifying properties or columns, to a column of the relationship's table. Exactly one of node_property and node_column is set.",
             "properties": {
-                "label": {
-                    "type": "string",
-                    "description": "Label of the node."
+                "node_property": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Id of an identifying property of the node."
                 },
-                "properties": {
-                    "type": "object",
-                    "description": "Mappings from property ids to source columns used to match the node.",
-                    "additionalProperties": {
-                        "$ref": "#/$defs/PropertyMapping"
-                    }
+                "node_column": {
+                    "type": [
+                        "string",
+                        "null"
+                    ],
+                    "description": "Name of an identifying column of the node's table."
+                },
+                "relationship_column": {
+                    "type": "string",
+                    "description": "Name of the column of the relationship's table holding the node's value."
                 }
             },
-            "required": [],
+            "required": [
+                "relationship_column"
+            ],
             "additionalProperties": false
         }
     }

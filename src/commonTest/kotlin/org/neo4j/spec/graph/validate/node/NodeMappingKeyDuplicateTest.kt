@@ -36,7 +36,12 @@ class NodeMappingKeyDuplicateTest {
             extensions = GraphModelExtensions(
                 dataSourceMappings = mutableMapOf(
                     "m" to mutableListOf<Mapping>(
-                        NodeMapping(node = "n", table = "t", properties = mutableMapOf(), key = values)
+                        NodeMapping(
+                            node = "n",
+                            table = "t",
+                            properties = mutableMapOf(),
+                            identifyingProperties = values
+                        )
                     )
                 )
             )
@@ -55,7 +60,32 @@ class NodeMappingKeyDuplicateTest {
 
         assertEquals(1, issues.size)
         assertEquals("duplicate_node_mapping_key", issues.first().code)
-        assertEquals("/extensions/data_source_mappings/m/0/key/1", issues.first().path)
+        assertEquals("/extensions/data_source_mappings/m/0/identifying_properties/1", issues.first().path)
         assertEquals("a", issues.first().details["value"])
+    }
+
+    @Test
+    fun `fail on repeated identifying column`() {
+        val model = GraphModel(
+            version = "1",
+            id = "test",
+            nodes = mutableMapOf("n" to Node()),
+            extensions = GraphModelExtensions(
+                dataSourceMappings = mutableMapOf(
+                    "m" to mutableListOf<Mapping>(
+                        NodeMapping(
+                            node = "n",
+                            table = "t",
+                            properties = mutableMapOf(),
+                            identifyingColumns = mutableListOf("a", "a")
+                        )
+                    )
+                )
+            )
+        )
+        val issues = mutableListOf<Issue>().also { NodeMappingKeyDuplicate.validate(model, it) }
+
+        assertEquals(1, issues.size)
+        assertEquals("/extensions/data_source_mappings/m/0/identifying_columns/1", issues.first().path)
     }
 }

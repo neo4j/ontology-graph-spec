@@ -71,3 +71,19 @@ func TestUnsupportedVersionReturnsVersionError(t *testing.T) {
 	var versionErr *migration.VersionError
 	require.ErrorAs(t, err, &versionErr)
 }
+
+func TestGraphSpecToV12Migration(t *testing.T) {
+	raw, err := testdata.ReadFile("testdata/graph-spec-example.json")
+	require.NoError(t, err)
+
+	var graph model.GraphModel
+	require.NoError(t, json.Unmarshal(raw, &graph))
+
+	res, err := migration.FromGraphSpec(graph, migration.ModelTypeGraphSpec, migration.ModelVersionGraphSpecV12)
+	require.NoError(t, err)
+	require.Contains(t, res, "/1.2.0/schema.json")
+	require.Contains(t, res, `"from_node"`)
+	require.Contains(t, res, `"key"`)
+	require.NotContains(t, res, "identifying_properties")
+	require.NotContains(t, res, "from_node_identifier")
+}

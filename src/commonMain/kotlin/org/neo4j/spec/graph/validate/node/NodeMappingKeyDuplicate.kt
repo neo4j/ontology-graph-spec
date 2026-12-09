@@ -31,8 +31,15 @@ object NodeMappingKeyDuplicate : NodeValidation {
                 code = "duplicate_node_mapping_key",
                 kind = "mapping key",
                 owner = "node '$nodeId'",
-                values = nodeMapping.key,
-                path = arrayOf("extensions", "data_source_mappings", mappingId, index, "key")
+                values = nodeMapping.identifyingProperties,
+                path = arrayOf("extensions", "data_source_mappings", mappingId, index, "identifying_properties")
+            )
+            issues += duplicateEntryIssues(
+                code = "duplicate_node_mapping_key",
+                kind = "mapping key",
+                owner = "node '$nodeId'",
+                values = nodeMapping.identifyingColumns,
+                path = arrayOf("extensions", "data_source_mappings", mappingId, index, "identifying_columns")
             )
         }
     }

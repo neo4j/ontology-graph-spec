@@ -16,6 +16,7 @@
  */
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
+import org.neo4j.spec.graph.codec.schema.SchemaElement
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.SchemaNull
@@ -34,7 +35,7 @@ import kotlin.collections.iterator
 class GraphSpecDataModelV3Migration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V1_2,
+        from = Version.V2_0,
         toType = Type.DATA_MODEL,
         to = Version.DATA_MODEL_V3_0
     ) {
@@ -67,6 +68,7 @@ class GraphSpecDataModelV3Migration :
     private fun convertGraphMapping(schema: SchemaMap): SchemaMap {
         val relationships = schema.mapOfMapsOrNull("relationships").orEmpty()
         val mappings = schema.mapOrNull("extensions")?.mappings().orEmpty()
+        requirePropertyIdentification(mappings)
         val (nodeMappings, relationshipMappings) = mappings.mapNotNull { mapping ->
             when {
                 mapping.containsKey("node") -> "node" to schemaMapOf(
@@ -80,9 +82,8 @@ class GraphSpecDataModelV3Migration :
                     "rel" to schemaMapOf(
                         "relationship" to refOf(relId),
                         "tableName" to mapping.literal("table"),
-                        "fromMappings" toNotEmpty
-                            convertEntityMap(mapping.map("from_node").mapOfMapsOrNull("properties")),
-                        "toMappings" toNotEmpty convertEntityMap(mapping.map("to_node").mapOfMapsOrNull("properties")),
+                        "fromMappings" toNotEmpty convertIdentifiers(mapping, "from_node"),
+                        "toMappings" toNotEmpty convertIdentifiers(mapping, "to_node"),
                         "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties")),
                         MAPPING_FILTER to fileFilter(mapping)
                     )
@@ -112,7 +113,7 @@ class GraphSpecDataModelV3Migration :
         val keyProperties = mutableMapOf<String, MutableSet<String>>()
         for (mapping in schema.mapOrNull("extensions")?.mappings().orEmpty()) {
             val entity = mapping.stringOrNull(singular) ?: continue
-            val keys = mapping.listOrNull("key") ?: continue
+            val keys = identifyingProperties(mapping)
             if (keys.isNotEmpty()) {
                 val set = keyProperties.getOrPut(entity) { mutableSetOf() }
                 set.addAll(keys.map { id -> (id as SchemaLiteral).string })
@@ -123,6 +124,29 @@ class GraphSpecDataModelV3Migration :
                 singular to refOf(entity),
                 "keyProperties" to keys.map { refOf(it) }
             )
+        }
+    }
+
+    /**
+     * The properties identifying a mapping.
+     */
+    private fun identifyingProperties(mapping: SchemaMap): List<SchemaElement> =
+        mapping.listOrNull("identifying_properties").orEmpty()
+
+    /**
+     * The data model only identifies nodes and relationships by properties.
+     */
+    private fun requirePropertyIdentification(mappings: List<SchemaMap>) {
+        for (mapping in mappings) {
+            val identifiers = mapping.listOfMapsOrNull("from_node_identifier").orEmpty() +
+                mapping.listOfMapsOrNull("to_node_identifier").orEmpty()
+            require(
+                mapping.listOrNull("identifying_columns").isNullOrEmpty() &&
+                    identifiers.none { it.stringOrNull("node_column") != null }
+            ) {
+                "Mappings identified by columns can't be migrated to the data model, " +
+                    "convert them to property identification first."
+            }
         }
     }
 
@@ -520,14 +544,12 @@ class GraphSpecDataModelV3Migration :
         }
     }
 
-    internal fun convertEntityMap(properties: Map<String, SchemaMap>?): Map<String, Any> {
-        if (properties.isNullOrEmpty()) {
-            return emptyMap()
-        }
-        return properties.entries.associate { (key, value) ->
-            "#$key" to value.literal("column")
-        }
-    }
+    /**
+     * The node property to relationship column pairs matching one end of a relationship mapping.
+     */
+    private fun convertIdentifiers(mapping: SchemaMap, end: String): Map<String, Any> =
+        mapping.listOfMapsOrNull("${end}_identifier").orEmpty()
+            .associate { "#${it.string("node_property")}" to it.literal("relationship_column") }
 
     companion object {
         private const val FILE_FILTER = DataModelV3GraphSpecMigration.FILE_FILTER

@@ -17,7 +17,7 @@
 package org.neo4j.spec.graph.validate.relationship
 
 import org.neo4j.spec.graph.model.GraphModel
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
+import org.neo4j.spec.graph.model.extension.mapping.IdentifierMapping
 import org.neo4j.spec.graph.model.relationship.Relationship
 import org.neo4j.spec.graph.validate.Issue
 import org.neo4j.spec.graph.validate.jsonPointerOf
@@ -45,8 +45,8 @@ object RelationshipEndpointMapping : RelationshipValidation {
                 relationshipId,
                 relationship.from.node,
                 "source",
-                mapping.fromNode,
-                "$base${jsonPointerOf("from_node")}",
+                mapping.fromNodeIdentifier,
+                "$base${jsonPointerOf("from_node_identifier")}",
                 issues
             )
             validateEndpoint(
@@ -54,8 +54,8 @@ object RelationshipEndpointMapping : RelationshipValidation {
                 relationshipId,
                 relationship.to.node,
                 "target",
-                mapping.toNode,
-                "$base${jsonPointerOf("to_node")}",
+                mapping.toNodeIdentifier,
+                "$base${jsonPointerOf("to_node_identifier")}",
                 issues
             )
         }
@@ -66,22 +66,27 @@ object RelationshipEndpointMapping : RelationshipValidation {
         relationshipId: String,
         nodeId: String,
         end: String,
-        target: TargetMapping,
+        identifiers: List<IdentifierMapping>,
         path: String,
         issues: MutableList<Issue>
     ) {
         val code = "missing_relationship_${end}_mapping"
-        if (target.properties.isEmpty()) {
+        if (identifiers.isEmpty()) {
             issues.add(missingEndpoint(code, relationshipId, end, path))
             return
         }
-        val keys = findNodeMappings(model, nodeId).map { it.mapping.key }.filter { it.isNotEmpty() }
-        if (keys.isNotEmpty() && keys.none { key -> key.all { it in target.properties } }) {
+        val properties = identifiers.mapNotNull { it.nodeProperty }.toSet()
+        val columns = identifiers.mapNotNull { it.nodeColumn }.toSet()
+        val nodeMappings = findNodeMappings(model, nodeId).map { it.mapping }
+        val keys = nodeMappings.map { it.identifyingProperties to properties } +
+            nodeMappings.map { it.identifyingColumns to columns }
+        val identifying = keys.filter { (key, _) -> key.isNotEmpty() }
+        if (identifying.isNotEmpty() && identifying.none { (key, covered) -> key.all { it in covered } }) {
             issues.add(
                 Issue(
                     code = code,
                     message = "Relationship '$relationshipId' $end mapping does not cover a key of node '$nodeId'",
-                    path = "$path${jsonPointerOf("properties")}"
+                    path = path
                 )
             )
         }

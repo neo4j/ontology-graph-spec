@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "properties"
 description: "Node and relationship properties that contain invalid pattern and one_of combinations or duplicate aliases."

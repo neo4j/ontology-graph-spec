@@ -38,7 +38,7 @@ object RelationshipMappingKey : RelationshipValidation {
                 if (mapping !is RelationshipMapping || mapping.relationship != relationshipId) {
                     continue
                 }
-                for ((keyIndex, propertyId) in mapping.key.withIndex()) {
+                for ((keyIndex, propertyId) in mapping.identifyingProperties.withIndex()) {
                     if (propertyId in relationship.properties) {
                         continue
                     }
@@ -51,7 +51,7 @@ object RelationshipMappingKey : RelationshipValidation {
                                 "data_source_mappings",
                                 mappingId,
                                 index,
-                                "key",
+                                "identifying_properties",
                                 keyIndex
                             ),
                             details = mapOf("relationship" to relationshipId, "property" to propertyId)

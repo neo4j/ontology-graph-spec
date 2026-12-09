@@ -81,6 +81,19 @@ decoding it into the model. The validator sets are the semantic checks beyond it
 `yaml_to_json_value` gives the JSON value a YAML document holds, for schema validation or
 converting between the two syntaxes.
 
+== Convert mapping identification
+
+[source,rust]
+----
+use ontology_graph_spec::MappingIdentification;
+
+let columns = model.convert_mapping_identification(MappingIdentification::Columns)?;
+----
+
+It returns a `MappingConversionError` when a property or column has no counterpart.
+
+See xref:migration.adoc#_mapping_identification[] for how the conversion resolves properties and columns.
+
 == Relationship to the other libraries
 
 The Rust library is a native implementation of the same format and the same validators as the

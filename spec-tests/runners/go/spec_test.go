@@ -9,8 +9,11 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"testing"
 
+	"github.com/neo4j/ontology-graph-spec/go/mapping"
+	"github.com/neo4j/ontology-graph-spec/go/migration"
 	"github.com/neo4j/ontology-graph-spec/go/model"
 	"github.com/neo4j/ontology-graph-spec/go/validation"
 	"github.com/stretchr/testify/require"
@@ -25,7 +28,29 @@ func TestDocuments(t *testing.T) {
 			// round-trip to itself and validate clean, rather than encode to the canonical model.json
 			files, err := filepath.Glob(filepath.Join(dir, "*.json"))
 			require.NoError(t, err)
+			// `as-<version>.json` is what model.json is encoded as when targeting that older spec version
+			olderVersions, err := filepath.Glob(filepath.Join(dir, "as-*.json"))
+			require.NoError(t, err)
+			for _, file := range olderVersions {
+				version := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(file), "as-"), ".json")
+				encoded, err := migration.FromGraphSpec(decode(t, filepath.Join(dir, "model.json")), migration.ModelTypeGraphSpec, migration.ModelVersion(version))
+				require.NoError(t, err)
+				require.JSONEq(t, read(t, file), encoded, "model.json encoded as %s", version)
+			}
 			for _, file := range files {
+				if !strings.Contains(read(t, file), "/"+string(migration.ModelVersionGraphSpecLatest)+"/schema.json") {
+					// Forms written in an older spec version are migrated, as they may use fields the Go model
+					// no longer has, so they can't round-trip as written. They encode to the canonical model.json.
+					graph, err := migration.ToGraphSpec(read(t, file), migration.ModelTypeGraphSpec)
+					require.NoError(t, err)
+					encoded, err := json.Marshal(graph)
+					require.NoError(t, err)
+					require.JSONEq(t, read(t, filepath.Join(dir, "model.json")), string(encoded), "%s migrated", filepath.Base(file))
+					issues, err := validation.Validate(graph, validation.SetCore)
+					require.NoError(t, err)
+					require.Empty(t, issues, "%s core issues", filepath.Base(file))
+					continue
+				}
 				graph := decode(t, file)
 
 				encoded, err := json.Marshal(graph)
@@ -75,6 +100,28 @@ func TestValidate(t *testing.T) {
 				require.ElementsMatch(t, expected, actual, "issues for set %s", filepath.Base(set))
 			})
 		}
+	}
+}
+
+func TestConvert(t *testing.T) {
+	for _, dir := range caseDirs(t, "convert") {
+		t.Run(filepath.Base(dir), func(t *testing.T) {
+			properties := filepath.Join(dir, "properties.json")
+			columns := filepath.Join(dir, "columns.json")
+			for _, c := range []struct {
+				from, to string
+				target   mapping.Identification
+			}{
+				{properties, columns, mapping.IdentificationColumns},
+				{columns, properties, mapping.IdentificationProperties},
+			} {
+				converted, err := mapping.ConvertIdentification(decode(t, c.from), c.target)
+				require.NoError(t, err)
+				encoded, err := json.Marshal(converted)
+				require.NoError(t, err)
+				require.JSONEq(t, read(t, c.to), string(encoded), "%s converted to %s", filepath.Base(c.from), c.target)
+			}
+		})
 	}
 }
 

@@ -1,0 +1,170 @@
+{
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+    "version": "1",
+    "id": "multiple-sets",
+    "description": "Composite identifiers across two mapping sets, where each set has its own node mappings.",
+    "nodes": {
+        "person": {
+            "labels": {
+                "identifier": "Person"
+            },
+            "properties": {
+                "first": {
+                    "type": "STRING"
+                },
+                "last": {
+                    "type": "STRING"
+                }
+            }
+        },
+        "city": {
+            "labels": {
+                "identifier": "City"
+            },
+            "properties": {
+                "code": {
+                    "type": "STRING"
+                }
+            }
+        }
+    },
+    "relationships": {
+        "lives_in": {
+            "type": "LIVES_IN",
+            "from": {
+                "node": "person"
+            },
+            "to": {
+                "node": "city"
+            },
+            "properties": {
+                "since": {
+                    "type": "DATE"
+                }
+            }
+        }
+    },
+    "extensions": {
+        "data_source_mappings": {
+            "initial": [
+                {
+                    "type": "NODE",
+                    "node": "person",
+                    "table": "people",
+                    "properties": {
+                        "first": {
+                            "column": "first_name"
+                        },
+                        "last": {
+                            "column": "last_name"
+                        }
+                    },
+                    "identifying_columns": [
+                        "first_name",
+                        "last_name"
+                    ]
+                },
+                {
+                    "type": "NODE",
+                    "node": "city",
+                    "table": "cities",
+                    "properties": {
+                        "code": {
+                            "column": "city_code"
+                        }
+                    },
+                    "identifying_columns": [
+                        "city_code"
+                    ]
+                },
+                {
+                    "type": "RELATIONSHIP",
+                    "relationship": "lives_in",
+                    "table": "residences",
+                    "from_node_identifier": [
+                        {
+                            "node_column": "first_name",
+                            "relationship_column": "person_first"
+                        },
+                        {
+                            "node_column": "last_name",
+                            "relationship_column": "person_last"
+                        }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_column": "city_code",
+                            "relationship_column": "city"
+                        }
+                    ],
+                    "properties": {
+                        "since": {
+                            "column": "moved_in"
+                        }
+                    },
+                    "identifying_columns": [
+                        "moved_in"
+                    ]
+                },
+                {
+                    "type": "QUERY",
+                    "table": "people",
+                    "query": "MATCH (p:Person) RETURN p"
+                }
+            ],
+            "incremental": [
+                {
+                    "type": "NODE",
+                    "node": "person",
+                    "table": "people_delta",
+                    "properties": {
+                        "first": {
+                            "column": "given"
+                        },
+                        "last": {
+                            "column": "family"
+                        }
+                    },
+                    "identifying_columns": [
+                        "given",
+                        "family"
+                    ]
+                },
+                {
+                    "type": "NODE",
+                    "node": "city",
+                    "table": "cities_delta",
+                    "properties": {
+                        "code": {
+                            "column": "code"
+                        }
+                    },
+                    "identifying_columns": [
+                        "code"
+                    ]
+                },
+                {
+                    "type": "RELATIONSHIP",
+                    "relationship": "lives_in",
+                    "table": "residences_delta",
+                    "from_node_identifier": [
+                        {
+                            "node_column": "family",
+                            "relationship_column": "surname"
+                        },
+                        {
+                            "node_column": "given",
+                            "relationship_column": "forename"
+                        }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_column": "code",
+                            "relationship_column": "city_code"
+                        }
+                    ]
+                }
+            ]
+        }
+    }
+}

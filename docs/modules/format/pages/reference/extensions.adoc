@@ -143,6 +143,16 @@ The target of a foreign key.
 
 A mapping from a data source table to the graph. Either a node, relationship or query mapping.
 
+Node and relationship mappings say which rows are the same node or relationship either by properties
+(`identifying_properties`) or by columns (`identifying_columns`). Identifying by columns suits a virtual graph, where the
+columns need not be mapped to properties. A model uses one or the other across all of its mappings. A node or relationship can have several mappings, for example
+from different tables, but each must have the same `identifying_properties` and `identifying_columns` (in any order) as
+the first, because relationship mappings match nodes by those values whichever table backs the node.
+
+Documents written in 1.2.0 or earlier are migrated: a mapping's `key` moves to `identifying_properties`, and a
+relationship mapping's `from_node` and `to_node` become `from_node_identifier` and `to_node_identifier`, one
+`node_property` entry per mapped property. The target mapping's `label` was never used and is dropped.
+
 One of <<_node_mapping,node mapping>>, <<_query_mapping,query mapping>>, <<_relationship_mapping,relationship mapping>>,
 chosen by its `type`.
 
@@ -160,7 +170,9 @@ Maps rows of a table to nodes.
 | `properties` | map of <<_property_mapping,property mapping>> | Yes | Mappings from property ids to source columns.
 | `mode` | <<_mapping_mode,mapping mode>> | No | Whether nodes are merged with existing nodes or always created.
 | `match_label` | string | No | Label used to match existing nodes.
-| `key` | list of strings | No | Ids of the properties which identify a node.
+| `identifying_properties` | list of strings | No | Ids of the properties which identify a node.
+| `identifying_columns` | list of strings | No | Names of the source columns which identify a node, which don't need to be
+mapped to a property.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
 there is no dependency.
 | `id` | string | No | Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
@@ -178,13 +190,17 @@ Maps rows of a table to relationships.
 | `type` | `RELATIONSHIP` | Yes | Always `RELATIONSHIP`.
 | `relationship` | string | Yes | Id of the relationship being mapped.
 | `table` | string | Yes | Id of the source table.
-| `from_node` | <<_target_mapping,target mapping>> | Yes | How the start node of the relationship is matched.
-| `to_node` | <<_target_mapping,target mapping>> | Yes | How the end node of the relationship is matched.
+| `from_node_identifier` | list of <<_identifier_mapping,identifier mapping>> | No | How the start node of the
+relationship is matched, one entry per identifying property or column.
+| `to_node_identifier` | list of <<_identifier_mapping,identifier mapping>> | No | How the end node of the relationship
+is matched, one entry per identifying property or column.
 | `match_label` | string | No | Label used to match existing relationships.
 | `properties` | map of <<_property_mapping,property mapping>> | No | Mappings from property ids to source columns.
 | `mode` | <<_mapping_mode,mapping mode>> | No | Whether relationships are merged with existing relationships or always
 created.
-| `key` | list of strings | No | Ids of the properties which identify a relationship.
+| `identifying_properties` | list of strings | No | Ids of the properties which identify a relationship.
+| `identifying_columns` | list of strings | No | Names of the source columns which identify a relationship, which don't
+need to be mapped to a property.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
 there is no dependency.
 | `id` | string | No | Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
@@ -219,17 +235,18 @@ Maps a property to a source column.
 | `column` | string | Yes | Name of the source column.
 |===
 
-== Target mapping
+== Identifier mapping
 
-Identifies a node at one end of a mapped relationship.
+Matches a node at one end of a mapped relationship, by one of its identifying properties or columns, to a column of
+the relationship's table. Exactly one of `node_property` and `node_column` is set.
 
 [cols="2,2,1,5"]
 |===
 | Field | Type | Required | Description
 
-| `label` | string | No | Label of the node.
-| `properties` | map of <<_property_mapping,property mapping>> | No | Mappings from property ids to source columns used
-to match the node.
+| `node_property` | string | No | Id of an identifying property of the node.
+| `node_column` | string | No | Name of an identifying column of the node's table.
+| `relationship_column` | string | Yes | Name of the column of the relationship's table holding the node's value.
 |===
 
 == Mapping mode

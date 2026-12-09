@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "ev-route-planning"
 name: "EV Route Planning"
@@ -313,7 +313,7 @@ extensions:
           lat: { column: "lat" }
           lon: { column: "lon" }
           region: { column: "region" }
-        key: ["name"]
+        identifying_properties: ["name"]
       - type: "NODE"
         node: "ChargingStation"
         table: "charging-stations.csv"
@@ -324,7 +324,7 @@ extensions:
           region: { column: "region" }
           operator: { column: "operator" }
           power_kw: { column: "power_kw" }
-        key: ["name"]
+        identifying_properties: ["name"]
       - type: "NODE"
         node: "Car"
         table: "cars.csv"
@@ -336,18 +336,14 @@ extensions:
           efficiency_kwh_per_km: { column: "efficiency_kwh_per_km" }
           max_charge_power_kw: { column: "max_charge_power_kw" }
           current_soc_percent: { column: "current_soc_percent" }
-        key: ["id"]
+        identifying_properties: ["id"]
       - type: "RELATIONSHIP"
         relationship: "geoRoadGeo"
         table: "roads-city-city.csv"
-        from_node:
-          label: "Geo"
-          properties:
-            name: { column: "from_name" }
-        to_node:
-          label: "Geo"
-          properties:
-            name: { column: "to_name" }
+        from_node_identifier:
+          - { node_property: "name", relationship_column: "from_name" }
+        to_node_identifier:
+          - { node_property: "name", relationship_column: "to_name" }
         properties:
           road_ref: { column: "road_ref" }
           road_class: { column: "road_class" }
@@ -357,14 +353,10 @@ extensions:
       - type: "RELATIONSHIP"
         relationship: "geoRoadChargingStation"
         table: "roads-city-station.csv"
-        from_node:
-          label: "Geo"
-          properties:
-            name: { column: "from_name" }
-        to_node:
-          label: "ChargingStation"
-          properties:
-            name: { column: "to_name" }
+        from_node_identifier:
+          - { node_property: "name", relationship_column: "from_name" }
+        to_node_identifier:
+          - { node_property: "name", relationship_column: "to_name" }
         properties:
           road_ref: { column: "road_ref" }
           road_class: { column: "road_class" }
@@ -374,14 +366,10 @@ extensions:
       - type: "RELATIONSHIP"
         relationship: "chargingStationRoadGeo"
         table: "roads-station-city.csv"
-        from_node:
-          label: "ChargingStation"
-          properties:
-            name: { column: "from_name" }
-        to_node:
-          label: "Geo"
-          properties:
-            name: { column: "to_name" }
+        from_node_identifier:
+          - { node_property: "name", relationship_column: "from_name" }
+        to_node_identifier:
+          - { node_property: "name", relationship_column: "to_name" }
         properties:
           road_ref: { column: "road_ref" }
           road_class: { column: "road_class" }
@@ -391,16 +379,12 @@ extensions:
       - type: "RELATIONSHIP"
         relationship: "charge"
         table: "charges.csv"
-        from_node:
-          label: "ChargingStation"
-          properties:
-            name: { column: "station_name" }
-        to_node:
-          label: "ChargingStation"
-          properties:
-            name: { column: "station_name" }
+        from_node_identifier:
+          - { node_property: "name", relationship_column: "station_name" }
+        to_node_identifier:
+          - { node_property: "name", relationship_column: "station_name" }
         properties:
           tier: { column: "tier" }
           time_in_minutes: { column: "time_in_minutes" }
           power_kw: { column: "power_kw" }
-        key: ["tier"]
+        identifying_properties: ["tier"]

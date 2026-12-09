@@ -1,5 +1,5 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
   "version": "1",
   "id": "every-set",
   "description": "An issue from every validation set.",

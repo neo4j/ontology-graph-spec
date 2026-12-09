@@ -1,0 +1,77 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+version: "1"
+id: "inconsistent-mapping-keys"
+description: "Several mappings of one node or relationship that identify it differently."
+nodes:
+  person:
+    properties:
+      ssn: { type: "STRING" }
+      id: { type: "INTEGER" }
+relationships:
+  knows:
+    type: "KNOWS"
+    from: { node: "person" }
+    to: { node: "person" }
+    properties:
+      reference: { type: "STRING" }
+extensions:
+  data_source_tables:
+    employees:
+      source: "local"
+      columns:
+        - name: "id"
+        - name: "ssn"
+    contractors:
+      source: "local"
+      columns:
+        - name: "id"
+        - name: "ssn"
+    knows:
+      source: "local"
+      columns:
+        - name: "reference"
+        - name: "a_ssn"
+        - name: "b_ssn"
+  data_source_mappings:
+    load:
+      - type: "NODE"
+        node: "person"
+        table: "employees"
+        properties:
+          {}
+        identifying_columns: ["ssn"]
+      - type: "NODE"
+        node: "person"
+        table: "contractors"
+        properties:
+          {}
+        identifying_columns: ["id"]
+      - type: "NODE"
+        node: "person"
+        table: "contractors"
+        properties:
+          {}
+        identifying_columns: ["ssn", "id"]
+      - type: "RELATIONSHIP"
+        relationship: "knows"
+        table: "knows"
+        from_node_identifier:
+          - { node_column: "ssn", relationship_column: "a_ssn" }
+        to_node_identifier:
+          - { node_column: "ssn", relationship_column: "b_ssn" }
+        identifying_columns: ["reference"]
+      - type: "RELATIONSHIP"
+        relationship: "knows"
+        table: "knows"
+        from_node_identifier:
+          - { node_column: "ssn", relationship_column: "a_ssn" }
+        to_node_identifier:
+          - { node_column: "ssn", relationship_column: "b_ssn" }
+        identifying_columns: ["a_ssn"]
+    other:
+      - type: "NODE"
+        node: "person"
+        table: "employees"
+        properties:
+          {}
+        identifying_columns: ["ssn"]

@@ -63,11 +63,11 @@ fn schema_url() {
     // and documents from older released versions are read at the latest one, their schema
     // re-stamped.
     for (schema, expected) in [
-        ("https://neo4j.com/docs/ontology-graph-spec/1.2.0/", None),
-        ("https://neo4j.com/docs/ontology-graph-spec/1.2.0", None),
+        ("https://neo4j.com/docs/ontology-graph-spec/2.0.0/", None),
+        ("https://neo4j.com/docs/ontology-graph-spec/2.0.0", None),
         (
             "https://neo4j.com/docs/ontology-graph-spec/1.0.0/schema.json",
-            Some("https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"),
+            Some("https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"),
         ),
     ] {
         let json = format!("{{\"schema\":\"{schema}\",\"version\":\"1\",\"id\":\"t\"}}");
@@ -80,7 +80,7 @@ fn schema_url() {
     }
 
     // Surrounding whitespace is an issue, though the version still parses.
-    let schema = " https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json ";
+    let schema = " https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json ";
     let json = format!("{{\"schema\":\"{schema}\",\"version\":\"1\",\"id\":\"t\"}}");
     let model = raw_model(&json);
     let issues = model.validate(&ValidationSet::core());
@@ -271,8 +271,41 @@ fn mappable() {
         ),
         [(
             "missing_node_mapping_key".to_owned(),
-            "/extensions/data_source_mappings/load/0/key".to_owned()
+            "/extensions/data_source_mappings/load/0/identifying_properties".to_owned()
         )]
+    );
+
+    // Identifying columns satisfy the mapping key check, and duplicates in either list are found.
+    assert_eq!(
+        validate(
+            "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},
+             \"extensions\":{\"data_source_tables\":{\"people\":{\"source\":\"local\",\"columns\":[{\"name\":\"id\"}]}},
+             \"data_source_mappings\":{\"load\":[{\"type\":\"NODE\",\"node\":\"person\",\"table\":\"people\",
+                 \"properties\":{},\"identifying_columns\":[\"id\"]}]}}}",
+            &ValidationSet::mappable()
+        ),
+        []
+    );
+    assert_eq!(
+        validate(
+            "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},
+             \"relationships\":{\"knows\":{\"type\":\"KNOWS\",\"from\":{},\"to\":{},\"properties\":{\"p\":{\"type\":\"STRING\"}}}},
+             \"extensions\":{\"data_source_mappings\":{\"load\":[
+                 {\"type\":\"NODE\",\"node\":\"person\",\"table\":\"people\",\"properties\":{},
+                  \"identifying_properties\":[\"id\",\"id\"],\"identifying_columns\":[\"c\",\"c\"]},
+                 {\"type\":\"RELATIONSHIP\",\"relationship\":\"knows\",\"table\":\"people\",
+                  \"identifying_properties\":[\"p\",\"p\"],\"identifying_columns\":[\"c\",\"c\"]}]}}}",
+            &ValidationSet::core()
+        )
+        .into_iter()
+        .filter(|(code, _)| code.starts_with("duplicate_") && code.ends_with("_mapping_key"))
+        .collect::<Vec<_>>(),
+        [
+            ("duplicate_node_mapping_key".to_owned(), "/extensions/data_source_mappings/load/0/identifying_properties/1".to_owned()),
+            ("duplicate_node_mapping_key".to_owned(), "/extensions/data_source_mappings/load/0/identifying_columns/1".to_owned()),
+            ("duplicate_relationship_mapping_key".to_owned(), "/extensions/data_source_mappings/load/1/identifying_properties/1".to_owned()),
+            ("duplicate_relationship_mapping_key".to_owned(), "/extensions/data_source_mappings/load/1/identifying_columns/1".to_owned()),
+        ]
     );
 
     // Mapping dependency problems: duplicate ids, unknown, self, and one in another list. The id
@@ -343,7 +376,7 @@ fn bulk_importable() {
         [
             ("invalid_node_label_token".to_owned(), "/nodes/person/labels/identifier".to_owned()),
             ("invalid_relationship_type_token".to_owned(), "/relationships/knows/type".to_owned()),
-            ("invalid_node_mapping_key_type".to_owned(), "/extensions/data_source_mappings/load/0/key/0".to_owned()),
+            ("invalid_node_mapping_key_type".to_owned(), "/extensions/data_source_mappings/load/0/identifying_properties/0".to_owned()),
         ]
     );
 
@@ -488,4 +521,274 @@ fn all_covers_every_set() {
     // Nothing else fires: the KEY and UNIQUE constraints cover the same single property, which
     // only the key overlap flags.
     assert_eq!(codes.len(), 5, "{codes:?}");
+}
+
+/// A model with node `a` (property `id`), relationship `r` from `a` to `a`, a local `nodes` and a
+/// local `rels` table, and the given mappings in the list `load`.
+fn mapping_model(mappings: &str) -> GraphModel {
+    raw_model(&format!(
+        r#"{{
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+          "version": "1",
+          "id": "t",
+          "nodes": {{ "a": {{ "properties": {{ "id": {{ "type": "STRING" }} }} }} }},
+          "relationships": {{ "r": {{ "type": "R", "from": {{ "node": "a" }}, "to": {{ "node": "a" }} }} }},
+          "extensions": {{
+            "data_source_tables": {{
+              "nodes": {{ "source": "local", "columns": [{{ "name": "id" }}] }},
+              "rels": {{ "source": "local", "columns": [{{ "name": "from_id" }}, {{ "name": "to_id" }}] }}
+            }},
+            "data_source_mappings": {{ "load": [{mappings}] }}
+          }}
+        }}"#
+    ))
+}
+
+const COLUMN_NODE_MAPPING: &str = r#"{ "type": "NODE", "node": "a", "table": "nodes", "properties": {}, "identifying_columns": ["id"] }"#;
+
+/// Validates with `set`, leaving out the relationship endpoint issues: the mappings these tests
+/// write are partial on purpose, and the endpoints have a spec-test case of their own.
+fn run_validators(model: &GraphModel, set: &ValidationSet) -> Vec<Issue> {
+    model
+        .validate(set)
+        .into_iter()
+        .filter(|issue| {
+            !matches!(
+                issue.code.as_str(),
+                "missing_relationship_source_mapping" | "missing_relationship_target_mapping"
+            )
+        })
+        .collect()
+}
+
+#[test]
+fn mapping_columns() {
+    let mappable = ValidationSet::mappable();
+    let ok = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels",
+        "from_node_identifier": [{ "node_column": "id", "relationship_column": "from_id" }] }"#;
+    assert_eq!(
+        run_validators(
+            &mapping_model(&format!("{COLUMN_NODE_MAPPING}, {ok}")),
+            &mappable
+        ),
+        []
+    );
+
+    let bad = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels",
+        "identifying_columns": ["x"],
+        "from_node_identifier": [{ "node_column": "y", "relationship_column": "z" }] }"#;
+    let issues = run_validators(
+        &mapping_model(&format!("{COLUMN_NODE_MAPPING}, {bad}")),
+        &mappable,
+    );
+    assert_eq!(
+        codes_and_paths(&issues),
+        [
+            ("unknown_mapping_column", "/extensions/data_source_mappings/load/1/identifying_columns/0"),
+            ("unknown_mapping_column", "/extensions/data_source_mappings/load/1/from_node_identifier/0/relationship_column"),
+            ("unknown_mapping_column", "/extensions/data_source_mappings/load/1/from_node_identifier/0/node_column"),
+        ]
+        .map(|(code, path)| (code.to_owned(), path.to_owned()))
+    );
+    let details = |table: &str, column: &str| {
+        [("table", table), ("column", column)]
+            .map(|(k, v)| (k.to_owned(), v.to_owned()))
+            .into_iter()
+            .collect::<std::collections::BTreeMap<_, _>>()
+    };
+    assert_eq!(issues[0].details, details("rels", "x"));
+    assert_eq!(issues[1].details, details("rels", "z"));
+    assert_eq!(issues[2].details, details("nodes", "y"));
+
+    // Tables which aren't declared are skipped.
+    let undeclared = r#"{ "type": "NODE", "node": "a", "table": "other", "properties": {}, "identifying_columns": ["q"] }"#;
+    assert_eq!(run_validators(&mapping_model(undeclared), &mappable), []);
+}
+
+#[test]
+fn mapping_identification() {
+    let mappable = ValidationSet::mappable();
+    let relationship = |identifier: &str| {
+        format!(
+            r#"{{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels", "from_node_identifier": [{identifier}] }}"#
+        )
+    };
+    let column = relationship(r#"{ "node_column": "id", "relationship_column": "from_id" }"#);
+    assert_eq!(
+        run_validators(
+            &mapping_model(&format!("{COLUMN_NODE_MAPPING}, {column}")),
+            &mappable
+        ),
+        []
+    );
+
+    let node = r#"{ "type": "NODE", "node": "a", "table": "nodes", "properties": { "id": { "column": "id" } },
+        "identifying_properties": ["id"], "identifying_columns": ["id"] }"#;
+    let issues = run_validators(&mapping_model(&format!("{node}, {column}")), &mappable);
+    assert_eq!(
+        codes_and_paths(&issues),
+        [
+            (
+                "mixed_mapping_identification",
+                "/extensions/data_source_mappings/load/0/identifying_columns"
+            ),
+            (
+                "mixed_mapping_identification",
+                "/extensions/data_source_mappings/load/1/from_node_identifier/0/node_column"
+            ),
+        ]
+        .map(|(code, path)| (code.to_owned(), path.to_owned()))
+    );
+    let details: std::collections::BTreeMap<String, String> =
+        [("style".to_owned(), "properties".to_owned())].into();
+    assert_eq!(issues[0].details, details);
+    assert_eq!(
+        issues[0].message,
+        "Mappings are identified by properties, so this one can't be identified by columns"
+    );
+}
+
+#[test]
+fn mapping_identifying_consistency() {
+    let mappable = ValidationSet::mappable();
+    let node = |table: &str, identifying: &str| {
+        format!(
+            r#"{{ "type": "NODE", "node": "a", "table": "{table}", "properties": {{}}, {identifying} }}"#
+        )
+    };
+    let same = format!(
+        "{}, {}",
+        node("nodes", r#""identifying_columns": ["id", "x"]"#),
+        node("nodes", r#""identifying_columns": ["x", "id"]"#)
+    );
+    let consistent: Vec<_> = run_validators(&mapping_model(&same), &mappable)
+        .into_iter()
+        .filter(|issue| issue.code.starts_with("inconsistent_"))
+        .collect();
+    assert_eq!(consistent, []);
+
+    let differing = format!(
+        "{}, {}, {}",
+        node("nodes", r#""identifying_columns": ["id"]"#),
+        node("nodes", r#""identifying_columns": ["x"]"#),
+        node("nodes", r#""identifying_properties": ["id"]"#),
+    );
+    let relationships = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels", "identifying_properties": ["w"] },
+        { "type": "RELATIONSHIP", "relationship": "r", "table": "rels" }"#;
+    let issues: Vec<_> = run_validators(
+        &mapping_model(&format!("{differing}, {relationships}")),
+        &mappable,
+    )
+    .into_iter()
+    .filter(|issue| issue.code.starts_with("inconsistent_"))
+    .collect();
+    assert_eq!(
+        codes_and_paths(&issues),
+        [
+            (
+                "inconsistent_node_mapping_key",
+                "/extensions/data_source_mappings/load/1/identifying_columns"
+            ),
+            (
+                "inconsistent_node_mapping_key",
+                "/extensions/data_source_mappings/load/2/identifying_properties"
+            ),
+            (
+                "inconsistent_node_mapping_key",
+                "/extensions/data_source_mappings/load/2/identifying_columns"
+            ),
+            (
+                "inconsistent_relationship_mapping_key",
+                "/extensions/data_source_mappings/load/4/identifying_properties"
+            ),
+        ]
+        .map(|(code, path)| (code.to_owned(), path.to_owned()))
+    );
+    let details: std::collections::BTreeMap<String, String> =
+        [("node".to_owned(), "a".to_owned())].into();
+    assert_eq!(issues[0].details, details);
+}
+
+#[test]
+fn mapping_node_identifier() {
+    let core = ValidationSet::core();
+    let relationship = |from: &str| {
+        mapping_model(&format!(
+            r#"{{ "type": "RELATIONSHIP", "relationship": "r", "table": "t",
+                 "from_node_identifier": [{from}],
+                 "to_node_identifier": [{{ "node_property": "id", "relationship_column": "to_id" }}] }}"#
+        ))
+    };
+    assert_eq!(
+        run_validators(
+            &relationship(r#"{ "node_column": "id", "relationship_column": "from_id" }"#),
+            &core
+        ),
+        []
+    );
+
+    for identifier in [
+        r#"{ "node_property": "id", "node_column": "id", "relationship_column": "from_id" }"#,
+        r#"{ "relationship_column": "from_id" }"#,
+    ] {
+        let issues = run_validators(&relationship(identifier), &core);
+        assert_eq!(
+            codes_and_paths(&issues),
+            [(
+                "invalid_mapping_node_identifier".to_owned(),
+                "/extensions/data_source_mappings/load/0/from_node_identifier/0".to_owned()
+            )]
+        );
+        assert_eq!(
+            issues[0].details.get("relationship").map(String::as_str),
+            Some("r")
+        );
+    }
+
+    let issues = run_validators(
+        &relationship(r#"{ "node_property": "nope", "relationship_column": "from_id" }"#),
+        &core,
+    );
+    assert_eq!(
+        codes_and_paths(&issues),
+        [(
+            "unknown_mapping_node_identifier_property".to_owned(),
+            "/extensions/data_source_mappings/load/0/from_node_identifier/0/node_property"
+                .to_owned()
+        )]
+    );
+    assert_eq!(issues[0].details.get("node").map(String::as_str), Some("a"));
+    assert_eq!(
+        issues[0].details.get("property").map(String::as_str),
+        Some("nope")
+    );
+}
+
+#[test]
+fn node_mapping_key_column_type() {
+    let model = raw_model(
+        r#"{
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+          "version": "1", "id": "t",
+          "nodes": { "a": {} },
+          "extensions": {
+            "data_source_tables": { "nodes": { "source": "local", "columns": [
+              { "name": "ok", "supported": ["STRING"] },
+              { "name": "any" },
+              { "name": "bad", "supported": ["BOOLEAN"] }
+            ] } },
+            "data_source_mappings": { "load": [
+              { "type": "NODE", "node": "a", "table": "nodes", "properties": {},
+                "identifying_columns": ["ok", "any", "bad", "missing"] }
+            ] }
+          }
+        }"#,
+    );
+    assert_eq!(
+        codes_and_paths(&model.validate(&ValidationSet::bulk_importable())),
+        [(
+            "invalid_node_mapping_key_type".to_owned(),
+            "/extensions/data_source_mappings/load/0/identifying_columns/2".to_owned()
+        )]
+    );
 }

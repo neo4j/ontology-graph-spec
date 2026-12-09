@@ -105,6 +105,16 @@ type GraphModelExtensions struct {
 	DataSourceTables *map[string]Table `json:"data_source_tables,omitempty"`
 }
 
+// Matches a node at one end of a mapped relationship, by one of its identifying properties or columns, to a column of the relationship's table. Exactly one of node_property and node_column is set.
+type IdentifierMapping struct {
+	// Name of an identifying column of the node's table.
+	NodeColumn *string `json:"node_column,omitempty"`
+	// Id of an identifying property of the node.
+	NodeProperty *string `json:"node_property,omitempty"`
+	// Name of the column of the relationship's table holding the node's value.
+	RelationshipColumn string `json:"relationship_column"`
+}
+
 // Configuration specific to the type of an index.
 type IndexOption struct {
 	IndexOptionVariant
@@ -281,8 +291,10 @@ type MappingNode struct {
 	DependsOn *string `json:"depends_on,omitempty"`
 	// Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
 	ID *string `json:"id,omitempty"`
-	// Ids of the properties which identify a node.
-	Key *[]string `json:"key,omitempty"`
+	// Names of the source columns which identify a node, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingColumns *[]string `json:"identifying_columns,omitempty"`
+	// Ids of the properties which identify a node. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingProperties *[]string `json:"identifying_properties,omitempty"`
 	// Label used to match existing nodes.
 	MatchLabel *string `json:"match_label,omitempty"`
 	// Whether nodes are merged with existing nodes or always created.
@@ -575,12 +587,14 @@ type MappingRelationship struct {
 	Custom *map[string]any `json:"custom,omitempty"`
 	// Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency.
 	DependsOn *string `json:"depends_on,omitempty"`
-	// How the start node of the relationship is matched.
-	FromNode TargetMapping `json:"from_node"`
+	// How the start node of the relationship is matched, one entry per identifying property or column.
+	FromNodeIdentifier *[]IdentifierMapping `json:"from_node_identifier,omitempty"`
 	// Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
 	ID *string `json:"id,omitempty"`
-	// Ids of the properties which identify a relationship.
-	Key *[]string `json:"key,omitempty"`
+	// Names of the source columns which identify a relationship, which don't need to be mapped to a property. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingColumns *[]string `json:"identifying_columns,omitempty"`
+	// Ids of the properties which identify a relationship. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
+	IdentifyingProperties *[]string `json:"identifying_properties,omitempty"`
 	// Label used to match existing relationships.
 	MatchLabel *string `json:"match_label,omitempty"`
 	// Whether relationships are merged with existing relationships or always created.
@@ -591,8 +605,8 @@ type MappingRelationship struct {
 	Relationship string `json:"relationship"`
 	// Id of the source table.
 	Table string `json:"table"`
-	// How the end node of the relationship is matched.
-	ToNode TargetMapping `json:"to_node"`
+	// How the end node of the relationship is matched, one entry per identifying property or column.
+	ToNodeIdentifier *[]IdentifierMapping `json:"to_node_identifier,omitempty"`
 }
 
 func (MappingRelationship) isMapping() {}
@@ -715,14 +729,6 @@ type TableColumn struct {
 	Supported *[]Neo4jType `json:"supported,omitempty"`
 	// Data type of the column in the source.
 	Type *string `json:"type,omitempty"`
-}
-
-// Identifies a node at one end of a mapped relationship.
-type TargetMapping struct {
-	// Label of the node.
-	Label *string `json:"label,omitempty"`
-	// Mappings from property ids to source columns used to match the node.
-	Properties *map[string]PropertyMapping `json:"properties,omitempty"`
 }
 
 // Configuration of a vector index.

@@ -33,12 +33,12 @@ data class RelationshipMapping @JvmOverloads constructor(
     var relationship: String,
     @Description("Id of the source table.")
     var table: String,
-    @SerialName("from_node")
-    @Description("How the start node of the relationship is matched.")
-    val fromNode: TargetMapping,
-    @SerialName("to_node")
-    @Description("How the end node of the relationship is matched.")
-    val toNode: TargetMapping,
+    @SerialName("from_node_identifier")
+    @Description("How the start node of the relationship is matched, one entry per identifying property or column.")
+    val fromNodeIdentifier: MutableList<IdentifierMapping> = mutableListOf(),
+    @SerialName("to_node_identifier")
+    @Description("How the end node of the relationship is matched, one entry per identifying property or column.")
+    val toNodeIdentifier: MutableList<IdentifierMapping> = mutableListOf(),
     @SerialName("match_label")
     @Description("Label used to match existing relationships.")
     var matchLabel: String? = null,
@@ -46,8 +46,18 @@ data class RelationshipMapping @JvmOverloads constructor(
     val properties: MutableMap<String, PropertyMapping> = mutableMapOf(),
     @Description("Whether relationships are merged with existing relationships or always created.")
     var mode: MappingMode = MappingMode.MERGE,
-    @Description("Ids of the properties which identify a relationship.")
-    val key: MutableList<String> = mutableListOf(),
+    @SerialName("identifying_properties")
+    @Description(
+        "Ids of the properties which identify a relationship. Only one of identifying_properties and " +
+            "identifying_columns is used across the mappings of a model."
+    )
+    val identifyingProperties: MutableList<String> = mutableListOf(),
+    @SerialName("identifying_columns")
+    @Description(
+        "Names of the source columns which identify a relationship, which don't need to be mapped to a property. " +
+            "Only one of identifying_properties and identifying_columns is used across the mappings of a model."
+    )
+    val identifyingColumns: MutableList<String> = mutableListOf(),
     @SerialName("depends_on")
     @Description(
         "Id of another mapping in the same list which must be imported before this one. " +

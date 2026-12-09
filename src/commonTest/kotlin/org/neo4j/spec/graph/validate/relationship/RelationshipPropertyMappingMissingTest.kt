@@ -20,7 +20,6 @@ import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.GraphModelExtensions
 import org.neo4j.spec.graph.model.extension.mapping.PropertyMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
 import org.neo4j.spec.graph.model.extension.source.Table
 import org.neo4j.spec.graph.model.property.Property
 import org.neo4j.spec.graph.model.relationship.Relationship
@@ -53,8 +52,6 @@ class RelationshipPropertyMappingMissingTest {
     private fun mapping(properties: MutableMap<String, PropertyMapping>) = RelationshipMapping(
         relationship = "rel0",
         table = "t",
-        fromNode = TargetMapping(),
-        toNode = TargetMapping(),
         properties = properties
     )
 

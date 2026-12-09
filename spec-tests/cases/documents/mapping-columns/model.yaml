@@ -1,0 +1,71 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+version: "1"
+id: "mapping-columns"
+description: "Mappings identifying nodes and relationships by table columns that need not be mapped to a property."
+nodes:
+  account:
+    labels:
+      identifier: "Account"
+    properties:
+      email: { type: "STRING" }
+      name: { type: "STRING" }
+relationships:
+  transaction:
+    type: "TRANSACTION"
+    from: { node: "account" }
+    to: { node: "account" }
+    properties:
+      date: { type: "DATE" }
+      amount: { type: "FLOAT" }
+extensions:
+  data_source_tables:
+    accounts:
+      source: "sql/postgres"
+      columns:
+        - name: "id"
+          type: "bigint"
+          supported: ["INTEGER"]
+        - name: "email"
+          type: "varchar"
+          supported: ["STRING"]
+        - name: "name"
+          type: "varchar"
+          supported: ["STRING"]
+    transactions:
+      source: "sql/postgres"
+      columns:
+        - name: "id"
+          type: "bigint"
+          supported: ["INTEGER"]
+        - name: "from_id"
+          type: "bigint"
+          supported: ["INTEGER"]
+        - name: "to_id"
+          type: "bigint"
+          supported: ["INTEGER"]
+        - name: "created_at"
+          type: "date"
+          supported: ["DATE"]
+        - name: "amount"
+          type: "numeric"
+          supported: ["FLOAT"]
+  data_source_mappings:
+    default:
+      - type: "NODE"
+        node: "account"
+        table: "accounts"
+        properties:
+          email: { column: "email" }
+          name: { column: "name" }
+        identifying_columns: ["id"]
+      - type: "RELATIONSHIP"
+        relationship: "transaction"
+        table: "transactions"
+        from_node_identifier:
+          - { node_column: "id", relationship_column: "from_id" }
+        to_node_identifier:
+          - { node_column: "id", relationship_column: "to_id" }
+        properties:
+          date: { column: "created_at" }
+          amount: { column: "amount" }
+        identifying_columns: ["id"]

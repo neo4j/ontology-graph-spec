@@ -21,6 +21,9 @@ import kotlinx.schema.generator.json.JsonSchemaConfig
 import kotlinx.schema.generator.json.serialization.SerializationClassJsonSchemaGenerator
 import kotlinx.schema.generator.json.serialization.SerializationClassSchemaIntrospector
 import kotlinx.schema.json.encodeToString
+import kotlinx.serialization.ExperimentalSerializationApi
+import kotlinx.serialization.descriptors.SerialDescriptor
+import kotlinx.serialization.descriptors.elementDescriptors
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonElement
 import kotlinx.serialization.json.JsonObject
@@ -49,7 +52,53 @@ fun main(args: Array<String>) {
             jsonSchemaConfig = JsonSchemaConfig.Default
         )
     val schema = json.parseToJsonElement(generator.generateSchema(GraphModel.serializer().descriptor).encodeToString(json)).jsonObject
-    out.writeText(json.encodeToString(JsonElement.serializer(), withId(schema, Version.schemaUrl(Version.LATEST))))
+    val deprecated = deprecatedProperties(GraphModel.serializer().descriptor)
+    out.writeText(
+        json.encodeToString(JsonElement.serializer(), withId(withDeprecated(schema, deprecated), Version.schemaUrl(Version.LATEST)))
+    )
+}
+
+/**
+ * Definition name to the names of its properties marked [SchemaDeprecated], found by walking the descriptor tree.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+private fun deprecatedProperties(root: SerialDescriptor): Map<String, Set<String>> {
+    val found = mutableMapOf<String, MutableSet<String>>()
+    val seen = mutableSetOf<SerialDescriptor>()
+    fun visit(descriptor: SerialDescriptor) {
+        if (!seen.add(descriptor)) return
+        for (i in 0 until descriptor.elementsCount) {
+            if (descriptor.getElementAnnotations(i).any { it is SchemaDeprecated }) {
+                found.getOrPut(descriptor.serialName.removeSuffix("?")) { mutableSetOf() }.add(descriptor.getElementName(i))
+            }
+        }
+        descriptor.elementDescriptors.forEach(::visit)
+    }
+    visit(root)
+    return found
+}
+
+/**
+ * Adds `"deprecated": true` to each deprecated property in `$defs`.
+ */
+private fun withDeprecated(schema: JsonObject, deprecated: Map<String, Set<String>>): JsonObject {
+    val defs = schema["\$defs"]?.jsonObject ?: return schema
+    val updated = JsonObject(
+        defs.mapValues { (name, def) ->
+            val names = deprecated[name] ?: return@mapValues def
+            val properties = def.jsonObject["properties"]?.jsonObject ?: return@mapValues def
+            JsonObject(
+                def.jsonObject + (
+                    "properties" to JsonObject(
+                        properties.mapValues { (property, value) ->
+                            if (property in names) JsonObject(value.jsonObject + ("deprecated" to JsonPrimitive(true))) else value
+                        }
+                    )
+                    )
+            )
+        }
+    )
+    return JsonObject(schema + ("\$defs" to updated))
 }
 
 /**

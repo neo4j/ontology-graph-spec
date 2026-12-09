@@ -17,7 +17,7 @@
 
 //! A property of a node or relationship, and the Neo4j types it can have.
 
-use super::de::string_lenient;
+use super::de::{string_lenient, strings_lenient};
 use serde::{Deserialize, Serialize};
 
 use super::custom::CustomExtensions;
@@ -178,5 +178,6 @@ pub struct Property {
     pub pattern: String,
     /// Values the property is restricted to.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(deserialize_with = "strings_lenient")]
     pub one_of: Vec<String>,
 }

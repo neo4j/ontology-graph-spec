@@ -34,8 +34,10 @@ public final class NodeMappingKeyType implements NodeValidation {
             var mappingId = item.getMappingId();
             var index = item.getIndex();
             var nodeMapping = item.getMapping();
-            for (int keyIndex = 0; keyIndex < nodeMapping.getKey().size(); keyIndex++) {
-                var propertyId = nodeMapping.getKey().get(keyIndex);
+            for (int keyIndex = 0;
+                    keyIndex < nodeMapping.getIdentifyingProperties().size();
+                    keyIndex++) {
+                var propertyId = nodeMapping.getIdentifyingProperties().get(keyIndex);
                 Property property = node.getProperties().get(propertyId);
                 if (property == null) {
                     continue;
@@ -45,8 +47,46 @@ public final class NodeMappingKeyType implements NodeValidation {
                             "invalid_node_mapping_key_type",
                             "Mapping key '" + propertyId + "' on node '" + nodeId + "' must be STRING or INTEGER",
                             Issue.jsonPointerOf(
-                                    "extensions", "data_source_mappings", mappingId, index, "key", keyIndex)));
+                                    "extensions",
+                                    "data_source_mappings",
+                                    mappingId,
+                                    index,
+                                    "identifying_properties",
+                                    keyIndex)));
                 }
+            }
+            var table = model.getExtensions().getDataSourceTables().get(nodeMapping.getTable());
+            if (table == null) {
+                continue;
+            }
+            for (int keyIndex = 0;
+                    keyIndex < nodeMapping.getIdentifyingColumns().size();
+                    keyIndex++) {
+                var columnName = nodeMapping.getIdentifyingColumns().get(keyIndex);
+                var column = table.getColumns().stream()
+                        .filter(it -> it.getName().equals(columnName))
+                        .findFirst()
+                        .orElse(null);
+                if (column == null) {
+                    continue;
+                }
+                var supported = column.getSupported();
+                if (supported.isEmpty()
+                        || supported.contains(Neo4jType.STRING)
+                        || supported.contains(Neo4jType.INTEGER)) {
+                    continue;
+                }
+                issues.add(new Issue(
+                        "invalid_node_mapping_key_type",
+                        "Mapping key column '" + columnName + "' on node '" + nodeId
+                                + "' must support STRING or INTEGER",
+                        Issue.jsonPointerOf(
+                                "extensions",
+                                "data_source_mappings",
+                                mappingId,
+                                index,
+                                "identifying_columns",
+                                keyIndex)));
             }
         }
     }

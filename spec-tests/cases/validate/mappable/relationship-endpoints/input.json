@@ -1,0 +1,74 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+  "version": "1",
+  "id": "relationship-endpoints",
+  "description": "Relationship mapping endpoints which are missing, don't cover a node key or have an incompatible column type.",
+  "nodes": {
+    "person": {
+      "properties": {
+        "id": { "type": "INTEGER" },
+        "name": { "type": "STRING" }
+      }
+    }
+  },
+  "relationships": {
+    "knows": {
+      "type": "KNOWS",
+      "from": { "node": "person" },
+      "to": { "node": "person" }
+    },
+    "likes": {
+      "type": "LIKES",
+      "from": { "node": "person" },
+      "to": { "node": "person" }
+    },
+    "unmapped": {
+      "type": "UNMAPPED",
+      "from": { "node": "person" },
+      "to": { "node": "person" }
+    }
+  },
+  "extensions": {
+    "data_source_tables": {
+      "people": {
+        "source": "local",
+        "columns": [
+          { "name": "id", "type": "int", "supported": ["INTEGER", "STRING"] },
+          { "name": "name", "type": "text", "supported": ["STRING"] }
+        ]
+      },
+      "relations": {
+        "source": "local",
+        "columns": [
+          { "name": "src_id", "type": "text", "supported": ["STRING"] },
+          { "name": "dst_id", "type": "int", "supported": ["INTEGER"] },
+          { "name": "src_name", "type": "text", "supported": ["STRING"] }
+        ]
+      }
+    },
+    "data_source_mappings": {
+      "load": [
+        {
+          "type": "NODE",
+          "node": "person",
+          "table": "people",
+          "properties": { "id": { "column": "id" }, "name": { "column": "name" } },
+          "identifying_properties": ["id"]
+        },
+        {
+          "type": "RELATIONSHIP",
+          "relationship": "knows",
+          "table": "relations",
+          "from_node_identifier": [ { "node_property": "id", "relationship_column": "src_id" } ]
+        },
+        {
+          "type": "RELATIONSHIP",
+          "relationship": "likes",
+          "table": "relations",
+          "from_node_identifier": [ { "node_property": "name", "relationship_column": "src_name" } ],
+          "to_node_identifier": [ { "node_property": "id", "relationship_column": "dst_id" } ]
+        }
+      ]
+    }
+  }
+}

@@ -1,5 +1,5 @@
 # The same document as explicit.yaml with every null written as ~.
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: nulls-and-empties
 name: Nulls and empties
@@ -149,18 +149,18 @@ extensions:
           name: { column: name }
         mode: MERGE
         match_label: ~
-        key: []
+        identifying_properties: []
+        identifying_columns: []
         depends_on: ""
       - type: RELATIONSHIP
         relationship: knows
         table: people
-        from_node:
-          properties: {}
-        to_node:
-          properties: {}
+        from_node_identifier: []
+        to_node_identifier: []
         match_label: ~
         properties: {}
         mode: MERGE
-        key: []
+        identifying_properties: []
+        identifying_columns: []
         depends_on: ""
   custom: {}

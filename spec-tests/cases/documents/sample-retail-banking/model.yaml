@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "retail-banking"
 name: "Retail Banking Transaction Fraud Ring"
@@ -89,7 +89,7 @@ extensions:
         table: "accounts.csv"
         properties:
           accountNumber: { column: "accountNumber" }
-        key: ["accountNumber"]
+        identifying_properties: ["accountNumber"]
       - type: "NODE"
         node: "Transaction"
         table: "transactions.csv"
@@ -98,26 +98,18 @@ extensions:
           amount: { column: "amount" }
           currency: { column: "currency" }
           date: { column: "date" }
-        key: ["transactionId"]
+        identifying_properties: ["transactionId"]
       - type: "RELATIONSHIP"
         relationship: "benefitsTo"
         table: "transactions.csv"
-        from_node:
-          label: "Transaction"
-          properties:
-            transactionId: { column: "transactionId" }
-        to_node:
-          label: "Account"
-          properties:
-            accountNumber: { column: "targetAccountNumber" }
+        from_node_identifier:
+          - { node_property: "transactionId", relationship_column: "transactionId" }
+        to_node_identifier:
+          - { node_property: "accountNumber", relationship_column: "targetAccountNumber" }
       - type: "RELATIONSHIP"
         relationship: "performs"
         table: "transactions.csv"
-        from_node:
-          label: "Account"
-          properties:
-            accountNumber: { column: "sourceAccountNumber" }
-        to_node:
-          label: "Transaction"
-          properties:
-            transactionId: { column: "transactionId" }
+        from_node_identifier:
+          - { node_property: "accountNumber", relationship_column: "sourceAccountNumber" }
+        to_node_identifier:
+          - { node_property: "transactionId", relationship_column: "transactionId" }

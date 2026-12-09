@@ -12,6 +12,7 @@ use std::path::{Path, PathBuf};
 use ontology_graph_spec::model::GraphModel;
 use ontology_graph_spec::validate::{Issue, ValidationSet};
 use ontology_graph_spec::GraphSpec;
+use ontology_graph_spec::MappingIdentification;
 
 /// The cases directory, three levels up from this package.
 const CASES: &str = "../../cases";
@@ -22,6 +23,34 @@ fn documents() {
         let name = dir.file_name().unwrap().to_str().unwrap().to_owned();
         let json = read(&dir.join("model.json"));
         let yaml = read(&dir.join("model.yaml"));
+
+        for file in older_version_files(&dir) {
+            let name = file.file_name().unwrap().to_str().unwrap();
+            let version = name
+                .strip_prefix("as-")
+                .and_then(|name| name.rsplit_once('.'))
+                .map(|(version, _)| version)
+                .unwrap();
+            let model = decode(&dir.join("model.json"));
+            let is_yaml = file.extension().and_then(|e| e.to_str()) == Some("yaml");
+            let spec = if is_yaml {
+                GraphSpec::Yaml
+            } else {
+                GraphSpec::Json
+            };
+            let encoded = spec
+                .encode_to_version(&model, version)
+                .unwrap_or_else(|error| panic!("{name} encoded as {version}: {error}"));
+            if is_yaml {
+                assert_eq!(read(&file), encoded, "model.json encoded as {version} YAML");
+            } else {
+                assert_eq!(
+                    json_value(&read(&file)),
+                    json_value(&encoded),
+                    "model.json encoded as {version} JSON"
+                );
+            }
+        }
 
         for file in document_files(&dir) {
             let model = decode(&file);
@@ -51,8 +80,9 @@ fn documents() {
 
 #[test]
 fn schema() {
-    // Every JSON document in a documents case is valid against the published JSON Schema, as
-    // the reference runner asserts.
+    // Every JSON document in a documents case written in the latest spec version is valid against
+    // the published JSON Schema, as the reference runner asserts. Documents of older versions are
+    // migrated when decoded, and may use fields the schema no longer has.
     let mut count = 0;
     for dir in case_dirs("documents") {
         for file in document_files(&dir) {
@@ -61,6 +91,14 @@ fn schema() {
             }
             let value: serde_json::Value = serde_json::from_str(&read(&file))
                 .unwrap_or_else(|error| panic!("parsing {}: {error}", file.display()));
+            let latest = format!("/{}/", ontology_graph_spec::model::version::LATEST);
+            if !value["schema"]
+                .as_str()
+                .unwrap_or_default()
+                .contains(&latest)
+            {
+                continue;
+            }
             ontology_graph_spec::codec::validate_document_schema(&value)
                 .unwrap_or_else(|errors| panic!("{} schema errors: {errors:?}", file.display()));
             count += 1;
@@ -119,6 +157,40 @@ fn validate() {
     }
 }
 
+#[test]
+fn convert() {
+    // Converting the mappings of properties.json to columns gives columns.json, and back again.
+    let cases = case_dirs("convert");
+    assert!(!cases.is_empty(), "found convert cases");
+    for dir in cases {
+        let properties = read(&dir.join("properties.json"));
+        let columns = read(&dir.join("columns.json"));
+        let name = dir.display();
+
+        let to_columns = decode(&dir.join("properties.json"))
+            .convert_mapping_identification(MappingIdentification::Columns)
+            .unwrap_or_else(|error| panic!("{name} properties to columns: {error}"));
+        assert_eq!(
+            json_value(&columns),
+            json_value(&GraphSpec::Json.encode(&to_columns).unwrap()),
+            "{name} properties to columns"
+        );
+
+        let to_properties = decode(&dir.join("columns.json"))
+            .convert_mapping_identification(MappingIdentification::Properties)
+            .unwrap_or_else(|error| panic!("{name} columns to properties: {error}"));
+        assert_eq!(
+            json_value(&properties),
+            json_value(&GraphSpec::Json.encode(&to_properties).unwrap()),
+            "{name} columns to properties"
+        );
+    }
+}
+
+fn json_value(json: &str) -> serde_json::Value {
+    serde_json::from_str(json).unwrap()
+}
+
 /// The canonical `model.json` and `model.yaml` first, then every alternative form of the same
 /// model.
 fn document_files(dir: &Path) -> Vec<PathBuf> {
@@ -138,6 +210,22 @@ fn document_files(dir: &Path) -> Vec<PathBuf> {
         .collect();
     others.sort();
     files.extend(others);
+    files
+}
+
+/// The `as-<version>` files, which `model.json` is encoded as when targeting that older spec
+/// version.
+fn older_version_files(dir: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = fs::read_dir(dir)
+        .unwrap()
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("as-"))
+        })
+        .collect();
+    files.sort();
     files
 }
 

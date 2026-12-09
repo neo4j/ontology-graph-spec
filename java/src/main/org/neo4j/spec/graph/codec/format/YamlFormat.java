@@ -69,7 +69,11 @@ public final class YamlFormat implements Format {
                             "extensions.data_source_tables.*.foreign_keys.*.columns",
                             "extensions.data_source_tables.*.foreign_keys.*.references.columns",
                             "extensions.data_source_mappings.*[*].properties.*",
+                            "extensions.data_source_mappings.*[*].identifying_properties",
+                            "extensions.data_source_mappings.*[*].identifying_columns",
                             "extensions.data_source_mappings.*[*].key",
+                            "extensions.data_source_mappings.*[*].from_node_identifier[*]",
+                            "extensions.data_source_mappings.*[*].to_node_identifier[*]",
                             "extensions.data_source_mappings.*[*].from_node.properties.*",
                             "extensions.data_source_mappings.*[*].to_node.properties.*")));
 

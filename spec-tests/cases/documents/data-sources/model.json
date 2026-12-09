@@ -1,5 +1,5 @@
 {
-    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
     "version": "1",
     "id": "data-sources",
     "name": "Data Sources",
@@ -184,7 +184,7 @@
                     },
                     "mode": "CREATE",
                     "match_label": "Customer",
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ],
                     "id": "customers",
@@ -208,7 +208,7 @@
                         }
                     },
                     "mode": "CREATE",
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ],
                     "depends_on": "customers",
@@ -218,22 +218,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "placed",
                     "table": "orders",
-                    "from_node": {
-                        "label": "Customer",
-                        "properties": {
-                            "id": {
-                                "column": "customer_id"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "customer_id"
                         }
-                    },
-                    "to_node": {
-                        "label": "Order",
-                        "properties": {
-                            "id": {
-                                "column": "order_id"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "order_id"
                         }
-                    },
+                    ],
                     "match_label": "PLACED",
                     "properties": {
                         "channel": {
@@ -244,7 +240,7 @@
                         }
                     },
                     "mode": "CREATE",
-                    "key": [
+                    "identifying_properties": [
                         "reference"
                     ],
                     "depends_on": "orders",
@@ -280,7 +276,7 @@
                             "column": "customer_id"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "id"
                     ]
                 },
@@ -288,20 +284,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "placed",
                     "table": "orders",
-                    "from_node": {
-                        "properties": {
-                            "id": {
-                                "column": "customer_id"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "customer_id"
                         }
-                    },
-                    "to_node": {
-                        "properties": {
-                            "id": {
-                                "column": "order_id"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "id",
+                            "relationship_column": "order_id"
                         }
-                    }
+                    ]
                 }
             ]
         }

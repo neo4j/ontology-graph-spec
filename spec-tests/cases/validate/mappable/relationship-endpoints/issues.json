@@ -1,0 +1,27 @@
+[
+    {
+        "code": "incompatible_relationship_endpoint_column_type",
+        "path": "/extensions/data_source_mappings/load/1/from_node_identifier/0/relationship_column",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_source_mapping",
+        "path": "/extensions/data_source_mappings/load/2/from_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_source_mapping",
+        "path": "/relationships/unmapped",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_target_mapping",
+        "path": "/extensions/data_source_mappings/load/1/to_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_target_mapping",
+        "path": "/relationships/unmapped",
+        "details": {}
+    }
+]

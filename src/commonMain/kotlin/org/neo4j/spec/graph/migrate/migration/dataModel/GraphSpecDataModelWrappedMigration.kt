@@ -31,7 +31,7 @@ import org.neo4j.spec.graph.model.Version
 class GraphSpecDataModelWrappedMigration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V1_2,
+        from = Version.V2_0,
         toType = Type.DATA_MODEL_WRAPPED,
         to = Version.DATA_MODEL_V3_0
     ) {

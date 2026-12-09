@@ -27,6 +27,7 @@ pub mod custom;
 pub(crate) mod de;
 pub mod index_option;
 pub mod mapping;
+pub mod mapping_conversion;
 pub(crate) mod name_format;
 pub mod node;
 pub(crate) mod notation;
@@ -43,6 +44,7 @@ use serde::{Deserialize, Serialize};
 use crate::validate::ValidationSet;
 use custom::CustomValue;
 use mapping::Mapping;
+use mapping_conversion::{MappingConversionError, MappingIdentification};
 use node::Node;
 use relationship::Relationship;
 use source::Table;
@@ -84,6 +86,22 @@ impl GraphModel {
     /// Expands any shorthand in the model into its longhand form, see [`notation`].
     pub fn longhand(&mut self) {
         notation::longhand(self);
+    }
+
+    /// Returns a copy of the model whose node and relationship mappings identify rows by
+    /// `target`: property ids are swapped for the columns mapped to them, or columns for the first
+    /// property mapped from them. Relationship node identifiers are resolved through the single
+    /// node mapping of the end node in the same mapping set. The model itself is left unchanged.
+    ///
+    /// # Errors
+    ///
+    /// Fails when a property or column has no counterpart, or an end node doesn't have exactly
+    /// one node mapping in the set.
+    pub fn convert_mapping_identification(
+        &self,
+        target: MappingIdentification,
+    ) -> Result<GraphModel, MappingConversionError> {
+        mapping_conversion::convert(self, target)
     }
 
     /// Checks the model against a [set of validators](crate::validate), returning every issue found.

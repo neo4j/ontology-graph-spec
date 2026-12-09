@@ -17,7 +17,19 @@ TIP: The xref:libraries:validation.adoc[libraries] check these rules when they v
 * The `properties` of a relationship constraint must be ids of the relationship's properties.
 * The `properties` of a node index must be ids of the node's properties.
 * The `properties` of a relationship index must be ids of the relationship's properties.
-* The `key` of a relationship mapping must contain only ids of the mapped relationship's properties.
+* The `identifying_properties` of a relationship mapping must contain only ids of the mapped relationship's properties.
+* The `node_property` of an entry in a relationship mapping's `from_node_identifier` or `to_node_identifier` must be the
+id of a property of the relationship's `from` or `to` node.
+
+== Mappings
+
+* Every mapping of a node or relationship must have the same `identifying_properties` and `identifying_columns` as its
+first mapping, ignoring order.
+
+== Identifier mappings
+
+* An entry of a relationship mapping's `from_node_identifier` or `to_node_identifier` must set exactly one of
+`node_property` and `node_column`.
 
 == Constraints
 
@@ -46,7 +58,7 @@ These lists must not repeat an entry:
 * The `implied` and `optional` labels of a node.
 * The `labels` and `properties` of a node index, and the `properties` of a relationship index.
 * The `properties` of a node or relationship constraint.
-* The `key` of a node or relationship mapping.
+* The `identifying_properties` and `identifying_columns` of a node or relationship mapping.
 * The `supported` types of a table column.
 
 == Lengths

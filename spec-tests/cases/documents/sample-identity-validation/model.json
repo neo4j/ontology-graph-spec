@@ -1,5 +1,5 @@
 {
-    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
     "version": "1",
     "id": "identity-validation",
     "name": "Identity Validation",
@@ -611,7 +611,7 @@
                             "column": "sourceSystem"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "identityId"
                     ]
                 },
@@ -630,7 +630,7 @@
                             "column": "lastName"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "fullName"
                     ]
                 },
@@ -638,22 +638,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasName",
                     "table": "names.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "PersonName",
-                        "properties": {
-                            "fullName": {
-                                "column": "fullName"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "fullName",
+                            "relationship_column": "fullName"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "NODE",
@@ -664,7 +660,7 @@
                             "column": "phoneNumber"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "phoneNumber"
                     ]
                 },
@@ -672,22 +668,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasPhone",
                     "table": "phones.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Phone",
-                        "properties": {
-                            "phoneNumber": {
-                                "column": "phoneNumber"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "phoneNumber",
+                            "relationship_column": "phoneNumber"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "NODE",
@@ -698,7 +690,7 @@
                             "column": "email"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "email"
                     ]
                 },
@@ -706,22 +698,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasEmail",
                     "table": "emails.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Email",
-                        "properties": {
-                            "email": {
-                                "column": "email"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "email",
+                            "relationship_column": "email"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "NODE",
@@ -732,7 +720,7 @@
                             "column": "ssn"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "ssn"
                     ]
                 },
@@ -740,22 +728,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasSsn",
                     "table": "ssns.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "SSN",
-                        "properties": {
-                            "ssn": {
-                                "column": "ssn"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "ssn",
+                            "relationship_column": "ssn"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "NODE",
@@ -778,7 +762,7 @@
                             "column": "zipcode"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "addressId"
                     ]
                 },
@@ -786,22 +770,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasAddress",
                     "table": "addresses.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Address",
-                        "properties": {
-                            "addressId": {
-                                "column": "addressId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "addressId",
+                            "relationship_column": "addressId"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "NODE",
@@ -815,7 +795,7 @@
                             "column": "dob"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "dateHash"
                     ]
                 },
@@ -823,22 +803,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasDob",
                     "table": "dobs.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "DOB",
-                        "properties": {
-                            "dateHash": {
-                                "column": "dateHash"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "dateHash",
+                            "relationship_column": "dateHash"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "NODE",
@@ -849,7 +825,7 @@
                             "column": "ip"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "ip"
                     ]
                 },
@@ -857,22 +833,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasIp",
                     "table": "ip_addresses.csv",
-                    "from_node": {
-                        "label": "Identity",
-                        "properties": {
-                            "identityId": {
-                                "column": "identityId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "identityId",
+                            "relationship_column": "identityId"
                         }
-                    },
-                    "to_node": {
-                        "label": "IPAddress",
-                        "properties": {
-                            "ip": {
-                                "column": "ip"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "ip",
+                            "relationship_column": "ip"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "NODE",
@@ -889,7 +861,7 @@
                             "column": "longitude"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "locationId"
                     ]
                 },
@@ -897,22 +869,18 @@
                     "type": "RELATIONSHIP",
                     "relationship": "geocodedTo",
                     "table": "locations.csv",
-                    "from_node": {
-                        "label": "Address",
-                        "properties": {
-                            "addressId": {
-                                "column": "addressId"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "addressId",
+                            "relationship_column": "addressId"
                         }
-                    },
-                    "to_node": {
-                        "label": "Location",
-                        "properties": {
-                            "locationId": {
-                                "column": "locationId"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "locationId",
+                            "relationship_column": "locationId"
                         }
-                    }
+                    ]
                 }
             ]
         }

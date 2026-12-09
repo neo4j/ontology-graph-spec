@@ -4,7 +4,9 @@
   "id": "test",
   "nodes": {
     "Actor": {
-      "aliases": ["Performer"],
+      "aliases": [
+        "Performer"
+      ],
       "labels": {
         "identifier": "Actor",
         "implied": [],
@@ -24,7 +26,10 @@
         },
         "name": {
           "type": "STRING",
-          "aliases": ["fullName", "label"],
+          "aliases": [
+            "fullName",
+            "label"
+          ],
           "must_exist": false,
           "unique": false,
           "extensions": {
@@ -70,7 +75,9 @@
   "relationships": {
     "ACTED_IN": {
       "type": "ACTED_IN",
-      "aliases": ["STARRED_IN"],
+      "aliases": [
+        "STARRED_IN"
+      ],
       "from": {
         "node": "Actor",
         "label": "Actor"
@@ -82,7 +89,9 @@
       "properties": {
         "roles": {
           "type": "STRING",
-          "aliases": ["characters"],
+          "aliases": [
+            "characters"
+          ],
           "must_exist": false,
           "unique": false,
           "extensions": {
@@ -255,7 +264,7 @@
             }
           },
           "mode": "MERGE",
-          "key": [
+          "identifying_properties": [
             "id"
           ]
         },
@@ -269,7 +278,7 @@
             }
           },
           "mode": "MERGE",
-          "key": [
+          "identifying_properties": [
             "id"
           ]
         },
@@ -277,29 +286,24 @@
           "type": "RELATIONSHIP",
           "relationship": "ACTED_IN",
           "table": "actors-movies",
-          "from_node": {
-            "label": "Actor",
-            "properties": {
-              "id": {
-                "column": "actor_id"
-              }
+          "from_node_identifier": [
+            {
+              "node_property": "id",
+              "relationship_column": "actor_id"
             }
-          },
-          "to_node": {
-            "label": "Movie",
-            "properties": {
-              "id": {
-                "column": "movie_id"
-              }
+          ],
+          "to_node_identifier": [
+            {
+              "node_property": "id",
+              "relationship_column": "movie_id"
             }
-          },
+          ],
           "properties": {
             "roles": {
               "column": "field_1"
             }
           },
-          "mode": "MERGE",
-          "key": []
+          "mode": "MERGE"
         }
       ]
     }

@@ -1,5 +1,5 @@
 {
-    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
     "version": "1",
     "id": "insurance-claims-fraud",
     "name": "Insurance Claims Fraud",
@@ -311,7 +311,7 @@
                             "column": "name"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "name"
                     ]
                 },
@@ -324,7 +324,7 @@
                             "column": "name"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "name"
                     ]
                 },
@@ -343,7 +343,7 @@
                             "column": "amountClaimed"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "claimID"
                     ]
                 },
@@ -356,7 +356,7 @@
                             "column": "VIN"
                         }
                     },
-                    "key": [
+                    "identifying_properties": [
                         "VIN"
                     ]
                 },
@@ -364,106 +364,86 @@
                     "type": "RELATIONSHIP",
                     "relationship": "hasClaim",
                     "table": "has_claim.csv",
-                    "from_node": {
-                        "label": "Claimant",
-                        "properties": {
-                            "name": {
-                                "column": "claimantName"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "name",
+                            "relationship_column": "claimantName"
                         }
-                    },
-                    "to_node": {
-                        "label": "Claim",
-                        "properties": {
-                            "claimID": {
-                                "column": "claimID"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "claimID",
+                            "relationship_column": "claimID"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "treatedBy",
                     "table": "treated_by.csv",
-                    "from_node": {
-                        "label": "Claim",
-                        "properties": {
-                            "claimID": {
-                                "column": "claimID"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "claimID",
+                            "relationship_column": "claimID"
                         }
-                    },
-                    "to_node": {
-                        "label": "MedicalProfessional",
-                        "properties": {
-                            "name": {
-                                "column": "medicalProfessionalName"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "name",
+                            "relationship_column": "medicalProfessionalName"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "owns",
                     "table": "owns.csv",
-                    "from_node": {
-                        "label": "Claimant",
-                        "properties": {
-                            "name": {
-                                "column": "claimantName"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "name",
+                            "relationship_column": "claimantName"
                         }
-                    },
-                    "to_node": {
-                        "label": "Vehicle",
-                        "properties": {
-                            "VIN": {
-                                "column": "VIN"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "VIN",
+                            "relationship_column": "VIN"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "involvedIn",
                     "table": "involved_in.csv",
-                    "from_node": {
-                        "label": "Vehicle",
-                        "properties": {
-                            "VIN": {
-                                "column": "VIN"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "VIN",
+                            "relationship_column": "VIN"
                         }
-                    },
-                    "to_node": {
-                        "label": "Claim",
-                        "properties": {
-                            "claimID": {
-                                "column": "claimID"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "claimID",
+                            "relationship_column": "claimID"
                         }
-                    }
+                    ]
                 },
                 {
                     "type": "RELATIONSHIP",
                     "relationship": "treats",
                     "table": "treats.csv",
-                    "from_node": {
-                        "label": "MedicalProfessional",
-                        "properties": {
-                            "name": {
-                                "column": "medicalProfessionalName"
-                            }
+                    "from_node_identifier": [
+                        {
+                            "node_property": "name",
+                            "relationship_column": "medicalProfessionalName"
                         }
-                    },
-                    "to_node": {
-                        "label": "Claimant",
-                        "properties": {
-                            "name": {
-                                "column": "claimantName"
-                            }
+                    ],
+                    "to_node_identifier": [
+                        {
+                            "node_property": "name",
+                            "relationship_column": "claimantName"
                         }
-                    }
+                    ]
                 }
             ]
         }

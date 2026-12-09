@@ -37,7 +37,7 @@ class DataModelV3GraphSpecMigration :
         fromType = Type.DATA_MODEL,
         from = Version.DATA_MODEL_V3_0,
         toType = Type.GRAPH_SPEC,
-        to = Version.V1_2
+        to = Version.V2_0
     ) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {
@@ -48,7 +48,7 @@ class DataModelV3GraphSpecMigration :
         // are emitted as empty maps to match the full migration path of them always being present
         val graphSchema = schema.mapOrNull("graphSchemaRepresentation")?.mapOrNull("graphSchema")
             ?: return schemaMapOf(
-                "schema" to Version.schemaUrl(Version.V1_2),
+                "schema" to Version.schemaUrl(Version.V2_0),
                 "version" to "1.0.0",
                 "id" to "graph-model",
                 "description" to schema.literalOrNull("description"),
@@ -61,7 +61,7 @@ class DataModelV3GraphSpecMigration :
         val nodes = migrateNodes(graphSchema, nodeConstraints, nodeIndexes)
         convertVisualisations(schema, nodes)
         return schemaMapOf(
-            "schema" to Version.schemaUrl(Version.V1_2),
+            "schema" to Version.schemaUrl(Version.V2_0),
             "version" to "1.0.0",
             "id" to "graph-model",
             "description" to schema.literalOrNull("description"),
@@ -328,20 +328,20 @@ class DataModelV3GraphSpecMigration :
             mappings += schemaMapOf(
                 "type" to SchemaLiteral(MappingType.RELATIONSHIP), // needed for Kotlin/Native migrations
                 "relationship" to ref,
-                "from_node" to mapOf("properties" to mapping.entityMap("fromMappings")),
-                "to_node" to mapOf("properties" to mapping.entityMap("toMappings")),
+                "from_node_identifier" toNotEmpty mapping.identifiers("fromMappings"),
+                "to_node_identifier" toNotEmpty mapping.identifiers("toMappings"),
                 "table" to mapping.literal("tableName"),
                 "properties" toNotEmpty migratePropertyMappings(mapping),
-                "key" toNotEmpty migrateKeyProperties(mapping, relKeys[ref] ?: emptySet()),
+                "identifying_properties" toNotEmpty migrateKeyProperties(mapping, relKeys[ref] ?: emptySet()),
                 "custom" toNotEmpty fileFilter(mapping)
             )
         }
         return mappings
     }
 
-    internal fun SchemaMap.entityMap(key: String) = mapOrNull(key)?.map { (key, value) ->
-        key.removePrefix("#") to schemaMapOf("column" to value)
-    }?.toMap() ?: emptyMap()
+    internal fun SchemaMap.identifiers(key: String): List<SchemaMap> = mapOrNull(key)?.map { (key, value) ->
+        schemaMapOf("node_property" to key.removePrefix("#"), "relationship_column" to value)
+    } ?: emptyList()
 
     internal fun nodeMappings(schema: SchemaMap, nodeKeys: Map<String, Set<String>>): List<SchemaMap> {
         val nodeMappings = schema
@@ -355,7 +355,7 @@ class DataModelV3GraphSpecMigration :
                 "node" to ref,
                 "table" to nodeMapping.literal("tableName"),
                 "properties" toNotEmpty migratePropertyMappings(nodeMapping),
-                "key" toNotEmpty migrateKeyProperties(nodeMapping, nodeKeys[ref] ?: emptySet()),
+                "identifying_properties" toNotEmpty migrateKeyProperties(nodeMapping, nodeKeys[ref] ?: emptySet()),
                 "custom" toNotEmpty fileFilter(nodeMapping)
             )
         }

@@ -14,18 +14,15 @@
  * See the License for the specific language governing permissions and
  * limitations under the License.
  */
-package org.neo4j.spec.graph.migrate.migration
-
-import org.neo4j.spec.graph.codec.schema.SchemaMap
-import org.neo4j.spec.graph.migrate.Migration
-import org.neo4j.spec.graph.model.Type
+package org.neo4j.spec.graph.model.extension.mapping;
 
 /**
- * Migration between graph spec versions where the format did not change. Only the version is bumped, which
- * [org.neo4j.spec.graph.migrate.MigrationPath] stamps on the migrated model.
+ * Thrown when a model's mappings can't be converted to another {@link MappingIdentification}: a property has no column
+ * mapped to it, a column isn't mapped to any property, or the end node of a relationship mapping doesn't have exactly
+ * one node mapping in the same mapping set.
  */
-class GraphSpecNoOpMigration(from: String, to: String) :
-    Migration(fromType = Type.GRAPH_SPEC, from = from, toType = Type.GRAPH_SPEC, to = to) {
-
-    override fun migrate(schema: SchemaMap): SchemaMap = schema
+public final class MappingConversionException extends IllegalArgumentException {
+    public MappingConversionException(String message) {
+        super(message);
+    }
 }

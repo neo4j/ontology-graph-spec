@@ -55,7 +55,7 @@ fn the_model_encodes_as_a_json_value_of_its_document() {
     assert_eq!(
         value,
         serde_json::json!({
-            "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+            "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
             "version": "1",
             "id": "t",
             "nodes": {"person": {"labels": {"identifier": "Person"}, "properties": {"name": {"type": "STRING"}}}}
@@ -78,7 +78,7 @@ fn compact_json_is_the_pretty_json_without_the_layout() {
     assert!(!compact.contains('\n'));
     assert_eq!(
         compact,
-        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
+        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
     );
 }
 
@@ -400,5 +400,185 @@ mod schema_validation {
         )
         .unwrap();
         assert!(validate_document_schema(&yaml).is_ok());
+    }
+}
+
+const MAPPED: &str = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/%V%/schema.json","version":"1","id":"t","nodes":{"person":{"label":"Person","properties":{"id":{"type":"STRING"}}}},"extensions":{"data_source_mappings":{"load":[{"type":"NODE","node":"person","table":"people","properties":{"id":{"column":"id"}},"key":["id"]},{"type":"RELATIONSHIP","relationship":"knows","table":"people","from_node":{},"to_node":{},"key":["since"]},{"type":"NODE","node":"empty","table":"people","properties":{},"key":[]},{"type":"NODE","node":"both","table":"people","properties":{},"identifying_properties":["a"],"key":["b"]}]}}}"#;
+
+fn mapping_keys(model: &ontology_graph_spec::model::GraphModel) -> Vec<Vec<String>> {
+    use ontology_graph_spec::model::mapping::Mapping;
+    model.extensions.data_source_mappings["load"]
+        .iter()
+        .map(|mapping| match mapping {
+            Mapping::Node(node) => node.identifying_properties.clone(),
+            Mapping::Relationship(rel) => rel.identifying_properties.clone(),
+            _ => panic!("unexpected mapping"),
+        })
+        .collect()
+}
+
+fn strings(values: &[&str]) -> Vec<String> {
+    values.iter().map(|value| (*value).to_owned()).collect()
+}
+
+#[test]
+fn mapping_key_migrates_to_identifying_properties_before_2_0_0() {
+    for version in ["1.0.0", "1.1.0", "1.2.0", "1.2.5"] {
+        let json = MAPPED.replace("%V%", version);
+        let expected = vec![
+            strings(&["id"]),
+            strings(&["since"]),
+            vec![],
+            strings(&["a"]),
+        ];
+        assert_eq!(
+            mapping_keys(&GraphSpec::decode(&json).unwrap()),
+            expected,
+            "{version}"
+        );
+        let model = GraphSpec::decode(&json).unwrap();
+        assert_eq!(
+            model.schema,
+            "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+        );
+        // YAML documents are migrated the same way.
+        let yaml = GraphSpec::Yaml.encode(&model).unwrap();
+        assert!(!yaml.contains("key:"), "{yaml}");
+        assert!(yaml.contains(r#"identifying_properties: ["id"]"#), "{yaml}");
+        assert_eq!(mapping_keys(&GraphSpec::decode(&yaml).unwrap()), expected);
+        let yaml_old = format!(
+            "schema: https://neo4j.com/docs/ontology-graph-spec/{version}/schema.json\nversion: 1\nid: t\nextensions:\n  data_source_mappings:\n    load:\n      - type: NODE\n        node: person\n        table: people\n        properties: {{}}\n        key: [id]\n"
+        );
+        assert_eq!(
+            mapping_keys(&GraphSpec::decode(&yaml_old).unwrap()),
+            vec![strings(&["id"])]
+        );
+    }
+}
+
+const TARGETS: &str = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/%V%/schema.json","version":"1","id":"t","extensions":{"data_source_mappings":{"load":[{"type":"RELATIONSHIP","relationship":"knows","table":"t","from_node":{"label":"Person","properties":{"id":{"column":"a"},"name":{"column":"b"}}},"to_node":{"label":"Person","properties":{"id":{"column":"c"}}}},{"type":"RELATIONSHIP","relationship":"empty","table":"t","from_node":{"label":"Person"},"to_node":{"properties":{"id":{"column":"c"}}},"to_node_identifier":[{"node_column":"x","relationship_column":"y"}]}]}}}"#;
+
+fn relationship_mappings(
+    model: &ontology_graph_spec::model::GraphModel,
+) -> Vec<&ontology_graph_spec::model::mapping::RelationshipMapping> {
+    use ontology_graph_spec::model::mapping::Mapping;
+    model.extensions.data_source_mappings["load"]
+        .iter()
+        .map(|mapping| match mapping {
+            Mapping::Relationship(rel) => rel,
+            _ => panic!("unexpected mapping"),
+        })
+        .collect()
+}
+
+#[test]
+fn target_mappings_migrate_to_identifiers_before_2_0_0() {
+    use ontology_graph_spec::model::mapping::IdentifierMapping;
+    let property = |p: &str, c: &str| IdentifierMapping {
+        node_property: Some(p.to_owned()),
+        node_column: None,
+        relationship_column: c.to_owned(),
+    };
+    for version in ["1.0.0", "1.2.0"] {
+        let model = GraphSpec::decode(&TARGETS.replace("%V%", version)).unwrap();
+        let rels = relationship_mappings(&model);
+        assert_eq!(
+            rels[0].from_node_identifier,
+            vec![property("id", "a"), property("name", "b")]
+        );
+        assert_eq!(rels[0].to_node_identifier, vec![property("id", "c")]);
+        assert!(rels[1].from_node_identifier.is_empty());
+        assert_eq!(
+            rels[1].to_node_identifier,
+            vec![IdentifierMapping {
+                node_property: None,
+                node_column: Some("x".to_owned()),
+                relationship_column: "y".to_owned()
+            }]
+        );
+        let yaml = GraphSpec::Yaml.encode(&model).unwrap();
+        assert!(!yaml.contains("from_node:"), "{yaml}");
+        assert!(
+            yaml.contains(r#"- { node_property: "id", relationship_column: "a" }"#),
+            "{yaml}"
+        );
+        assert!(
+            yaml.contains(r#"- { node_column: "x", relationship_column: "y" }"#),
+            "{yaml}"
+        );
+        assert_eq!(GraphSpec::decode(&yaml).unwrap(), model);
+        let json = GraphSpec::Json.encode(&model).unwrap();
+        assert_eq!(GraphSpec::decode(&json).unwrap(), model);
+    }
+}
+
+#[test]
+fn target_mapping_property_without_a_column_fails_to_migrate() {
+    let document = |extra: &str| {
+        format!(
+            r#"{{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","extensions":{{"data_source_mappings":{{"load":[{{"type":"RELATIONSHIP","relationship":"knows","table":"t","from_node":{{"properties":{{"id":{{}}}}}}{extra}}}]}}}}}}"#
+        )
+    };
+    for extra in [
+        "",
+        r#","from_node_identifier":[{"node_property":"id","relationship_column":"a"}]"#,
+    ] {
+        let error = GraphSpec::decode(&document(extra)).unwrap_err().to_string();
+        assert!(
+            error.contains(
+                "Missing required literal at /extensions/data_source_mappings/load/0/from_node/properties/id/column"
+            ),
+            "{error}"
+        );
+    }
+}
+
+fn reverse_document(mappings: &str) -> String {
+    format!(
+        r#"{{"schema":"https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json","version":"1","id":"test","nodes":{{"a":{{"properties":{{"id":{{"type":"STRING"}}}}}}}},"relationships":{{"r":{{"type":"R","from":{{"node":"a"}},"to":{{"node":"a"}}}}}},"extensions":{{"data_source_mappings":{{"load":[{mappings}]}}}}}}"#
+    )
+}
+
+const IDENTIFIED: &str = r#"{"type":"NODE","node":"a","table":"t","properties":{"id":{"column":"id"}},"identifying_properties":["id"]},{"type":"RELATIONSHIP","relationship":"r","table":"rt","from_node_identifier":[{"node_property":"id","relationship_column":"from_id"}],"to_node_identifier":[{"node_property":"id","relationship_column":"to_id"}]}"#;
+
+#[test]
+fn identifiers_move_back_to_key_and_target_mappings() {
+    let model = GraphSpec::decode(&reverse_document(IDENTIFIED)).unwrap();
+    let encoded = GraphSpec::Json.encode_to_version(&model, "1.2.0").unwrap();
+    assert!(encoded.contains("/1.2.0/schema.json"), "{encoded}");
+    assert!(encoded.contains("\"key\""), "{encoded}");
+    assert!(encoded.contains("\"from_node\""), "{encoded}");
+    assert!(encoded.contains("\"to_node\""), "{encoded}");
+    assert!(!encoded.contains("identifying_properties"), "{encoded}");
+    assert!(!encoded.contains("from_node_identifier"), "{encoded}");
+    // A 1.2.0 document reads back as the same model.
+    assert_eq!(GraphSpec::decode(&encoded).unwrap(), model);
+    let yaml = GraphSpec::Yaml.encode_to_version(&model, "1.2.0").unwrap();
+    assert_eq!(GraphSpec::decode(&yaml).unwrap(), model);
+}
+
+#[test]
+fn encodes_to_older_and_latest_versions() {
+    let model = GraphSpec::decode(&reverse_document(IDENTIFIED)).unwrap();
+    let old = GraphSpec::Json.encode_to_version(&model, "1.0.0").unwrap();
+    assert!(old.contains("/1.0.0/schema.json"), "{old}");
+    assert_eq!(
+        GraphSpec::Json.encode_to_version(&model, "2.0.0").unwrap(),
+        GraphSpec::Json.encode(&model).unwrap()
+    );
+    assert!(GraphSpec::Json.encode_to_version(&model, "1.3.0").is_err());
+}
+
+#[test]
+fn mappings_unsupported_by_1_2_0_cant_be_migrated() {
+    for mapping in [
+        r#"{"type":"NODE","node":"a","table":"t","properties":{},"identifying_columns":["id"]}"#,
+        r#"{"type":"RELATIONSHIP","relationship":"r","table":"rt","from_node_identifier":[{"node_column":"id","relationship_column":"from_id"}]}"#,
+    ] {
+        let model = GraphSpec::decode(&reverse_document(mapping)).unwrap();
+        assert!(
+            GraphSpec::Json.encode_to_version(&model, "1.2.0").is_err(),
+            "{mapping}"
+        );
     }
 }

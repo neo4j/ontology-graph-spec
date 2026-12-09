@@ -57,5 +57,6 @@ pub use codec::{
 };
 #[cfg(feature = "schema-validation")]
 pub use codec::{validate_document_schema, SchemaViolations};
+pub use model::mapping_conversion::{MappingConversionError, MappingIdentification};
 pub use model::GraphModel;
 pub use validate::{Issue, Validation, ValidationSet};

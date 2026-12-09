@@ -16,19 +16,14 @@
  */
 package org.neo4j.spec.graph.model.extension.mapping
 
-import kotlinx.serialization.SerialName
-import kotlinx.serialization.Serializable
-import org.neo4j.spec.graph.schema.Description
 import kotlin.js.JsExport
-import kotlin.jvm.JvmOverloads
 
+/**
+ * How node and relationship mappings identify rows: by the ids of mapped properties (`identifying_properties`,
+ * `node_property`) or by source columns (`identifying_columns`, `node_column`).
+ */
 @JsExport
-@Serializable
-@SerialName("TargetMapping")
-@Description("Identifies a node at one end of a mapped relationship.")
-data class TargetMapping @JvmOverloads constructor(
-    @Description("Label of the node.")
-    var label: String = "",
-    @Description("Mappings from property ids to source columns used to match the node.")
-    val properties: MutableMap<String, PropertyMapping> = mutableMapOf()
-)
+enum class MappingIdentification {
+    PROPERTIES,
+    COLUMNS
+}

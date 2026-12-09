@@ -19,6 +19,7 @@
 
 use crate::model::mapping::Mapping;
 use crate::model::node::Node;
+use crate::model::property::Neo4jType;
 use crate::model::GraphModel;
 
 use super::duplicate::duplicate_entry_issues;
@@ -65,7 +66,9 @@ impl NodeValidation for NodeMappingKey {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_node_mappings(model, node_id) {
-            if located.mapping.key.is_empty() {
+            if located.mapping.identifying_properties.is_empty()
+                && located.mapping.identifying_columns.is_empty()
+            {
                 issues.push(Issue::new(
                     "missing_node_mapping_key",
                     format!("Node '{node_id}' has no mapping key defined"),
@@ -74,7 +77,7 @@ impl NodeValidation for NodeMappingKey {
                         "data_source_mappings",
                         located.list_id,
                         located.index,
-                        "key"
+                        "identifying_properties"
                     ],
                 ));
             }
@@ -95,19 +98,27 @@ impl NodeValidation for NodeMappingKeyDuplicate {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_node_mappings(model, node_id) {
-            issues.extend(duplicate_entry_issues(
-                "duplicate_node_mapping_key",
-                "mapping key",
-                &format!("node '{node_id}'"),
-                &located.mapping.key,
-                &ptr![
-                    "extensions",
-                    "data_source_mappings",
-                    located.list_id,
-                    located.index,
-                    "key"
-                ],
-            ));
+            for (field, values) in [
+                (
+                    "identifying_properties",
+                    &located.mapping.identifying_properties,
+                ),
+                ("identifying_columns", &located.mapping.identifying_columns),
+            ] {
+                issues.extend(duplicate_entry_issues(
+                    "duplicate_node_mapping_key",
+                    "mapping key",
+                    &format!("node '{node_id}'"),
+                    values,
+                    &ptr![
+                        "extensions",
+                        "data_source_mappings",
+                        located.list_id,
+                        located.index,
+                        field
+                    ],
+                ));
+            }
         }
     }
 }
@@ -125,7 +136,9 @@ impl NodeValidation for NodeMappingKeyType {
         issues: &mut Vec<Issue>,
     ) {
         for located in find_node_mappings(model, node_id) {
-            for (key_index, property_id) in located.mapping.key.iter().enumerate() {
+            for (key_index, property_id) in
+                located.mapping.identifying_properties.iter().enumerate()
+            {
                 let Some(property) = node.properties.get(property_id) else {
                     continue;
                 };
@@ -138,11 +151,43 @@ impl NodeValidation for NodeMappingKeyType {
                             "data_source_mappings",
                             located.list_id,
                             located.index,
-                            "key",
+                            "identifying_properties",
                             key_index
                         ],
                     ));
                 }
+            }
+            let Some(table) = model
+                .extensions
+                .data_source_tables
+                .get(&located.mapping.table)
+            else {
+                continue;
+            };
+            for (key_index, column_name) in located.mapping.identifying_columns.iter().enumerate() {
+                let Some(column) = table.columns.iter().find(|c| &c.name == column_name) else {
+                    continue;
+                };
+                let supported = &column.supported;
+                if supported.is_empty()
+                    || supported.iter().any(Neo4jType::is_bulk_importable_key_type)
+                {
+                    continue;
+                }
+                issues.push(Issue::new(
+                    "invalid_node_mapping_key_type",
+                    format!(
+                        "Mapping key column '{column_name}' on node '{node_id}' must support STRING or INTEGER"
+                    ),
+                    ptr![
+                        "extensions",
+                        "data_source_mappings",
+                        located.list_id,
+                        located.index,
+                        "identifying_columns",
+                        key_index
+                    ],
+                ));
             }
         }
     }

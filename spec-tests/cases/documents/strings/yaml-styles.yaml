@@ -3,7 +3,7 @@
 # their order, as encoding preserves it.
 id: strings
 version: 2026.11-rc.1 # a plain scalar that isn't a number
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json" # quoted, as the YAML reader fails on a plain URL
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json" # quoted, as the YAML reader fails on a plain URL
 name: Strings
 description: >-
   Strings that need quoting or

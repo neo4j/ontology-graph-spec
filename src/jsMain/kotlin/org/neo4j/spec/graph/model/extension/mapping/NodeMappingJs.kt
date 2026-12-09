@@ -33,7 +33,9 @@ external interface NodeMappingJs : MappingJs {
     val properties: Record<String, PropertyMappingJs>
     var mode: String
     var matchLabel: String?
-    var key: Array<String>
+    var identifyingProperties: Array<String>
+    var identifyingColumns: Array<String>
+
     var dependsOn: String
     var id: String
     val custom: Record<String, Any>
@@ -45,7 +47,8 @@ fun nodeMappingJs(
     properties: Record<String, PropertyMappingJs>,
     mode: String,
     matchLabel: String?,
-    key: Array<String>,
+    identifyingProperties: Array<String>,
+    identifyingColumns: Array<String> = emptyArray(),
     dependsOn: String = "",
     id: String = "",
     custom: Record<String, Any> = emptyRecord()
@@ -56,7 +59,8 @@ fun nodeMappingJs(
     this.properties = properties
     this.mode = mode
     this.matchLabel = matchLabel
-    this.key = key
+    this.identifyingProperties = identifyingProperties
+    this.identifyingColumns = identifyingColumns
     this.dependsOn = dependsOn
     this.id = id
     this.custom = custom
@@ -68,7 +72,8 @@ fun NodeMapping.toJs() = nodeMappingJs(
     properties = properties.map { it.key to it.value.toJs() }.toMap().toRecord(),
     mode = mode.name,
     matchLabel = matchLabel,
-    key = key.toTypedArray(),
+    identifyingProperties = identifyingProperties.toTypedArray(),
+    identifyingColumns = identifyingColumns.toTypedArray(),
     dependsOn = dependsOn,
     id = id,
     custom = custom.toCustomJs()
@@ -80,7 +85,8 @@ fun NodeMappingJs.toClass() = NodeMapping(
     properties = properties.associateBy { _, value -> value.toClass() },
     mode = MappingMode.valueOf(mode),
     matchLabel = matchLabel,
-    key = key.toMutableList(),
+    identifyingProperties = identifyingProperties.toMutableList(),
+    identifyingColumns = identifyingColumns.toMutableList(),
     dependsOn = dependsOn,
     id = id,
     custom = custom.toCustomClass()

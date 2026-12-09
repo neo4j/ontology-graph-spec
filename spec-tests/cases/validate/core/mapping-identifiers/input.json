@@ -1,0 +1,38 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+  "version": "1",
+  "id": "mapping-identifiers",
+  "description": "Duplicate identifying columns and node identifiers that are malformed or name an unknown property.",
+  "nodes": { "account": { "properties": { "a_id": { "type": "INTEGER" } } } },
+  "relationships": {
+    "transaction": { "type": "TRANSACTION", "from": { "node": "account" }, "to": { "node": "account" } }
+  },
+  "extensions": {
+    "data_source_mappings": {
+      "load": [
+        {
+          "type": "NODE",
+          "node": "account",
+          "table": "accounts",
+          "properties": { "a_id": { "column": "id" } },
+          "identifying_columns": ["id", "id"]
+        },
+        {
+          "type": "RELATIONSHIP",
+          "relationship": "transaction",
+          "table": "transactions",
+          "from_node_identifier": [{ "node_property": "a_id", "node_column": "id", "relationship_column": "from_id" }],
+          "to_node_identifier": [{ "relationship_column": "to_id" }],
+          "identifying_columns": ["id", "id"]
+        },
+        {
+          "type": "RELATIONSHIP",
+          "relationship": "transaction",
+          "table": "transactions",
+          "from_node_identifier": [{ "node_property": "missing", "relationship_column": "from_id" }],
+          "to_node_identifier": [{ "node_property": "a_id", "relationship_column": "to_id" }]
+        }
+      ]
+    }
+  }
+}

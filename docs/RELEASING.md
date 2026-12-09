@@ -74,6 +74,7 @@ To release a new spec version, bump all of these in the same PR:
 - `ModelVersionGraphSpecLatest` in `go/migration/migration.go`
 - a migration from the previous spec version, registered in `defaultConfig` in `GraphSpec.kt`.
   If the format did not change, register `GraphSpecNoOpMigration(from, to)`, which only bumps the version.
+  Register the reverse migration (the new version back to the previous one) as well, in every library.
   Migrations from `Version.LATEST` to the Aura Data Importer formats must keep working.
 
 This keeps every library release in step with the latest spec.
@@ -92,6 +93,10 @@ The tests that look at released versions use the `release-spec/v*` git tags, so 
 
 The Kotlin validation skips its checks when a PR changes no Kotlin or Gradle files, and the Go validation skips its checks when a PR only changes docs (`docs/` and Markdown files).
 The release workflows pass `check-all` to always run them.
+
+> [!NOTE]
+> Spec tagging is currently disabled (the `tag` job of the Release Spec workflow never runs) until the breaking
+> changes planned for the next spec version are merged, so 2.0.0 is not tagged or published yet.
 
 The Release Spec workflow runs on every push to `main`. If the schema `$id` version has no tag yet, it runs the Kotlin checks and then tags the version.
 Merging an unchanged version does nothing.

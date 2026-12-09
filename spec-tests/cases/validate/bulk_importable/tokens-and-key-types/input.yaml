@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "tokens-and-key-types"
 description: "Labels, types and keys bulk import can't handle."
@@ -27,4 +27,4 @@ extensions:
         properties:
           name: { column: "name" }
           born: { column: "born" }
-        key: ["name", "born"]
+        identifying_properties: ["name", "born"]

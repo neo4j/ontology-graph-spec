@@ -51,7 +51,9 @@ jobs:
 
   tag:
     needs: [check, validate]
-    if: needs.check.outputs.unreleased == 'true'
+    # Tagging is disabled until the breaking changes planned for the next spec version are merged. Restore the
+    # condition `needs.check.outputs.unreleased == 'true'` to release the spec again.
+    if: false
     runs-on: ubuntu-latest
     steps:
       # Authenticates with a write deploy key, which is on the bypass list of the tag ruleset. The default

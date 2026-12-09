@@ -17,7 +17,7 @@
 package org.neo4j.spec.graph.validate.relationship
 
 import org.neo4j.spec.graph.model.GraphModel
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping
+import org.neo4j.spec.graph.model.extension.mapping.IdentifierMapping
 import org.neo4j.spec.graph.model.extension.source.Table
 import org.neo4j.spec.graph.model.property.Neo4jType
 import org.neo4j.spec.graph.model.relationship.Relationship
@@ -40,8 +40,8 @@ object RelationshipEndpointColumnType : RelationshipValidation {
                 relationship.from.node,
                 mapping.table,
                 table,
-                mapping.fromNode,
-                "$base${jsonPointerOf("from_node")}",
+                mapping.fromNodeIdentifier,
+                "$base${jsonPointerOf("from_node_identifier")}",
                 issues
             )
             validateEndpoint(
@@ -49,8 +49,8 @@ object RelationshipEndpointColumnType : RelationshipValidation {
                 relationship.to.node,
                 mapping.table,
                 table,
-                mapping.toNode,
-                "$base${jsonPointerOf("to_node")}",
+                mapping.toNodeIdentifier,
+                "$base${jsonPointerOf("to_node_identifier")}",
                 issues
             )
         }
@@ -63,15 +63,16 @@ object RelationshipEndpointColumnType : RelationshipValidation {
         nodeId: String,
         tableId: String,
         table: Table,
-        target: TargetMapping,
+        identifiers: List<IdentifierMapping>,
         endPath: String,
         issues: MutableList<Issue>
     ) {
         val node = model.nodes[nodeId] ?: return
-        for ((propertyId, columnMapping) in target.properties) {
+        for ((identifierIndex, identifier) in identifiers.withIndex()) {
+            val propertyId = identifier.nodeProperty ?: continue
             val property = node.properties[propertyId] ?: continue
             if (property.type == Neo4jType.ANY) continue
-            val column = table.columns.find { it.name == columnMapping.column } ?: continue
+            val column = table.columns.find { it.name == identifier.relationshipColumn } ?: continue
             if (column.supported.isEmpty()) continue
             val cloudSourced = findNodeMappings(model, nodeId)
                 .filter { propertyId in it.mapping.properties }
@@ -91,7 +92,7 @@ object RelationshipEndpointColumnType : RelationshipValidation {
                             "table '$tableId' cannot be converted to the '$propertyId' " +
                             "(${Neo4jType.toString(property.type)}) property on the '${node.labels.identifier}' " +
                             "node.",
-                        path = "$endPath${jsonPointerOf("properties", propertyId)}"
+                        path = "$endPath${jsonPointerOf(identifierIndex, "relationship_column")}"
                     )
                 )
             }

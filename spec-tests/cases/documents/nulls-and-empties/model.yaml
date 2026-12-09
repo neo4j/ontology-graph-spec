@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "nulls-and-empties"
 name: "Nulls and empties"
@@ -77,7 +77,3 @@ extensions:
       - type: "RELATIONSHIP"
         relationship: "knows"
         table: "people"
-        from_node:
-          {}
-        to_node:
-          {}

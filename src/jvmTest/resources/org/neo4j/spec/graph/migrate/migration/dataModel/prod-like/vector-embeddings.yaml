@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1.0.0"
 id: "graph-model"
 nodes:
@@ -48,4 +48,4 @@ extensions:
           "p:0_0": { column: "documentid" }
           "p:0_1": { column: "embedding" }
           "p:0_2": { column: "legacyembedding" }
-        key: ["p:0_0"]
+        identifying_properties: ["p:0_0"]

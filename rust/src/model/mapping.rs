@@ -18,7 +18,7 @@
 //! Mappings from data source tables to the graph, used for importing.
 
 use super::custom::CustomValue;
-use super::de::string_lenient;
+use super::de::{string_lenient, strings_lenient};
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
@@ -92,9 +92,17 @@ pub struct NodeMapping {
     /// Label used to match existing nodes.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub match_label: Option<String>,
-    /// Ids of the properties which identify a node.
+    /// Ids of the properties which identify a node. Only one of `identifying_properties` and
+    /// `identifying_columns` is used across the mappings of a model.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub key: Vec<String>,
+    #[serde(deserialize_with = "strings_lenient")]
+    pub identifying_properties: Vec<String>,
+    /// Names of the source columns which identify a node, which don't need to be mapped to a
+    /// property. Only one of `identifying_properties` and `identifying_columns` is used across
+    /// the mappings of a model.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(deserialize_with = "strings_lenient")]
+    pub identifying_columns: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when
     /// there is no dependency.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -120,10 +128,14 @@ pub struct RelationshipMapping {
     /// Id of the source table.
     #[serde(deserialize_with = "string_lenient")]
     pub table: String,
-    /// How the start node of the relationship is matched.
-    pub from_node: TargetMapping,
-    /// How the end node of the relationship is matched.
-    pub to_node: TargetMapping,
+    /// How the start node of the relationship is matched, one entry per identifying property or
+    /// column.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub from_node_identifier: Vec<IdentifierMapping>,
+    /// How the end node of the relationship is matched, one entry per identifying property or
+    /// column.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub to_node_identifier: Vec<IdentifierMapping>,
     /// Label used to match existing relationships.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub match_label: Option<String>,
@@ -135,7 +147,13 @@ pub struct RelationshipMapping {
     pub mode: MappingMode,
     /// Ids of the properties which identify a relationship.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub key: Vec<String>,
+    #[serde(deserialize_with = "strings_lenient")]
+    pub identifying_properties: Vec<String>,
+    /// Names of the source columns which identify a relationship, which don't need to be mapped
+    /// to a property.
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    #[serde(deserialize_with = "strings_lenient")]
+    pub identifying_columns: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when
     /// there is no dependency.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -185,15 +203,19 @@ pub struct PropertyMapping {
     pub column: String,
 }
 
-/// Identifies a node at one end of a mapped relationship.
+/// Matches a node at one end of a mapped relationship, by one of its identifying properties or
+/// columns, to a column of the relationship's table. Exactly one of `node_property` and
+/// `node_column` is set.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
 #[serde(rename_all = "snake_case")]
-pub struct TargetMapping {
-    /// Label of the node.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
+pub struct IdentifierMapping {
+    /// Id of an identifying property of the node.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub node_property: Option<String>,
+    /// Name of an identifying column of the node's table.
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub node_column: Option<String>,
+    /// Name of the column of the relationship's table holding the node's value.
     #[serde(deserialize_with = "string_lenient")]
-    pub label: String,
-    /// Mappings from property ids to source columns used to match the node.
-    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
-    pub properties: IndexMap<String, PropertyMapping>,
+    pub relationship_column: String,
 }

@@ -244,7 +244,7 @@
             }
           },
           "mode": "MERGE",
-          "key": [
+          "identifying_properties": [
             "id"
           ]
         },
@@ -258,7 +258,7 @@
             }
           },
           "mode": "MERGE",
-          "key": [
+          "identifying_properties": [
             "id"
           ]
         },
@@ -266,29 +266,24 @@
           "type": "RELATIONSHIP",
           "relationship": "ACTED_IN",
           "table": "actors-movies",
-          "from_node": {
-            "label": "Actor",
-            "properties": {
-              "id": {
-                "column": "actor_id"
-              }
+          "from_node_identifier": [
+            {
+              "node_property": "id",
+              "relationship_column": "actor_id"
             }
-          },
-          "to_node": {
-            "label": "Movie",
-            "properties": {
-              "id": {
-                "column": "movie_id"
-              }
+          ],
+          "to_node_identifier": [
+            {
+              "node_property": "id",
+              "relationship_column": "movie_id"
             }
-          },
+          ],
           "properties": {
             "roles": {
               "column": "field_1"
             }
           },
-          "mode": "MERGE",
-          "key": []
+          "mode": "MERGE"
         }
       ]
     }

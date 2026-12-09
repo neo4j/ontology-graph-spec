@@ -1,14 +1,14 @@
 [
     {
         "code": "duplicate_node_mapping_key",
-        "path": "/extensions/data_source_mappings/load/0/key/1",
+        "path": "/extensions/data_source_mappings/load/0/identifying_properties/1",
         "details": {
             "value": "id"
         }
     },
     {
         "code": "duplicate_relationship_mapping_key",
-        "path": "/extensions/data_source_mappings/load/1/key/1",
+        "path": "/extensions/data_source_mappings/load/1/identifying_properties/1",
         "details": {
             "value": "since"
         }
@@ -29,7 +29,7 @@
     },
     {
         "code": "invalid_relationship_mapping_key",
-        "path": "/extensions/data_source_mappings/load/2/key/0",
+        "path": "/extensions/data_source_mappings/load/2/identifying_properties/0",
         "details": {
             "relationship": "knows",
             "property": "weight"
