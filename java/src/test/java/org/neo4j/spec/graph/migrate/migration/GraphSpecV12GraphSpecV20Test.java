@@ -53,6 +53,34 @@ class GraphSpecV12GraphSpecV20Test {
             """;
 
     @Test
+    void dropsPropertyNameThatMatchesTheId() {
+        var input = """
+                {
+                  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+                  "version": "1",
+                  "id": "test",
+                  "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "id" } } } }
+                }
+                """;
+        var model = GraphSpec.json().decodeFromString(input);
+        assertTrue(model.getNodes().get("a").getProperties().containsKey("id"));
+    }
+
+    @Test
+    void rejectsPropertyNameThatDiffersFromTheId() {
+        var input = """
+                {
+                  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+                  "version": "1",
+                  "id": "test",
+                  "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "other" } } } }
+                }
+                """;
+        org.junit.jupiter.api.Assertions.assertThrows(
+                IllegalArgumentException.class, () -> GraphSpec.json().decodeFromString(input));
+    }
+
+    @Test
     void keyMovesToIdentifyingProperties() {
         var mappings = GraphSpec.json()
                 .decodeFromString(INPUT)

@@ -29,8 +29,12 @@ import org.neo4j.spec.graph.codec.schema.SchemaMap;
 import org.neo4j.spec.graph.migrate.Migration;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
+import org.neo4j.spec.graph.validate.Issue;
 
 /**
+ * Drops the {@code name} of properties, whose id is their name in 2.0.0. A name that differs from the property id
+ * is rejected, as there is nowhere to keep it.
+ *
  * Moves the deprecated {@code key} of node and relationship mappings to {@code identifying_properties}, and the
  * deprecated {@code from_node} and {@code to_node} of relationship mappings to {@code from_node_identifier} and
  * {@code to_node_identifier}, one identifier per property. The {@code label} of a target mapping is dropped.
@@ -42,6 +46,7 @@ public final class GraphSpecV1_2GraphSpecV2_0 extends Migration {
 
     @Override
     public SchemaMap migrate(SchemaMap schema) {
+        migrateProperties(schema);
         SchemaMap extensions = schema.mapOrNull("extensions");
         SchemaMap sets = extensions == null ? null : extensions.mapOrNull("data_source_mappings");
         if (sets == null) {
@@ -58,6 +63,39 @@ public final class GraphSpecV1_2GraphSpecV2_0 extends Migration {
             }
         }
         return schema;
+    }
+
+    private static void migrateProperties(SchemaMap schema) {
+        for (String entityType : List.of("nodes", "relationships")) {
+            SchemaMap entities = schema.mapOrNull(entityType);
+            if (entities == null) {
+                continue;
+            }
+            for (Map.Entry<String, SchemaElement> entity : entities.entrySet()) {
+                if (!(entity.getValue() instanceof SchemaMap)) {
+                    continue;
+                }
+                SchemaMap properties = ((SchemaMap) entity.getValue()).mapOrNull("properties");
+                if (properties == null) {
+                    continue;
+                }
+                for (Map.Entry<String, SchemaElement> propertyEntry : properties.entrySet()) {
+                    if (!(propertyEntry.getValue() instanceof SchemaMap)) {
+                        continue;
+                    }
+                    String propertyId = propertyEntry.getKey();
+                    SchemaMap property = (SchemaMap) propertyEntry.getValue();
+                    String name = property.stringOrNull("name");
+                    if (name != null && !name.equals(propertyId)) {
+                        String path =
+                                Issue.jsonPointerOf(entityType, entity.getKey(), "properties", propertyId, "name");
+                        throw new IllegalArgumentException("Property '" + propertyId + "' at " + path + " has name '"
+                                + name + "', but in 2.0.0 a property's id is its name");
+                    }
+                    property.remove("name");
+                }
+            }
+        }
     }
 
     private static void migrateMapping(SchemaMap mapping) {

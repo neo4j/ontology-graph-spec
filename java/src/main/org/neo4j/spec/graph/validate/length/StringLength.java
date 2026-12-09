@@ -96,7 +96,7 @@ public final class StringLength implements Validation {
             var propertyId = entry.getKey();
             var property = entry.getValue();
             String propertyPath = path + Issue.jsonPointerOf("properties", propertyId);
-            check("name", property.getName(), this.MAX_NAME_LENGTH, propertyPath + Issue.jsonPointerOf("name"), issues);
+            check("name", propertyId, this.MAX_NAME_LENGTH, propertyPath, issues);
             check(
                     "description",
                     property.getDescription(),

@@ -42,7 +42,6 @@ import org.neo4j.spec.graph.validate.node.NodeMappingKeyDuplicate;
 import org.neo4j.spec.graph.validate.node.NodeMappingKeyType;
 import org.neo4j.spec.graph.validate.node.NodeProperties;
 import org.neo4j.spec.graph.validate.node.NodePropertyAliasDuplicate;
-import org.neo4j.spec.graph.validate.node.NodePropertyDuplicateName;
 import org.neo4j.spec.graph.validate.node.NodePropertyEmptyName;
 import org.neo4j.spec.graph.validate.node.NodePropertyPatternOneOf;
 import org.neo4j.spec.graph.validate.node.constraint.NodeCompositeConstraintPropertyType;
@@ -65,7 +64,6 @@ import org.neo4j.spec.graph.validate.relationship.RelationshipMappingKey;
 import org.neo4j.spec.graph.validate.relationship.RelationshipMappingKeyDuplicate;
 import org.neo4j.spec.graph.validate.relationship.RelationshipNodes;
 import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyAliasDuplicate;
-import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyDuplicateName;
 import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyEmptyName;
 import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyPatternOneOf;
 import org.neo4j.spec.graph.validate.relationship.RelationshipTargetCount;
@@ -121,9 +119,7 @@ public final class Validations {
 
     private static final List<Validation> CONSISTENT_SCHEMA = List.of(
             NodePropertyEmptyName.INSTANCE,
-            NodePropertyDuplicateName.INSTANCE,
             RelationshipPropertyEmptyName.INSTANCE,
-            RelationshipPropertyDuplicateName.INSTANCE,
             NodeIndexProperties.INSTANCE,
             RelationshipIndexProperties.INSTANCE,
             NodeConstraintProperties.INSTANCE,

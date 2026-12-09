@@ -152,7 +152,6 @@ final class ModelCodec {
                 value.getExtensions(),
                 PropertyExtensions.builder().build(),
                 extensions -> encodeCustomOnly(extensions.getCustom()));
-        put(node, "name", value.getName(), null, ModelCodec::text);
         put(node, "description", value.getDescription(), "", ModelCodec::text);
         put(node, "aliases", value.getAliases(), List.of(), ModelCodec::strings);
         put(node, "reference", value.getReference(), "", ModelCodec::text);
@@ -669,7 +668,6 @@ final class ModelCodec {
                         return extensionsBuilder.build();
                     },
                     builder::extensions);
-            fields.string("name", builder::name);
             fields.string("description", builder::description);
             fields.strings("aliases", builder::aliases);
             fields.string("reference", builder::reference);

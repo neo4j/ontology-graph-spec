@@ -128,9 +128,8 @@ public final class Notation {
             if (property == null) {
                 continue;
             }
-            String value = property.getName();
-            String expected = NameFormat.constraintName(
-                    Collections.singletonList(value != null ? value : propertyKey), label, constraint.getType());
+            String expected =
+                    NameFormat.constraintName(Collections.singletonList(propertyKey), label, constraint.getType());
             if (!extensions.apply(constraint).getCustom().isEmpty()
                     || constraint.getName() != null && !Objects.equals(constraint.getName(), expected)) {
                 continue;
@@ -166,8 +165,7 @@ public final class Notation {
             var key = entry.getKey();
             var property = entry.getValue();
             Consumer<ConstraintType> add = type -> {
-                var tokenOrNull = property.getName();
-                String token = tokenOrNull != null ? tokenOrNull : key;
+                String token = key;
                 C created = constraint.apply(type, new ArrayList<>(Collections.singletonList(key)));
                 String name = NameFormat.constraintName(Collections.singletonList(token), label, type);
                 if (!name.isBlank()) {

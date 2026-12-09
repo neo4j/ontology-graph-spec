@@ -20,10 +20,9 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Objects;
 import org.neo4j.spec.graph.model.property.extension.PropertyExtensions;
-import org.neo4j.spec.graph.model.type.Named;
 
 /** A property of a node or relationship. */
-public final class Property implements Named {
+public final class Property {
     private Neo4jType type;
 
     private Integer dimension;
@@ -35,8 +34,6 @@ public final class Property implements Named {
     private Boolean key;
 
     private final PropertyExtensions extensions;
-
-    private String name;
 
     private final String description;
 
@@ -55,7 +52,6 @@ public final class Property implements Named {
         this.unique = builder.unique;
         this.key = builder.key;
         this.extensions = builder.extensions;
-        this.name = builder.name;
         this.description = builder.description;
         this.aliases = builder.aliases;
         this.reference = builder.reference;
@@ -117,16 +113,6 @@ public final class Property implements Named {
         return this.extensions;
     }
 
-    /** Name of the property in the database, when different from its id. */
-    @Override
-    public String getName() {
-        return this.name;
-    }
-
-    public void setName(String value) {
-        this.name = value;
-    }
-
     /** Description of the property. */
     public String getDescription() {
         return this.description;
@@ -163,7 +149,6 @@ public final class Property implements Named {
                 && Objects.equals(unique, that.unique)
                 && Objects.equals(key, that.key)
                 && Objects.equals(extensions, that.extensions)
-                && Objects.equals(name, that.name)
                 && Objects.equals(description, that.description)
                 && Objects.equals(aliases, that.aliases)
                 && Objects.equals(reference, that.reference)
@@ -174,24 +159,13 @@ public final class Property implements Named {
     @Override
     public int hashCode() {
         return Objects.hash(
-                type,
-                dimension,
-                mustExist,
-                unique,
-                key,
-                extensions,
-                name,
-                description,
-                aliases,
-                reference,
-                pattern,
-                oneOf);
+                type, dimension, mustExist, unique, key, extensions, description, aliases, reference, pattern, oneOf);
     }
 
     @Override
     public String toString() {
         return "Property(type=" + type + ", dimension=" + dimension + ", mustExist=" + mustExist + ", unique=" + unique
-                + ", key=" + key + ", extensions=" + extensions + ", name=" + name + ", description=" + description
+                + ", key=" + key + ", extensions=" + extensions + ", description=" + description
                 + ", aliases=" + aliases + ", reference=" + reference + ", pattern=" + pattern + ", oneOf=" + oneOf
                 + ")";
     }
@@ -203,7 +177,6 @@ public final class Property implements Named {
         private Boolean unique = null;
         private Boolean key = null;
         private PropertyExtensions extensions = PropertyExtensions.builder().build();
-        private String name = null;
         private String description = "";
         private List<String> aliases = new ArrayList<>();
         private String reference = "";
@@ -239,11 +212,6 @@ public final class Property implements Named {
 
         public Builder extensions(PropertyExtensions extensions) {
             this.extensions = extensions;
-            return this;
-        }
-
-        public Builder name(String name) {
-            this.name = name;
             return this;
         }
 
