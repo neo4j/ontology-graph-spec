@@ -108,6 +108,7 @@ private fun rekeyProperty(properties: Record<String, PropertyJs>, propertyId: St
     val property = properties.getOrThrow(propertyId, "Property")
     if (properties[name] != null) error("Property '$name' already exists on $owner")
     properties.remove(propertyId)
+    property.id = name
     properties[name] = property
 }
 

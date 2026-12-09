@@ -32,7 +32,7 @@ external interface PropertyJs {
     var unique: Boolean?
     var key: Boolean?
     val extensions: PropertyExtensionsJs
-    val id: String
+    var id: String
     val description: String
     var aliases: Array<String>
     var reference: String
