@@ -293,7 +293,7 @@ fn mappable() {
              \"extensions\":{\"data_source_mappings\":{\"load\":[
                  {\"type\":\"NODE\",\"node\":\"person\",\"table\":\"people\",\"properties\":{},
                   \"identifying_properties\":[\"id\",\"id\"],\"identifying_columns\":[\"c\",\"c\"]},
-                 {\"type\":\"RELATIONSHIP\",\"relationship\":\"knows\",\"table\":\"people\",\"from_node\":{},\"to_node\":{},
+                 {\"type\":\"RELATIONSHIP\",\"relationship\":\"knows\",\"table\":\"people\",
                   \"identifying_properties\":[\"p\",\"p\"],\"identifying_columns\":[\"c\",\"c\"]}]}}}",
             &ValidationSet::core()
         )
@@ -646,48 +646,6 @@ fn mapping_identification() {
         issues[0].message,
         "Mappings are identified by properties, so this one can't be identified by columns"
     );
-}
-
-#[test]
-fn mapping_deprecated_fields() {
-    let mappable = ValidationSet::mappable();
-    let node = r#"{ "type": "NODE", "node": "a", "table": "nodes", "properties": {}, "identifying_properties": ["id"] }"#;
-    let empty = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels", "key": [] }"#;
-    assert_eq!(
-        run_validators(&mapping_model(&format!("{node}, {empty}")), &mappable),
-        []
-    );
-
-    let node =
-        r#"{ "type": "NODE", "node": "a", "table": "nodes", "properties": {}, "key": ["id"] }"#;
-    let relationship = r#"{ "type": "RELATIONSHIP", "relationship": "r", "table": "rels", "key": ["w"],
-        "from_node": { "label": "A", "properties": { "id": { "column": "f" } } },
-        "to_node": { "properties": { "id": { "column": "t" } } } }"#;
-    let issues = run_validators(
-        &mapping_model(&format!("{node}, {relationship}")),
-        &mappable,
-    );
-    let deprecated: Vec<_> = issues
-        .iter()
-        .filter(|issue| issue.code == "deprecated_mapping_field")
-        .cloned()
-        .collect();
-    assert_eq!(
-        codes_and_paths(&deprecated),
-        [
-            "/extensions/data_source_mappings/load/0/key",
-            "/extensions/data_source_mappings/load/1/key",
-            "/extensions/data_source_mappings/load/1/from_node",
-            "/extensions/data_source_mappings/load/1/to_node",
-        ]
-        .map(|path| ("deprecated_mapping_field".to_owned(), path.to_owned()))
-    );
-    let details: std::collections::BTreeMap<String, String> = [
-        ("field".to_owned(), "from_node".to_owned()),
-        ("replacement".to_owned(), "from_node_identifier".to_owned()),
-    ]
-    .into();
-    assert_eq!(deprecated[2].details, details);
 }
 
 #[test]

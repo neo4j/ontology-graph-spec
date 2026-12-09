@@ -43,12 +43,6 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
 
     private final List<String> identifyingColumns;
 
-    private final TargetMapping fromNode;
-
-    private final TargetMapping toNode;
-
-    private final List<String> key;
-
     private String dependsOn;
 
     private String id;
@@ -65,25 +59,13 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         this.mode = builder.mode;
         this.identifyingProperties = builder.identifyingProperties;
         this.identifyingColumns = builder.identifyingColumns;
-        this.fromNode = builder.fromNode;
-        this.toNode = builder.toNode;
-        this.key = builder.key;
         this.dependsOn = builder.dependsOn;
         this.id = builder.id;
         this.custom = builder.custom;
     }
 
     public static Builder builder(String relationship, String table) {
-        return new Builder(relationship, table, null, null);
-    }
-
-    /**
-     * @deprecated use {@link #builder(String, String)} with {@link Builder#fromNodeIdentifier(List)} and
-     *     {@link Builder#toNodeIdentifier(List)}
-     */
-    @Deprecated
-    public static Builder builder(String relationship, String table, TargetMapping fromNode, TargetMapping toNode) {
-        return new Builder(relationship, table, fromNode, toNode);
+        return new Builder(relationship, table);
     }
 
     /** Id of the relationship being mapped. */
@@ -153,36 +135,6 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         return this.identifyingColumns;
     }
 
-    /**
-     * Use from_node_identifier instead. How the start node of the relationship is matched.
-     *
-     * @deprecated use {@link #getFromNodeIdentifier()}, 1.2.0 documents are migrated to it.
-     */
-    @Deprecated
-    public TargetMapping getFromNode() {
-        return this.fromNode;
-    }
-
-    /**
-     * Use to_node_identifier instead. How the end node of the relationship is matched.
-     *
-     * @deprecated use {@link #getToNodeIdentifier()}, 1.2.0 documents are migrated to it.
-     */
-    @Deprecated
-    public TargetMapping getToNode() {
-        return this.toNode;
-    }
-
-    /**
-     * Ids of the properties which identify a relationship.
-     *
-     * @deprecated use {@link #getIdentifyingProperties()}, 1.2.0 documents are migrated to it.
-     */
-    @Deprecated
-    public List<String> getKey() {
-        return this.key;
-    }
-
     /** Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency. */
     public String getDependsOn() {
         return this.dependsOn;
@@ -221,9 +173,6 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
                 && Objects.equals(mode, that.mode)
                 && Objects.equals(identifyingProperties, that.identifyingProperties)
                 && Objects.equals(identifyingColumns, that.identifyingColumns)
-                && Objects.equals(fromNode, that.fromNode)
-                && Objects.equals(toNode, that.toNode)
-                && Objects.equals(key, that.key)
                 && Objects.equals(dependsOn, that.dependsOn)
                 && Objects.equals(id, that.id)
                 && Objects.equals(custom, that.custom);
@@ -241,9 +190,6 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
                 mode,
                 identifyingProperties,
                 identifyingColumns,
-                fromNode,
-                toNode,
-                key,
                 dependsOn,
                 id,
                 custom);
@@ -256,7 +202,7 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
                 + ", toNodeIdentifier=" + toNodeIdentifier + ", matchLabel=" + matchLabel + ", properties=" + properties
                 + ", mode=" + mode
                 + ", identifyingProperties=" + identifyingProperties + ", identifyingColumns="
-                + identifyingColumns + ", fromNode=" + fromNode + ", toNode=" + toNode + ", key=" + key + ", dependsOn="
+                + identifyingColumns + ", dependsOn="
                 + dependsOn + ", id=" + id + ", custom=" + custom
                 + ")";
     }
@@ -271,18 +217,13 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
         private MappingMode mode = MappingMode.MERGE;
         private List<String> identifyingProperties = new ArrayList<>();
         private List<String> identifyingColumns = new ArrayList<>();
-        private TargetMapping fromNode;
-        private TargetMapping toNode;
-        private List<String> key = new ArrayList<>();
         private String dependsOn = "";
         private String id = "";
         private Map<String, Object> custom = new LinkedHashMap<>();
 
-        private Builder(String relationship, String table, TargetMapping fromNode, TargetMapping toNode) {
+        private Builder(String relationship, String table) {
             this.relationship = relationship;
             this.table = table;
-            this.fromNode = fromNode;
-            this.toNode = toNode;
         }
 
         public Builder relationship(String relationship) {
@@ -327,33 +268,6 @@ public final class RelationshipMapping implements Mapping, CustomExtensions {
 
         public Builder identifyingColumns(List<String> identifyingColumns) {
             this.identifyingColumns = identifyingColumns;
-            return this;
-        }
-
-        /**
-         * @deprecated use {@link #fromNodeIdentifier(List)}
-         */
-        @Deprecated
-        public Builder fromNode(TargetMapping fromNode) {
-            this.fromNode = fromNode;
-            return this;
-        }
-
-        /**
-         * @deprecated use {@link #toNodeIdentifier(List)}
-         */
-        @Deprecated
-        public Builder toNode(TargetMapping toNode) {
-            this.toNode = toNode;
-            return this;
-        }
-
-        /**
-         * @deprecated use {@link #identifyingProperties(List)}
-         */
-        @Deprecated
-        public Builder key(List<String> key) {
-            this.key = key;
             return this;
         }
 

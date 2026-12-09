@@ -21,7 +21,6 @@ import kotlinx.serialization.Serializable
 import org.neo4j.spec.graph.model.extension.CustomExtensions
 import org.neo4j.spec.graph.model.extension.custom.CustomMapSerializer
 import org.neo4j.spec.graph.schema.Description
-import org.neo4j.spec.graph.schema.SchemaDeprecated
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
 
@@ -59,20 +58,6 @@ data class RelationshipMapping @JvmOverloads constructor(
             "Only one of identifying_properties and identifying_columns is used across the mappings of a model."
     )
     val identifyingColumns: MutableList<String> = mutableListOf(),
-    @SerialName("from_node")
-    @Deprecated("Use fromNodeIdentifier, 1.2.0 documents are migrated to it.")
-    @SchemaDeprecated
-    @Description("Use from_node_identifier instead. How the start node of the relationship is matched.")
-    val fromNode: TargetMapping? = null,
-    @SerialName("to_node")
-    @Deprecated("Use toNodeIdentifier, 1.2.0 documents are migrated to it.")
-    @SchemaDeprecated
-    @Description("Use to_node_identifier instead. How the end node of the relationship is matched.")
-    val toNode: TargetMapping? = null,
-    @Deprecated("Use identifyingProperties, 1.2.0 documents are migrated to it.")
-    @SchemaDeprecated
-    @Description("Use identifying_properties instead. Ids of the properties which identify a relationship.")
-    val key: MutableList<String> = mutableListOf(),
     @SerialName("depends_on")
     @Description(
         "Id of another mapping in the same list which must be imported before this one. " +

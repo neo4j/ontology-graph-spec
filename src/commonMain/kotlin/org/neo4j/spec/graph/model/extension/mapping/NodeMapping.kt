@@ -21,7 +21,6 @@ import kotlinx.serialization.Serializable
 import org.neo4j.spec.graph.model.extension.CustomExtensions
 import org.neo4j.spec.graph.model.extension.custom.CustomMapSerializer
 import org.neo4j.spec.graph.schema.Description
-import org.neo4j.spec.graph.schema.SchemaDeprecated
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
 
@@ -53,10 +52,6 @@ data class NodeMapping @JvmOverloads constructor(
             "one of identifying_properties and identifying_columns is used across the mappings of a model."
     )
     val identifyingColumns: MutableList<String> = mutableListOf(),
-    @Deprecated("Use identifyingProperties, 1.2.0 documents are migrated to it.")
-    @SchemaDeprecated
-    @Description("Use identifying_properties instead. Ids of the properties which identify a node.")
-    val key: MutableList<String> = mutableListOf(),
     @SerialName("depends_on")
     @Description(
         "Id of another mapping in the same list which must be imported before this one. " +

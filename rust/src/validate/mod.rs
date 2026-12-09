@@ -40,7 +40,6 @@ pub(crate) mod index_or_constraint;
 pub(crate) mod length;
 pub(crate) mod mapping;
 pub(crate) mod mapping_columns;
-pub(crate) mod mapping_deprecated_fields;
 pub(crate) mod mapping_identification;
 pub(crate) mod mapping_identifying_consistency;
 pub(crate) mod mapping_node_identifier;
@@ -272,7 +271,7 @@ impl ValidationSet {
     /// columns are in their tables, mappings identify by properties or by columns but not both,
     /// every mapping of a node or relationship has the same identifying fields, relationship
     /// mappings identify both end nodes by one of their keys with compatible column types,
-    /// deprecated mapping fields aren't set, mapping ids are unique and dependencies resolve
+    /// mapping ids are unique and dependencies resolve
     /// without cycles, and data source table columns have a unique name and, outside local
     /// tables, a type.
     #[must_use]
@@ -286,7 +285,6 @@ impl ValidationSet {
                 Arc::new(mapping_columns::MappingColumns),
                 Arc::new(mapping_identification::MappingIdentification),
                 Arc::new(mapping_identifying_consistency::MappingIdentifyingConsistency),
-                Arc::new(mapping_deprecated_fields::MappingDeprecatedFields),
                 Arc::new(table::TableColumnEmptyName),
                 Arc::new(table::TableColumnDuplicateName),
                 Arc::new(table::TableColumnType),

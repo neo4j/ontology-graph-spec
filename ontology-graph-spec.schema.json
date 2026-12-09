@@ -1080,14 +1080,6 @@
                         "type": "string"
                     }
                 },
-                "key": {
-                    "type": "array",
-                    "description": "Use identifying_properties instead. Ids of the properties which identify a node.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "deprecated": true
-                },
                 "depends_on": {
                     "type": "string",
                     "description": "Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency."
@@ -1231,38 +1223,6 @@
                         "type": "string"
                     }
                 },
-                "from_node": {
-                    "oneOf": [
-                        {
-                            "type": "null"
-                        },
-                        {
-                            "$ref": "#/$defs/TargetMapping"
-                        }
-                    ],
-                    "description": "Use from_node_identifier instead. How the start node of the relationship is matched.",
-                    "deprecated": true
-                },
-                "to_node": {
-                    "oneOf": [
-                        {
-                            "type": "null"
-                        },
-                        {
-                            "$ref": "#/$defs/TargetMapping"
-                        }
-                    ],
-                    "description": "Use to_node_identifier instead. How the end node of the relationship is matched.",
-                    "deprecated": true
-                },
-                "key": {
-                    "type": "array",
-                    "description": "Use identifying_properties instead. Ids of the properties which identify a relationship.",
-                    "items": {
-                        "type": "string"
-                    },
-                    "deprecated": true
-                },
                 "depends_on": {
                     "type": "string",
                     "description": "Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency."
@@ -1310,25 +1270,6 @@
             "required": [
                 "relationship_column"
             ],
-            "additionalProperties": false
-        },
-        "TargetMapping": {
-            "type": "object",
-            "description": "Deprecated, use identifier mappings. Identifies a node at one end of a mapped relationship.",
-            "properties": {
-                "label": {
-                    "type": "string",
-                    "description": "Label of the node."
-                },
-                "properties": {
-                    "type": "object",
-                    "description": "Mappings from property ids to source columns used to match the node.",
-                    "additionalProperties": {
-                        "$ref": "#/$defs/PropertyMapping"
-                    }
-                }
-            },
-            "required": [],
             "additionalProperties": false
         }
     }

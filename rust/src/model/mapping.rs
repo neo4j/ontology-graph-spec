@@ -101,11 +101,6 @@ pub struct NodeMapping {
     /// the mappings of a model.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub identifying_columns: Vec<String>,
-    /// Deprecated: use `identifying_properties` instead. Ids of the properties which identify a
-    /// node. Documents of released versions before 1.2.0 are migrated to `identifying_properties`
-    /// when decoded.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub key: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when
     /// there is no dependency.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -155,21 +150,6 @@ pub struct RelationshipMapping {
     /// to a property.
     #[serde(default, skip_serializing_if = "Vec::is_empty")]
     pub identifying_columns: Vec<String>,
-    /// Deprecated: use `from_node_identifier` instead. How the start node of the relationship is
-    /// matched. Documents of released versions before 1.3.0 are migrated to
-    /// `from_node_identifier` when decoded.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub from_node: Option<Box<TargetMapping>>,
-    /// Deprecated: use `to_node_identifier` instead. How the end node of the relationship is
-    /// matched. Documents of released versions before 1.3.0 are migrated to
-    /// `to_node_identifier` when decoded.
-    #[serde(default, skip_serializing_if = "Option::is_none")]
-    pub to_node: Option<Box<TargetMapping>>,
-    /// Deprecated: use `identifying_properties` instead. Ids of the properties which identify a
-    /// relationship. Documents of released versions before 1.2.0 are migrated to
-    /// `identifying_properties` when decoded.
-    #[serde(default, skip_serializing_if = "Vec::is_empty")]
-    pub key: Vec<String>,
     /// Id of another mapping in the same list which must be imported before this one. Empty when
     /// there is no dependency.
     #[serde(default, skip_serializing_if = "String::is_empty")]
@@ -217,19 +197,6 @@ pub struct PropertyMapping {
     /// Name of the source column.
     #[serde(deserialize_with = "string_lenient")]
     pub column: String,
-}
-
-/// Identifies a node at one end of a mapped relationship.
-#[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
-#[serde(rename_all = "snake_case")]
-pub struct TargetMapping {
-    /// Label of the node.
-    #[serde(default, skip_serializing_if = "String::is_empty")]
-    #[serde(deserialize_with = "string_lenient")]
-    pub label: String,
-    /// Mappings from property ids to source columns used to match the node.
-    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
-    pub properties: IndexMap<String, PropertyMapping>,
 }
 
 /// Matches a node at one end of a mapped relationship, by one of its identifying properties or

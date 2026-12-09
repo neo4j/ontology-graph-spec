@@ -128,10 +128,10 @@ class GraphSpecDataModelV3Migration :
     }
 
     /**
-     * The properties identifying a mapping, falling back to the deprecated `key` when none are set.
+     * The properties identifying a mapping.
      */
     private fun identifyingProperties(mapping: SchemaMap): List<SchemaElement> =
-        mapping.listOrNull("identifying_properties")?.takeIf { it.isNotEmpty() } ?: mapping.listOrNull("key").orEmpty()
+        mapping.listOrNull("identifying_properties").orEmpty()
 
     /**
      * The data model only identifies nodes and relationships by properties.
@@ -545,25 +545,11 @@ class GraphSpecDataModelV3Migration :
     }
 
     /**
-     * The node property to relationship column pairs matching one end of a relationship mapping, falling back to the
-     * deprecated target mapping when there are no identifiers.
+     * The node property to relationship column pairs matching one end of a relationship mapping.
      */
-    private fun convertIdentifiers(mapping: SchemaMap, end: String): Map<String, Any> {
-        val identifiers = mapping.listOfMapsOrNull("${end}_identifier").orEmpty()
-        if (identifiers.isEmpty()) {
-            return convertEntityMap(mapping.mapOrNull(end)?.mapOfMapsOrNull("properties"))
-        }
-        return identifiers.associate { "#${it.string("node_property")}" to it.literal("relationship_column") }
-    }
-
-    internal fun convertEntityMap(properties: Map<String, SchemaMap>?): Map<String, Any> {
-        if (properties.isNullOrEmpty()) {
-            return emptyMap()
-        }
-        return properties.entries.associate { (key, value) ->
-            "#$key" to value.literal("column")
-        }
-    }
+    private fun convertIdentifiers(mapping: SchemaMap, end: String): Map<String, Any> =
+        mapping.listOfMapsOrNull("${end}_identifier").orEmpty()
+            .associate { "#${it.string("node_property")}" to it.literal("relationship_column") }
 
     companion object {
         private const val FILE_FILTER = DataModelV3GraphSpecMigration.FILE_FILTER

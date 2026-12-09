@@ -31,6 +31,7 @@ import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.TestFactory
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.model.GraphModel
+import org.neo4j.spec.graph.model.Version
 import org.neo4j.spec.graph.model.extension.mapping.MappingIdentification
 import org.neo4j.spec.graph.validate.Issue
 import org.neo4j.spec.graph.validate.Validations
@@ -80,7 +81,10 @@ class SpecTests {
         }
     }
 
-    /** Every JSON document in a documents case is valid against the published JSON Schema. */
+    /**
+     * Every JSON document in a documents case written in the latest spec version is valid against the published JSON
+     * Schema. Documents of older versions are migrated when decoded, and may use fields the schema no longer has.
+     */
     @TestFactory
     fun schema(): List<DynamicTest> {
         val schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
@@ -88,9 +92,11 @@ class SpecTests {
         val mapper = ObjectMapper()
         return caseDirs("documents").flatMap(::documentFiles)
             .filter { it.extension == "json" }
-            .map { file ->
+            .map { file -> file to mapper.readTree(file) }
+            .filter { (_, tree) -> tree.path("schema").asText().contains("/${Version.LATEST}/") }
+            .map { (file, tree) ->
                 dynamicTest(file.relativeTo(cases).path) {
-                    val errors = schema.validate(mapper.readTree(file))
+                    val errors = schema.validate(tree)
                     assertTrue(errors.isEmpty(), "schema errors: $errors")
                 }
             }

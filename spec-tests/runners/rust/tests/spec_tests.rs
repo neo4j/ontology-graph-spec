@@ -52,8 +52,9 @@ fn documents() {
 
 #[test]
 fn schema() {
-    // Every JSON document in a documents case is valid against the published JSON Schema, as
-    // the reference runner asserts.
+    // Every JSON document in a documents case written in the latest spec version is valid against
+    // the published JSON Schema, as the reference runner asserts. Documents of older versions are
+    // migrated when decoded, and may use fields the schema no longer has.
     let mut count = 0;
     for dir in case_dirs("documents") {
         for file in document_files(&dir) {
@@ -62,6 +63,14 @@ fn schema() {
             }
             let value: serde_json::Value = serde_json::from_str(&read(&file))
                 .unwrap_or_else(|error| panic!("parsing {}: {error}", file.display()));
+            let latest = format!("/{}/", ontology_graph_spec::model::version::LATEST);
+            if !value["schema"]
+                .as_str()
+                .unwrap_or_default()
+                .contains(&latest)
+            {
+                continue;
+            }
             ontology_graph_spec::codec::validate_document_schema(&value)
                 .unwrap_or_else(|errors| panic!("{} schema errors: {errors:?}", file.display()));
             count += 1;

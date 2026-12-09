@@ -36,14 +36,11 @@ external interface NodeMappingJs : MappingJs {
     var identifyingProperties: Array<String>
     var identifyingColumns: Array<String>
 
-    @Deprecated("Use identifyingProperties")
-    var key: Array<String>
     var dependsOn: String
     var id: String
     val custom: Record<String, Any>
 }
 
-@Suppress("DEPRECATION")
 fun nodeMappingJs(
     node: String,
     table: String,
@@ -52,7 +49,6 @@ fun nodeMappingJs(
     matchLabel: String?,
     identifyingProperties: Array<String>,
     identifyingColumns: Array<String> = emptyArray(),
-    key: Array<String> = emptyArray(),
     dependsOn: String = "",
     id: String = "",
     custom: Record<String, Any> = emptyRecord()
@@ -65,13 +61,11 @@ fun nodeMappingJs(
     this.matchLabel = matchLabel
     this.identifyingProperties = identifyingProperties
     this.identifyingColumns = identifyingColumns
-    this.key = key
     this.dependsOn = dependsOn
     this.id = id
     this.custom = custom
 }
 
-@Suppress("DEPRECATION")
 fun NodeMapping.toJs() = nodeMappingJs(
     node = node,
     table = table,
@@ -80,13 +74,11 @@ fun NodeMapping.toJs() = nodeMappingJs(
     matchLabel = matchLabel,
     identifyingProperties = identifyingProperties.toTypedArray(),
     identifyingColumns = identifyingColumns.toTypedArray(),
-    key = key.toTypedArray(),
     dependsOn = dependsOn,
     id = id,
     custom = custom.toCustomJs()
 )
 
-@Suppress("DEPRECATION")
 fun NodeMappingJs.toClass() = NodeMapping(
     node = node,
     table = table,
@@ -95,7 +87,6 @@ fun NodeMappingJs.toClass() = NodeMapping(
     matchLabel = matchLabel,
     identifyingProperties = identifyingProperties.toMutableList(),
     identifyingColumns = identifyingColumns.toMutableList(),
-    key = key.toMutableList(),
     dependsOn = dependsOn,
     id = id,
     custom = custom.toCustomClass()

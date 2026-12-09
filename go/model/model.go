@@ -295,8 +295,6 @@ type MappingNode struct {
 	IdentifyingColumns *[]string `json:"identifying_columns,omitempty"`
 	// Ids of the properties which identify a node. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
 	IdentifyingProperties *[]string `json:"identifying_properties,omitempty"`
-	// Deprecated: Use identifying_properties instead. Ids of the properties which identify a node.
-	Key *[]string `json:"key,omitempty"`
 	// Label used to match existing nodes.
 	MatchLabel *string `json:"match_label,omitempty"`
 	// Whether nodes are merged with existing nodes or always created.
@@ -589,8 +587,6 @@ type MappingRelationship struct {
 	Custom *map[string]any `json:"custom,omitempty"`
 	// Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency.
 	DependsOn *string `json:"depends_on,omitempty"`
-	// Deprecated: Use from_node_identifier instead. How the start node of the relationship is matched.
-	FromNode *TargetMapping `json:"from_node,omitempty"`
 	// How the start node of the relationship is matched, one entry per identifying property or column.
 	FromNodeIdentifier *[]IdentifierMapping `json:"from_node_identifier,omitempty"`
 	// Optional id of this mapping, so other mappings in the same list can reference it in depends_on.
@@ -599,8 +595,6 @@ type MappingRelationship struct {
 	IdentifyingColumns *[]string `json:"identifying_columns,omitempty"`
 	// Ids of the properties which identify a relationship. Only one of identifying_properties and identifying_columns is used across the mappings of a model.
 	IdentifyingProperties *[]string `json:"identifying_properties,omitempty"`
-	// Deprecated: Use identifying_properties instead. Ids of the properties which identify a relationship.
-	Key *[]string `json:"key,omitempty"`
 	// Label used to match existing relationships.
 	MatchLabel *string `json:"match_label,omitempty"`
 	// Whether relationships are merged with existing relationships or always created.
@@ -611,8 +605,6 @@ type MappingRelationship struct {
 	Relationship string `json:"relationship"`
 	// Id of the source table.
 	Table string `json:"table"`
-	// Deprecated: Use to_node_identifier instead. How the end node of the relationship is matched.
-	ToNode *TargetMapping `json:"to_node,omitempty"`
 	// How the end node of the relationship is matched, one entry per identifying property or column.
 	ToNodeIdentifier *[]IdentifierMapping `json:"to_node_identifier,omitempty"`
 }
@@ -737,14 +729,6 @@ type TableColumn struct {
 	Supported *[]Neo4jType `json:"supported,omitempty"`
 	// Data type of the column in the source.
 	Type *string `json:"type,omitempty"`
-}
-
-// Deprecated, use identifier mappings. Identifies a node at one end of a mapped relationship.
-type TargetMapping struct {
-	// Label of the node.
-	Label *string `json:"label,omitempty"`
-	// Mappings from property ids to source columns used to match the node.
-	Properties *map[string]PropertyMapping `json:"properties,omitempty"`
 }
 
 // Configuration of a vector index.

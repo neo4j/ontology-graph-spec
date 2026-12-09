@@ -39,8 +39,6 @@ public final class NodeMapping implements Mapping, CustomExtensions {
 
     private final List<String> identifyingColumns;
 
-    private final List<String> key;
-
     private String dependsOn;
 
     private String id;
@@ -55,7 +53,6 @@ public final class NodeMapping implements Mapping, CustomExtensions {
         this.matchLabel = builder.matchLabel;
         this.identifyingProperties = builder.identifyingProperties;
         this.identifyingColumns = builder.identifyingColumns;
-        this.key = builder.key;
         this.dependsOn = builder.dependsOn;
         this.id = builder.id;
         this.custom = builder.custom;
@@ -122,16 +119,6 @@ public final class NodeMapping implements Mapping, CustomExtensions {
         return this.identifyingColumns;
     }
 
-    /**
-     * Ids of the properties which identify a node.
-     *
-     * @deprecated use {@link #getIdentifyingProperties()}, 1.2.0 documents are migrated to it.
-     */
-    @Deprecated
-    public List<String> getKey() {
-        return this.key;
-    }
-
     /** Id of another mapping in the same list which must be imported before this one. Empty when there is no dependency. */
     public String getDependsOn() {
         return this.dependsOn;
@@ -168,7 +155,6 @@ public final class NodeMapping implements Mapping, CustomExtensions {
                 && Objects.equals(matchLabel, that.matchLabel)
                 && Objects.equals(identifyingProperties, that.identifyingProperties)
                 && Objects.equals(identifyingColumns, that.identifyingColumns)
-                && Objects.equals(key, that.key)
                 && Objects.equals(dependsOn, that.dependsOn)
                 && Objects.equals(id, that.id)
                 && Objects.equals(custom, that.custom);
@@ -184,7 +170,6 @@ public final class NodeMapping implements Mapping, CustomExtensions {
                 matchLabel,
                 identifyingProperties,
                 identifyingColumns,
-                key,
                 dependsOn,
                 id,
                 custom);
@@ -195,7 +180,7 @@ public final class NodeMapping implements Mapping, CustomExtensions {
         return "NodeMapping(node=" + node + ", table=" + table + ", properties=" + properties + ", mode=" + mode
                 + ", matchLabel=" + matchLabel + ", identifyingProperties=" + identifyingProperties
                 + ", identifyingColumns="
-                + identifyingColumns + ", key=" + key + ", dependsOn=" + dependsOn + ", id=" + id
+                + identifyingColumns + ", dependsOn=" + dependsOn + ", id=" + id
                 + ", custom=" + custom + ")";
     }
 
@@ -207,7 +192,6 @@ public final class NodeMapping implements Mapping, CustomExtensions {
         private String matchLabel = null;
         private List<String> identifyingProperties = new ArrayList<>();
         private List<String> identifyingColumns = new ArrayList<>();
-        private List<String> key = new ArrayList<>();
         private String dependsOn = "";
         private String id = "";
         private Map<String, Object> custom = new LinkedHashMap<>();
@@ -250,15 +234,6 @@ public final class NodeMapping implements Mapping, CustomExtensions {
 
         public Builder identifyingColumns(List<String> identifyingColumns) {
             this.identifyingColumns = identifyingColumns;
-            return this;
-        }
-
-        /**
-         * @deprecated use {@link #identifyingProperties(List)}
-         */
-        @Deprecated
-        public Builder key(List<String> key) {
-            this.key = key;
             return this;
         }
 

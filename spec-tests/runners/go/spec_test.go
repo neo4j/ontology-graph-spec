@@ -9,9 +9,11 @@ import (
 	"os"
 	"path/filepath"
 	"sort"
+	"strings"
 	"testing"
 
 	"github.com/neo4j/ontology-graph-spec/go/mapping"
+	"github.com/neo4j/ontology-graph-spec/go/migration"
 	"github.com/neo4j/ontology-graph-spec/go/model"
 	"github.com/neo4j/ontology-graph-spec/go/validation"
 	"github.com/stretchr/testify/require"
@@ -27,6 +29,11 @@ func TestDocuments(t *testing.T) {
 			files, err := filepath.Glob(filepath.Join(dir, "*.json"))
 			require.NoError(t, err)
 			for _, file := range files {
+				// Forms written in an older spec version are migrated by the other libraries, and may use fields
+				// the Go model no longer has, so they can't round-trip.
+				if !strings.Contains(read(t, file), "/"+string(migration.ModelVersionGraphSpecLatest)+"/schema.json") {
+					continue
+				}
 				graph := decode(t, file)
 
 				encoded, err := json.Marshal(graph)

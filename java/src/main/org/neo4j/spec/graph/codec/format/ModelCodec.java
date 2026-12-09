@@ -38,7 +38,6 @@ import org.neo4j.spec.graph.model.extension.mapping.NodeMapping;
 import org.neo4j.spec.graph.model.extension.mapping.PropertyMapping;
 import org.neo4j.spec.graph.model.extension.mapping.QueryMapping;
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping;
-import org.neo4j.spec.graph.model.extension.mapping.TargetMapping;
 import org.neo4j.spec.graph.model.extension.source.ForeignKey;
 import org.neo4j.spec.graph.model.extension.source.ForeignKeyReference;
 import org.neo4j.spec.graph.model.extension.source.Table;
@@ -454,7 +453,6 @@ final class ModelCodec {
             put(node, "match_label", mapping.getMatchLabel(), null, ModelCodec::text);
             put(node, "identifying_properties", mapping.getIdentifyingProperties(), List.of(), ModelCodec::strings);
             put(node, "identifying_columns", mapping.getIdentifyingColumns(), List.of(), ModelCodec::strings);
-            put(node, "key", mapping.getKey(), List.of(), ModelCodec::strings);
             put(node, "depends_on", mapping.getDependsOn(), "", ModelCodec::text);
             put(node, "id", mapping.getId(), "", ModelCodec::text);
             put(node, "custom", mapping.getCustom(), Map.of(), ModelCodec::custom);
@@ -488,9 +486,6 @@ final class ModelCodec {
             put(node, "mode", mapping.getMode(), MappingMode.MERGE, mode -> text(mode.name()));
             put(node, "identifying_properties", mapping.getIdentifyingProperties(), List.of(), ModelCodec::strings);
             put(node, "identifying_columns", mapping.getIdentifyingColumns(), List.of(), ModelCodec::strings);
-            put(node, "from_node", mapping.getFromNode(), null, ModelCodec::encodeTargetMapping);
-            put(node, "to_node", mapping.getToNode(), null, ModelCodec::encodeTargetMapping);
-            put(node, "key", mapping.getKey(), List.of(), ModelCodec::strings);
             put(node, "depends_on", mapping.getDependsOn(), "", ModelCodec::text);
             put(node, "id", mapping.getId(), "", ModelCodec::text);
             put(node, "custom", mapping.getCustom(), Map.of(), ModelCodec::custom);
@@ -506,13 +501,6 @@ final class ModelCodec {
         put(node, "node_property", value.getNodeProperty(), null, ModelCodec::text);
         put(node, "node_column", value.getNodeColumn(), null, ModelCodec::text);
         node.set("relationship_column", text(value.getRelationshipColumn()));
-        return node;
-    }
-
-    private static JsonNode encodeTargetMapping(TargetMapping value) {
-        ObjectNode node = FACTORY.objectNode();
-        put(node, "label", value.getLabel(), "", ModelCodec::text);
-        put(node, "properties", value.getProperties(), Map.of(), map(ModelCodec::encodePropertyMapping));
         return node;
     }
 
@@ -896,7 +884,6 @@ final class ModelCodec {
                     fields.string("match_label", builder::matchLabel);
                     fields.strings("identifying_properties", builder::identifyingProperties);
                     fields.strings("identifying_columns", builder::identifyingColumns);
-                    fields.strings("key", builder::key);
                     fields.string("depends_on", builder::dependsOn);
                     fields.string("id", builder::id);
                     fields.custom(builder::custom);
@@ -920,9 +907,6 @@ final class ModelCodec {
                     fields.enumValue("mode", MappingMode.class, builder::mode);
                     fields.strings("identifying_properties", builder::identifyingProperties);
                     fields.strings("identifying_columns", builder::identifyingColumns);
-                    fields.object("from_node", this::targetMapping, builder::fromNode);
-                    fields.object("to_node", this::targetMapping, builder::toNode);
-                    fields.strings("key", builder::key);
                     fields.string("depends_on", builder::dependsOn);
                     fields.string("id", builder::id);
                     fields.custom(builder::custom);
@@ -937,13 +921,6 @@ final class ModelCodec {
             IdentifierMapping.Builder builder = IdentifierMapping.builder(fields.requiredString("relationship_column"));
             fields.string("node_property", builder::nodeProperty);
             fields.string("node_column", builder::nodeColumn);
-            return builder.build();
-        }
-
-        TargetMapping targetMapping(Fields fields) {
-            TargetMapping.Builder builder = TargetMapping.builder();
-            fields.string("label", builder::label);
-            fields.map("properties", this::propertyMapping, builder::properties);
             return builder.build();
         }
 

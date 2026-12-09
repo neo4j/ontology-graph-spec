@@ -55,12 +55,8 @@ class GraphSpecV12GraphSpecV13Test {
         val mappings = GraphSpec.Json.decodeFromString(input).extensions.dataSourceMappings.getValue("load")
         val node = mappings[0] as NodeMapping
         assertEquals(listOf("id"), node.identifyingProperties)
-        @Suppress("DEPRECATION")
-        assertTrue(node.key.isEmpty())
         val relationship = mappings[1] as RelationshipMapping
         assertTrue(relationship.identifyingProperties.isEmpty())
-        @Suppress("DEPRECATION")
-        assertTrue(relationship.key.isEmpty())
     }
 
     @Test
@@ -77,18 +73,5 @@ class GraphSpecV12GraphSpecV13Test {
             listOf(IdentifierMapping(nodeProperty = "id", relationshipColumn = "to_id")),
             relationship.toNodeIdentifier
         )
-        @Suppress("DEPRECATION")
-        assertEquals(null, relationship.fromNode)
-        @Suppress("DEPRECATION")
-        assertEquals(null, relationship.toNode)
-    }
-
-    @Test
-    fun `deprecated key is kept on a 1_3_0 document`() {
-        val model = GraphSpec.Json.decodeFromString(input.replace("1.2.0", "1.3.0"))
-        val node = model.extensions.dataSourceMappings.getValue("load")[0] as NodeMapping
-        assertTrue(node.identifyingProperties.isEmpty())
-        @Suppress("DEPRECATION")
-        assertEquals(listOf("id"), node.key)
     }
 }

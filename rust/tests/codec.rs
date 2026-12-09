@@ -405,13 +405,13 @@ mod schema_validation {
 
 const MAPPED: &str = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/%V%/schema.json","version":"1","id":"t","nodes":{"person":{"label":"Person","properties":{"id":{"type":"STRING"}}}},"extensions":{"data_source_mappings":{"load":[{"type":"NODE","node":"person","table":"people","properties":{"id":{"column":"id"}},"key":["id"]},{"type":"RELATIONSHIP","relationship":"knows","table":"people","from_node":{},"to_node":{},"key":["since"]},{"type":"NODE","node":"empty","table":"people","properties":{},"key":[]},{"type":"NODE","node":"both","table":"people","properties":{},"identifying_properties":["a"],"key":["b"]}]}}}"#;
 
-fn mapping_keys(model: &ontology_graph_spec::model::GraphModel) -> Vec<(Vec<String>, Vec<String>)> {
+fn mapping_keys(model: &ontology_graph_spec::model::GraphModel) -> Vec<Vec<String>> {
     use ontology_graph_spec::model::mapping::Mapping;
     model.extensions.data_source_mappings["load"]
         .iter()
         .map(|mapping| match mapping {
-            Mapping::Node(node) => (node.identifying_properties.clone(), node.key.clone()),
-            Mapping::Relationship(rel) => (rel.identifying_properties.clone(), rel.key.clone()),
+            Mapping::Node(node) => node.identifying_properties.clone(),
+            Mapping::Relationship(rel) => rel.identifying_properties.clone(),
             _ => panic!("unexpected mapping"),
         })
         .collect()
@@ -426,10 +426,10 @@ fn mapping_key_migrates_to_identifying_properties_before_1_3_0() {
     for version in ["1.0.0", "1.1.0", "1.2.0", "1.2.5"] {
         let json = MAPPED.replace("%V%", version);
         let expected = vec![
-            (strings(&["id"]), vec![]),
-            (strings(&["since"]), vec![]),
-            (vec![], vec![]),
-            (strings(&["a"]), vec![]),
+            strings(&["id"]),
+            strings(&["since"]),
+            vec![],
+            strings(&["a"]),
         ];
         assert_eq!(
             mapping_keys(&GraphSpec::decode(&json).unwrap()),
@@ -451,25 +451,9 @@ fn mapping_key_migrates_to_identifying_properties_before_1_3_0() {
         );
         assert_eq!(
             mapping_keys(&GraphSpec::decode(&yaml_old).unwrap()),
-            vec![(strings(&["id"]), vec![])]
+            vec![strings(&["id"])]
         );
     }
-}
-
-#[test]
-fn mapping_key_is_kept_in_1_3_0_documents() {
-    let json = MAPPED.replace("%V%", "1.3.0");
-    let model = GraphSpec::decode(&json).unwrap();
-    assert_eq!(
-        mapping_keys(&model),
-        vec![
-            (vec![], strings(&["id"])),
-            (vec![], strings(&["since"])),
-            (vec![], vec![]),
-            (strings(&["a"]), strings(&["b"])),
-        ]
-    );
-    assert!(GraphSpec::Json.encode(&model).unwrap().contains("\"key\""));
 }
 
 const TARGETS: &str = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/%V%/schema.json","version":"1","id":"t","extensions":{"data_source_mappings":{"load":[{"type":"RELATIONSHIP","relationship":"knows","table":"t","from_node":{"label":"Person","properties":{"id":{"column":"a"},"name":{"column":"b"}}},"to_node":{"label":"Person","properties":{"id":{"column":"c"}}}},{"type":"RELATIONSHIP","relationship":"empty","table":"t","from_node":{"label":"Person"},"to_node":{"properties":{"id":{"column":"c"}}},"to_node_identifier":[{"node_column":"x","relationship_column":"y"}]}]}}}"#;
@@ -503,7 +487,6 @@ fn target_mappings_migrate_to_identifiers_before_1_3_0() {
             vec![property("id", "a"), property("name", "b")]
         );
         assert_eq!(rels[0].to_node_identifier, vec![property("id", "c")]);
-        assert!(rels[0].from_node.is_none() && rels[0].to_node.is_none());
         assert!(rels[1].from_node_identifier.is_empty());
         assert_eq!(
             rels[1].to_node_identifier,
@@ -527,13 +510,6 @@ fn target_mappings_migrate_to_identifiers_before_1_3_0() {
         let json = GraphSpec::Json.encode(&model).unwrap();
         assert_eq!(GraphSpec::decode(&json).unwrap(), model);
     }
-}
-
-#[test]
-fn target_mappings_are_kept_in_1_3_0_documents() {
-    let model = GraphSpec::decode(&TARGETS.replace("%V%", "1.3.0")).unwrap();
-    let rels = relationship_mappings(&model);
-    assert!(rels[0].from_node.is_some() && rels[0].from_node_identifier.is_empty());
 }
 
 #[test]
