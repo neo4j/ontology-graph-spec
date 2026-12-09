@@ -85,7 +85,7 @@ fn issues(json: &str) -> Vec<(String, String, std::collections::BTreeMap<String,
 }
 
 #[test]
-fn tool_ids_and_parameter_types_are_validated() {
+fn tool_ids_are_validated() {
     let ok = format!(r#"{{"a-b_9":{TOOL}}}"#);
     assert!(issues(&document(&ok, &ok, &ok)).is_empty());
 
@@ -109,14 +109,6 @@ fn tool_ids_and_parameter_types_are_validated() {
     assert_eq!(issues(&document(&tools, "{}", "{}")).len(), 1);
     let tools = format!(r#"{{"{}":{TOOL}}}"#, "é".repeat(2));
     assert_eq!(issues(&document(&tools, "{}", "{}")).len(), 1);
-
-    let tool = r#"{"type":"CANONICAL_READ_QUERY","name":"n","description":"d","query":"q",
-        "parameters":{"a/b":{"type":"DATE"},"ok":{"type":"LIST<FLOAT>"}}}"#;
-    let found = issues(&document(&format!(r#"{{"t":{tool}}}"#), "{}", "{}"));
-    assert_eq!(found.len(), 1);
-    assert_eq!(found[0].0, "invalid_tool_parameter_type");
-    assert_eq!(found[0].1, "/extensions/tools/t/parameters/a~1b/type");
-    assert_eq!(found[0].2["value"], "DATE");
 }
 
 #[test]
@@ -161,4 +153,48 @@ fn tools_cant_be_migrated_to_1_2_0() {
     }
     let model = GraphSpec::decode(&document("{}", "{}", "{}")).unwrap();
     GraphSpec::Json.encode_to_version(&model, "1.2.0").unwrap();
+}
+
+fn with_parameter_type(r#type: &str) -> String {
+    let tool = format!(
+        r#"{{"type":"CANONICAL_READ_QUERY","name":"n","description":"d","query":"q","parameters":{{"p":{{"type":"{type}"}}}}}}"#
+    );
+    document(&format!(r#"{{"t":{tool}}}"#), "{}", "{}")
+}
+
+#[test]
+fn every_supported_parameter_type_decodes() {
+    for r#type in [
+        "STRING",
+        "INTEGER",
+        "FLOAT",
+        "BOOLEAN",
+        "LIST<STRING>",
+        "LIST<INTEGER>",
+        "LIST<FLOAT>",
+        "LIST<BOOLEAN>",
+    ] {
+        let model = GraphSpec::decode(&with_parameter_type(r#type)).unwrap();
+        assert_eq!(
+            model.extensions.tools["t"].parameters["p"].r#type.as_str(),
+            r#type
+        );
+    }
+}
+
+#[test]
+fn parameter_types_outside_the_supported_subset_are_rejected() {
+    for r#type in [
+        "POINT",
+        "LIST<POINT>",
+        "DATE",
+        "ANY",
+        "LIST<ANY>",
+        "VECTOR<FLOAT>",
+        "FLOAT32",
+        "INTEGER64",
+    ] {
+        let error = GraphSpec::decode(&with_parameter_type(r#type)).unwrap_err();
+        assert!(error.to_string().contains(r#type), "{type}: {error}");
+    }
 }

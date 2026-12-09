@@ -17,7 +17,6 @@
 package org.neo4j.spec.graph.model.extension.tool
 
 import org.neo4j.spec.graph.GraphSpec
-import org.neo4j.spec.graph.model.property.Neo4jType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -47,8 +46,8 @@ class ToolCodecTest {
         assertEquals("N", tool.name)
         assertEquals("D", tool.description)
         assertEquals("RETURN 1", tool.query)
-        assertEquals(ToolParameter(Neo4jType.LIST_STRING, "P"), tool.parameters["p"])
-        assertEquals(ToolParameter(Neo4jType.INTEGER), tool.parameters["q"])
+        assertEquals(ToolParameter(ToolParameterType.LIST_STRING, "P"), tool.parameters["p"])
+        assertEquals(ToolParameter(ToolParameterType.INTEGER), tool.parameters["q"])
     }
 
     @Test
@@ -80,6 +79,36 @@ class ToolCodecTest {
         assertFails { GraphSpec.Json.decodeFromString(document(full.replace("CANONICAL_WRITE_QUERY", "NOPE"))) }
         assertFails {
             GraphSpec.Json.decodeFromString(document(full.replace("\"q\": { \"type\": \"INTEGER\" }", "\"q\": {}")))
+        }
+    }
+
+    @Test
+    fun `decodes every supported parameter type`() {
+        for (type in ToolParameterType.entries) {
+            val token = ToolParameterType.toString(type)
+            val json = full.replace("\"INTEGER\"", "\"$token\"")
+            val tool = GraphSpec.Json.decodeFromString(document(json)).extensions.tools.getValue("t")
+            assertEquals(type, tool.parameters.getValue("q").type, token)
+        }
+    }
+
+    @Test
+    fun `rejects parameter types outside the supported subset`() {
+        for (token in listOf(
+            "POINT",
+            "LIST<POINT>",
+            "DATE",
+            "ANY",
+            "LIST<ANY>",
+            "VECTOR<FLOAT>",
+            "FLOAT32",
+            "INTEGER64"
+        )) {
+            val json = document(full.replace("\"INTEGER\"", "\"$token\""))
+            assertFails(token) { GraphSpec.Json.decodeFromString(json) }
+            val yaml = GraphSpec.Yaml.encodeToString(GraphSpec.Json.decodeFromString(document(full)))
+                .replace("type: \"INTEGER\"", "type: \"$token\"")
+            assertFails("$token in YAML") { GraphSpec.Yaml.decodeFromString(yaml) }
         }
     }
 

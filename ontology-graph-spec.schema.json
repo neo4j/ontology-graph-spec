@@ -695,8 +695,8 @@
             "description": "A parameter of a tool's query.",
             "properties": {
                 "type": {
-                    "$ref": "#/$defs/Neo4jType",
-                    "description": "Type of the parameter. Only STRING, INTEGER, FLOAT, BOOLEAN and lists of those are valid."
+                    "$ref": "#/$defs/ToolParameterType",
+                    "description": "Type of the parameter."
                 },
                 "description": {
                     "type": "string",
@@ -707,6 +707,20 @@
                 "type"
             ],
             "additionalProperties": false
+        },
+        "ToolParameterType": {
+            "type": "string",
+            "description": "The type of a tool parameter, a subset of the Neo4j property types.",
+            "enum": [
+                "STRING",
+                "INTEGER",
+                "FLOAT",
+                "BOOLEAN",
+                "LIST<STRING>",
+                "LIST<INTEGER>",
+                "LIST<FLOAT>",
+                "LIST<BOOLEAN>"
+            ]
         },
         "Relationship": {
             "type": "object",

@@ -753,8 +753,34 @@ type Tool struct {
 type ToolParameter struct {
 	// Description of the parameter.
 	Description *string `json:"description,omitempty"`
-	// Type of the parameter. Only STRING, INTEGER, FLOAT, BOOLEAN and lists of those are valid.
-	Type Neo4jType `json:"type"`
+	// Type of the parameter.
+	Type ToolParameterType `json:"type"`
+}
+
+// The type of a tool parameter, a subset of the Neo4j property types.
+type ToolParameterType string
+
+const (
+	ToolParameterTypeString      ToolParameterType = "STRING"
+	ToolParameterTypeInteger     ToolParameterType = "INTEGER"
+	ToolParameterTypeFloat       ToolParameterType = "FLOAT"
+	ToolParameterTypeBoolean     ToolParameterType = "BOOLEAN"
+	ToolParameterTypeListString  ToolParameterType = "LIST<STRING>"
+	ToolParameterTypeListInteger ToolParameterType = "LIST<INTEGER>"
+	ToolParameterTypeListFloat   ToolParameterType = "LIST<FLOAT>"
+	ToolParameterTypeListBoolean ToolParameterType = "LIST<BOOLEAN>"
+)
+
+// ToolParameterTypeValues lists every ToolParameterType value.
+var ToolParameterTypeValues = []ToolParameterType{
+	ToolParameterTypeString,
+	ToolParameterTypeInteger,
+	ToolParameterTypeFloat,
+	ToolParameterTypeBoolean,
+	ToolParameterTypeListString,
+	ToolParameterTypeListInteger,
+	ToolParameterTypeListFloat,
+	ToolParameterTypeListBoolean,
 }
 
 // The type of a tool.

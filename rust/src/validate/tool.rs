@@ -15,15 +15,14 @@
  * limitations under the License.
  */
 
-//! The validators that walk tools: their ids and the types of their parameters.
+//! The validators that walk tools: their ids.
 
 use indexmap::IndexMap;
 
-use crate::model::property::Neo4jType;
 use crate::model::tool::Tool;
 use crate::model::GraphModel;
 
-use super::{ptr, Issue, Validation};
+use super::{Issue, Validation};
 
 /// Every tool of the model with the JSON pointer of its owner's `tools` map (without the tool id).
 pub(crate) fn tool_maps(model: &GraphModel) -> Vec<(Vec<String>, &IndexMap<String, Tool>)> {
@@ -90,49 +89,4 @@ impl Validation for ToolId {
             }
         }
     }
-}
-
-/// Tool parameters are STRING, INTEGER, FLOAT, BOOLEAN or a list of those.
-pub(crate) struct ToolParameterType;
-
-impl Validation for ToolParameterType {
-    fn name(&self) -> &'static str {
-        "ToolParameterType"
-    }
-
-    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
-        for (map, tools) in tool_maps(model) {
-            for (tool_id, tool) in tools {
-                for (parameter_id, parameter) in &tool.parameters {
-                    if !is_supported(parameter.r#type) {
-                        let value = parameter.r#type.as_str();
-                        let mut path = tool_path(&map, tool_id, &["parameters"]);
-                        path.push_str(&ptr![parameter_id, "type"]);
-                        issues.push(Issue::with_details(
-                            "invalid_tool_parameter_type",
-                            format!(
-                                "Parameter '{parameter_id}' of tool '{tool_id}' has type {value}, which tools don't support"
-                            ),
-                            path,
-                            [("value", value)],
-                        ));
-                    }
-                }
-            }
-        }
-    }
-}
-
-fn is_supported(r#type: Neo4jType) -> bool {
-    matches!(
-        r#type,
-        Neo4jType::String
-            | Neo4jType::Integer
-            | Neo4jType::Float
-            | Neo4jType::Boolean
-            | Neo4jType::ListString
-            | Neo4jType::ListInteger
-            | Neo4jType::ListFloat
-            | Neo4jType::ListBoolean
-    )
 }

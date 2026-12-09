@@ -27,7 +27,7 @@ import org.neo4j.spec.graph.GraphSpec;
 import org.neo4j.spec.graph.model.GraphModel;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
-import org.neo4j.spec.graph.model.property.Neo4jType;
+import org.neo4j.spec.graph.model.type.ToolParameterType;
 import org.neo4j.spec.graph.model.type.ToolType;
 import org.neo4j.spec.graph.validate.Issue;
 import org.neo4j.spec.graph.validate.Validations;
@@ -73,7 +73,8 @@ class ToolsTest {
         var root = model.getExtensions().getTools().get("root");
         assertEquals(ToolType.CANONICAL_READ_QUERY, root.getType());
         assertEquals("RETURN 1", root.getQuery());
-        assertEquals(Neo4jType.LIST_STRING, root.getParameters().get("p").getType());
+        assertEquals(
+                ToolParameterType.LIST_STRING, root.getParameters().get("p").getType());
         assertEquals("x", root.getParameters().get("p").getDescription());
         assertTrue(model.getNodes().get("a").getExtensions().getTools().containsKey("n"));
         assertTrue(model.getRelationships().get("r").getExtensions().getTools().containsKey("rel"));
@@ -125,25 +126,47 @@ class ToolsTest {
     }
 
     @Test
-    void invalidToolIdsAndParameterTypesAreReported() {
-        var bad = tool(", \"parameters\": { \"p\": { \"type\": \"POINT\" } }");
-        var issues = validate(document("{ \"a b\": " + bad + " }", "{ \"c.d\": " + tool("") + " }", "{}"));
-        var codes = issues.stream().map(Issue::getCode).toList();
+    void invalidToolIdsAreReported() {
+        var issues = validate(document("{ \"a b\": " + tool("") + " }", "{ \"c.d\": " + tool("") + " }", "{}"));
         assertEquals(
-                List.of("invalid_tool_id", "invalid_tool_id", "invalid_tool_parameter_type"),
-                codes.stream().sorted().toList());
+                List.of("invalid_tool_id", "invalid_tool_id"),
+                issues.stream().map(Issue::getCode).toList());
         var paths = issues.stream().map(Issue::getPath).toList();
         assertTrue(paths.contains("/extensions/tools/a b"));
         assertTrue(paths.contains("/nodes/a/extensions/tools/c.d"));
-        assertTrue(paths.contains("/extensions/tools/a b/parameters/p/type"));
-        assertEquals(
-                "POINT",
-                issues.stream()
-                        .filter(issue -> issue.getCode().equals("invalid_tool_parameter_type"))
-                        .findFirst()
-                        .orElseThrow()
-                        .getDetails()
-                        .get("value"));
+    }
+
+    @Test
+    void everySupportedParameterTypeDecodes() {
+        for (ToolParameterType type : ToolParameterType.values()) {
+            var json = document(
+                    "{ \"t\": " + tool(", \"parameters\": { \"p\": { \"type\": \"" + type.value() + "\" } }") + " }",
+                    "{}",
+                    "{}");
+            var model = decode(json);
+            assertEquals(
+                    type,
+                    model.getExtensions()
+                            .getTools()
+                            .get("t")
+                            .getParameters()
+                            .get("p")
+                            .getType());
+            assertEquals(model, decode(GraphSpec.json().encodeToString(model)));
+        }
+    }
+
+    @Test
+    void parameterTypesOutsideTheSupportedSubsetAreRejected() {
+        for (String type :
+                List.of("POINT", "LIST<POINT>", "DATE", "ANY", "LIST<ANY>", "VECTOR<FLOAT>", "FLOAT32", "INTEGER64")) {
+            var json = document(
+                    "{ \"t\": " + tool(", \"parameters\": { \"p\": { \"type\": \"" + type + "\" } }") + " }",
+                    "{}",
+                    "{}");
+            var error = assertThrows(IllegalArgumentException.class, () -> decode(json), type);
+            assertTrue(error.getMessage().contains("Unknown ToolParameterType '" + type + "'"), error.getMessage());
+        }
     }
 
     @Test

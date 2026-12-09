@@ -19,7 +19,6 @@ package org.neo4j.spec.graph.validate.tool
 import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.tool.Tool
 import org.neo4j.spec.graph.model.extension.tool.ToolId
-import org.neo4j.spec.graph.model.property.Neo4jType
 import org.neo4j.spec.graph.validate.Issue
 import org.neo4j.spec.graph.validate.Validation
 import org.neo4j.spec.graph.validate.jsonPointerOf
@@ -46,43 +45,6 @@ object ToolIdFormat : Validation {
     }
 }
 
-private val SUPPORTED_TYPES = setOf(
-    Neo4jType.STRING,
-    Neo4jType.INTEGER,
-    Neo4jType.FLOAT,
-    Neo4jType.BOOLEAN,
-    Neo4jType.LIST_STRING,
-    Neo4jType.LIST_INTEGER,
-    Neo4jType.LIST_FLOAT,
-    Neo4jType.LIST_BOOLEAN
-)
-
-/**
- * A tool parameter is a string, integer, float or boolean, or a list of one of those.
- */
-object ToolParameterType : Validation {
-    override fun validate(model: GraphModel, issues: MutableList<Issue>) {
-        forEachTool(model) { path, _, tool ->
-            for ((name, parameter) in tool.parameters) {
-                if (parameter.type !in SUPPORTED_TYPES) {
-                    val pointer = jsonPointerOf(*path, "parameters", name, "type")
-                    val token = Neo4jType.toString(parameter.type)
-                    issues.add(
-                        Issue(
-                            code = "invalid_tool_parameter_type",
-                            message = "The tool parameter type '$token' at '$pointer' isn't supported, " +
-                                "use STRING, INTEGER, FLOAT, BOOLEAN or a list of one of those",
-                            path = pointer,
-                            details = mapOf("value" to token)
-                        )
-                    )
-                }
-            }
-        }
-    }
-}
-
-/** Calls [action] with the path, id and tool of every tool on the model, its nodes and its relationships. */
 internal fun forEachTool(model: GraphModel, action: (path: Array<Any>, id: String, tool: Tool) -> Unit) {
     for ((id, tool) in model.extensions.tools) action(arrayOf("extensions", "tools", id), id, tool)
     for ((nodeId, node) in model.nodes) {

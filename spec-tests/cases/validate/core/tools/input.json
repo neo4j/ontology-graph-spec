@@ -17,7 +17,7 @@
                         "query": "MATCH (p:Person {location: $location}) RETURN p",
                         "parameters": {
                             "location": {
-                                "type": "POINT"
+                                "type": "STRING"
                             }
                         }
                     }
@@ -43,7 +43,7 @@
                         "query": "MATCH ()-[k:KNOWS]->() SET k.since = $since",
                         "parameters": {
                             "since": {
-                                "type": "DATE"
+                                "type": "INTEGER"
                             }
                         }
                     }
@@ -64,53 +64,6 @@
                 "name": "Too long",
                 "description": "Has an id of 65 characters.",
                 "query": "RETURN 1"
-            },
-            "every_unsupported_type": {
-                "type": "CANONICAL_READ_QUERY",
-                "name": "Unsupported types",
-                "description": "Parameters of every unsupported type.",
-                "query": "RETURN 1",
-                "parameters": {
-                    "point": {
-                        "type": "POINT"
-                    },
-                    "list_point": {
-                        "type": "LIST<POINT>"
-                    },
-                    "zoned_datetime": {
-                        "type": "ZONED DATETIME"
-                    },
-                    "duration": {
-                        "type": "DURATION"
-                    },
-                    "date": {
-                        "type": "DATE"
-                    },
-                    "uuid": {
-                        "type": "UUID"
-                    },
-                    "any": {
-                        "type": "ANY"
-                    },
-                    "list_any": {
-                        "type": "LIST<ANY>"
-                    },
-                    "vector_float": {
-                        "type": "VECTOR<FLOAT>"
-                    },
-                    "float32": {
-                        "type": "FLOAT32"
-                    },
-                    "list_float32": {
-                        "type": "LIST<FLOAT32>"
-                    },
-                    "integer32": {
-                        "type": "INTEGER32"
-                    },
-                    "ok": {
-                        "type": "LIST<STRING>"
-                    }
-                }
             },
             "long_text": {
                 "type": "CANONICAL_READ_QUERY",

@@ -231,7 +231,6 @@ impl ValidationSet {
                 Arc::new(relationship_mapping::RelationshipMappingKeyDuplicate),
                 Arc::new(table::TableColumnSupportedDuplicate),
                 Arc::new(tool::ToolId),
-                Arc::new(tool::ToolParameterType),
             ],
         }
     }

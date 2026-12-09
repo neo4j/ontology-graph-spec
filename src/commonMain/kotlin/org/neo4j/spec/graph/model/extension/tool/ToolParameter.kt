@@ -18,7 +18,6 @@ package org.neo4j.spec.graph.model.extension.tool
 
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
-import org.neo4j.spec.graph.model.property.Neo4jType
 import org.neo4j.spec.graph.schema.Description
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
@@ -28,8 +27,8 @@ import kotlin.jvm.JvmOverloads
 @SerialName("ToolParameter")
 @Description("A parameter of a tool's query.")
 data class ToolParameter @JvmOverloads constructor(
-    @Description("Type of the parameter. Only STRING, INTEGER, FLOAT, BOOLEAN and lists of those are valid.")
-    var type: Neo4jType,
+    @Description("Type of the parameter.")
+    var type: ToolParameterType,
     @Description("Description of the parameter.")
     val description: String = ""
 )

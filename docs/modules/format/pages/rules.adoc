@@ -43,8 +43,6 @@ first mapping, ignoring order.
 == Tools
 
 * A tool id must match `^[a-zA-Z0-9_-]{1,64}$`: letters, digits, `_` and `-`, up to 64 characters.
-* The `type` of a tool parameter must be `STRING`, `INTEGER`, `FLOAT`, `BOOLEAN`, `LIST<STRING>`, `LIST<INTEGER>`,
-`LIST<FLOAT>` or `LIST<BOOLEAN>`.
 
 == Properties
 

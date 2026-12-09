@@ -17,7 +17,6 @@
 package org.neo4j.spec.graph.model.extension.tool
 
 import org.neo4j.spec.graph.model.extension.mapping.JsMappingTest
-import org.neo4j.spec.graph.model.property.Neo4jType
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertFails
@@ -31,14 +30,14 @@ class ToolJsTest : JsMappingTest<Tool, ToolJs>() {
         description = "Creates a movie",
         query = "CREATE (:Movie {title: \$title})",
         parameters = mutableMapOf(
-            "title" to ToolParameter(Neo4jType.STRING, "The title"),
-            "released" to ToolParameter(Neo4jType.INTEGER),
-            "rating" to ToolParameter(Neo4jType.FLOAT),
-            "featured" to ToolParameter(Neo4jType.BOOLEAN),
-            "tags" to ToolParameter(Neo4jType.LIST_STRING),
-            "years" to ToolParameter(Neo4jType.LIST_INTEGER),
-            "scores" to ToolParameter(Neo4jType.LIST_FLOAT),
-            "flags" to ToolParameter(Neo4jType.LIST_BOOLEAN)
+            "title" to ToolParameter(ToolParameterType.STRING, "The title"),
+            "released" to ToolParameter(ToolParameterType.INTEGER),
+            "rating" to ToolParameter(ToolParameterType.FLOAT),
+            "featured" to ToolParameter(ToolParameterType.BOOLEAN),
+            "tags" to ToolParameter(ToolParameterType.LIST_STRING),
+            "years" to ToolParameter(ToolParameterType.LIST_INTEGER),
+            "scores" to ToolParameter(ToolParameterType.LIST_FLOAT),
+            "flags" to ToolParameter(ToolParameterType.LIST_BOOLEAN)
         )
     )
 
@@ -67,6 +66,6 @@ class ToolJsTest : JsMappingTest<Tool, ToolJs>() {
     fun rejectsUnknownParameterType() {
         val js = toolParameterJs("LIST STRING")
         val error = assertFailsWith<IllegalStateException> { js.toClass("tags") }
-        assertEquals("Invalid neo4j type 'LIST STRING' for tool parameter 'tags'", error.message)
+        assertEquals("Invalid tool parameter type 'LIST STRING' for tool parameter 'tags'", error.message)
     }
 }

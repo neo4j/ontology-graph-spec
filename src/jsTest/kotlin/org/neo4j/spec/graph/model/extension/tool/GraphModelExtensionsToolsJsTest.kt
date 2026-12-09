@@ -22,7 +22,6 @@ import org.neo4j.spec.graph.model.extension.mapping.JsMappingTest
 import org.neo4j.spec.graph.model.extension.toClass
 import org.neo4j.spec.graph.model.extension.toJs
 import js.objects.toRecord
-import org.neo4j.spec.graph.model.property.Neo4jType
 
 class GraphModelExtensionsToolsJsTest : JsMappingTest<GraphModelExtensions, GraphModelExtensionsJs>() {
 
@@ -33,7 +32,7 @@ class GraphModelExtensionsToolsJsTest : JsMappingTest<GraphModelExtensions, Grap
                 name = "Find person",
                 description = "Finds a person by name",
                 query = "MATCH (p:Person {name: \$name}) RETURN p",
-                parameters = mutableMapOf("name" to ToolParameter(Neo4jType.STRING, "The name"))
+                parameters = mutableMapOf("name" to ToolParameter(ToolParameterType.STRING, "The name"))
             )
         )
     )

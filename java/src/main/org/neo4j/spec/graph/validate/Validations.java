@@ -80,7 +80,6 @@ import org.neo4j.spec.graph.validate.table.TableColumnEmptyName;
 import org.neo4j.spec.graph.validate.table.TableColumnSupportedDuplicate;
 import org.neo4j.spec.graph.validate.table.TableColumnType;
 import org.neo4j.spec.graph.validate.tool.ToolIds;
-import org.neo4j.spec.graph.validate.tool.ToolParameterTypes;
 
 public final class Validations {
     private static final List<Validation> CORE = List.of(
@@ -103,7 +102,6 @@ public final class Validations {
             MappingNodeIdentifier.INSTANCE,
             StringLength.INSTANCE,
             ToolIds.INSTANCE,
-            ToolParameterTypes.INSTANCE,
             NodeAliasDuplicate.INSTANCE,
             RelationshipAliasDuplicate.INSTANCE,
             NodePropertyAliasDuplicate.INSTANCE,

@@ -18,7 +18,6 @@ package org.neo4j.spec.graph.model.extension.tool
 
 import kotlinx.js.JsPlainObject
 import org.neo4j.spec.graph.model.jso
-import org.neo4j.spec.graph.model.property.Neo4jType
 
 @JsExport
 @JsPlainObject
@@ -33,11 +32,13 @@ fun toolParameterJs(type: String, description: String = ""): ToolParameterJs = j
 }
 
 fun ToolParameter.toJs() = toolParameterJs(
-    type = Neo4jType.toString(type),
+    type = ToolParameterType.toString(type),
     description = description
 )
 
 fun ToolParameterJs.toClass(name: String) = ToolParameter(
-    type = Neo4jType.fromString(type) ?: error("Invalid neo4j type '$type' for tool parameter '$name'"),
+    type = ToolParameterType.fromString(
+        type
+    ) ?: error("Invalid tool parameter type '$type' for tool parameter '$name'"),
     description = description
 )

@@ -17,11 +17,11 @@
 package org.neo4j.spec.graph.model.tool;
 
 import java.util.Objects;
-import org.neo4j.spec.graph.model.property.Neo4jType;
+import org.neo4j.spec.graph.model.type.ToolParameterType;
 
 /** A parameter of a tool's query. */
 public final class ToolParameter {
-    private final Neo4jType type;
+    private final ToolParameterType type;
 
     private final String description;
 
@@ -30,12 +30,12 @@ public final class ToolParameter {
         this.description = builder.description;
     }
 
-    public static Builder builder(Neo4jType type) {
+    public static Builder builder(ToolParameterType type) {
         return new Builder(type);
     }
 
     /** Type of the parameter. */
-    public Neo4jType getType() {
+    public ToolParameterType getType() {
         return this.type;
     }
 
@@ -63,14 +63,14 @@ public final class ToolParameter {
     }
 
     public static final class Builder {
-        private Neo4jType type;
+        private ToolParameterType type;
         private String description = "";
 
-        private Builder(Neo4jType type) {
+        private Builder(ToolParameterType type) {
             this.type = type;
         }
 
-        public Builder type(Neo4jType type) {
+        public Builder type(ToolParameterType type) {
             this.type = type;
             return this;
         }

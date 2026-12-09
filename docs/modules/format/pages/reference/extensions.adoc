@@ -181,10 +181,28 @@ An input of a tool.
 |===
 | Field | Type | Required | Description
 
-| `type` | xref:reference/properties.adoc#_types[type] | Yes | Type of the value. One of `STRING`, `INTEGER`, `FLOAT`,
-`BOOLEAN`, `LIST<STRING>`, `LIST<INTEGER>`, `LIST<FLOAT>` or `LIST<BOOLEAN>`, the types every tool consumer can take as
-input, and which map onto JSON Schema types.
+| `type` | <<_tool_parameter_type,tool parameter type>> | Yes | Type of the value.
 | `description` | string | No | What the parameter is.
+|===
+
+== Tool parameter type
+
+The type of a tool parameter. It's a subset of the xref:reference/properties.adoc#_types[property types]: the types
+every tool consumer can take as input, and which map onto JSON Schema types. Any other property type, such as `DATE` or
+`POINT`, doesn't match the JSON Schema.
+
+[cols="2,2,5"]
+|===
+| Type | JSON Schema type | Description
+
+| `STRING` | `string` | A string.
+| `INTEGER` | `integer` | A 64-bit signed integer.
+| `FLOAT` | `number` | A 64-bit floating point number.
+| `BOOLEAN` | `boolean` | `true` or `false`.
+| `LIST<STRING>` | `array` of `string` | A list of strings.
+| `LIST<INTEGER>` | `array` of `integer` | A list of integers.
+| `LIST<FLOAT>` | `array` of `number` | A list of floats.
+| `LIST<BOOLEAN>` | `array` of `boolean` | A list of booleans.
 |===
 
 == Table

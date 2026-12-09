@@ -67,6 +67,7 @@ import org.neo4j.spec.graph.model.tool.Tool;
 import org.neo4j.spec.graph.model.tool.ToolParameter;
 import org.neo4j.spec.graph.model.type.ConstraintType;
 import org.neo4j.spec.graph.model.type.IndexType;
+import org.neo4j.spec.graph.model.type.ToolParameterType;
 import org.neo4j.spec.graph.model.type.ToolType;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
@@ -745,7 +746,7 @@ final class ModelCodec {
         }
 
         ToolParameter toolParameter(Fields fields) {
-            ToolParameter.Builder builder = ToolParameter.builder(fields.requiredNeo4jType("type"));
+            ToolParameter.Builder builder = ToolParameter.builder(fields.requiredToolParameterType("type"));
             fields.string("description", builder::description);
             return builder.build();
         }
@@ -1096,10 +1097,10 @@ final class ModelCodec {
                 scalar(key, Decoder::neo4jType, setter);
             }
 
-            Neo4jType requiredNeo4jType(String key) {
+            ToolParameterType requiredToolParameterType(String key) {
                 JsonNode value = get(key);
                 if (value == null) throw missing(key);
-                return Decoder.neo4jType(value, path(key));
+                return Decoder.toolParameterType(value, path(key));
             }
 
             void neo4jTypes(String key, Consumer<List<Neo4jType>> setter) {
@@ -1258,6 +1259,13 @@ final class ModelCodec {
             String text = string(json, path);
             Neo4jType type = Neo4jType.fromString(text);
             if (type == null) throw error(path, "Unknown Neo4jType '" + text + "'");
+            return type;
+        }
+
+        private static ToolParameterType toolParameterType(JsonNode json, String path) {
+            String text = string(json, path);
+            ToolParameterType type = ToolParameterType.fromString(text);
+            if (type == null) throw error(path, "Unknown ToolParameterType '" + text + "'");
             return type;
         }
 

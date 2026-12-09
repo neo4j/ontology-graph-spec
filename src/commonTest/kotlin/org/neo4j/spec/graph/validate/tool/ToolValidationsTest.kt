@@ -24,7 +24,6 @@ import org.neo4j.spec.graph.model.extension.tool.ToolType
 import org.neo4j.spec.graph.model.node.Labels
 import org.neo4j.spec.graph.model.node.Node
 import org.neo4j.spec.graph.model.node.extension.NodeExtensions
-import org.neo4j.spec.graph.model.property.Neo4jType
 import org.neo4j.spec.graph.model.relationship.Relationship
 import org.neo4j.spec.graph.model.relationship.RelationshipTarget
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipExtensions
@@ -87,39 +86,6 @@ class ToolValidationsTest {
         assertEquals("a.b", byPath["/nodes/a~1b/extensions/tools/a.b"]!!.details["value"])
         assertTrue("/relationships/r/extensions/tools/" in byPath)
         assertTrue("/relationships/r/extensions/tools/é" in byPath)
-    }
-
-    @Test
-    fun `supported parameter types pass`() {
-        val types = listOf(
-            Neo4jType.STRING,
-            Neo4jType.INTEGER,
-            Neo4jType.FLOAT,
-            Neo4jType.BOOLEAN,
-            Neo4jType.LIST_STRING,
-            Neo4jType.LIST_INTEGER,
-            Neo4jType.LIST_FLOAT,
-            Neo4jType.LIST_BOOLEAN
-        )
-        val parameters = types.withIndex().associate { (i, t) -> "p$i" to ToolParameter(t) }
-        assertTrue(run(ToolParameterType, model(root = mapOf("t" to tool(parameters)))).isEmpty())
-    }
-
-    @Test
-    fun `unsupported parameter types are reported with the type token`() {
-        val m =
-            model(
-                node = mapOf(
-                    "t" to tool(
-                        mapOf("p" to ToolParameter(Neo4jType.LIST_DATE), "ok" to ToolParameter(Neo4jType.STRING))
-                    )
-                )
-            )
-        val issues = run(ToolParameterType, m)
-        assertEquals(1, issues.size)
-        assertEquals("invalid_tool_parameter_type", issues[0].code)
-        assertEquals("/nodes/a~1b/extensions/tools/t/parameters/p/type", issues[0].path)
-        assertEquals(mapOf("value" to "LIST<DATE>"), issues[0].details)
     }
 
     @Test

@@ -23,8 +23,7 @@ use super::de::string_lenient;
 use indexmap::IndexMap;
 use serde::{Deserialize, Serialize};
 
-use super::property::Neo4jType;
-use super::types::ToolType;
+use super::types::{ToolParameterType, ToolType};
 
 /// A tool attached to the model, a node or a relationship.
 #[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
@@ -51,7 +50,7 @@ pub struct Tool {
 #[serde(rename_all = "snake_case")]
 pub struct ToolParameter {
     /// Type of the parameter.
-    pub r#type: Neo4jType,
+    pub r#type: ToolParameterType,
     /// Description of the parameter.
     #[serde(default, skip_serializing_if = "String::is_empty")]
     #[serde(deserialize_with = "string_lenient")]
