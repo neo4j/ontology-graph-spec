@@ -58,6 +58,15 @@ A node identifier is resolved through the node mapping of the end node in the sa
 exactly one mapping for that node. The conversion fails when a property isn't mapped to a column, a column isn't mapped
 to a property, or an end node doesn't have exactly one node mapping.
 
+== Property names
+
+A property's key is its name in the database in 2.0.0. Reading a `graph_spec` document written in 1.2.0 or earlier
+drops each property's `name`. When `name` is set and differs from the property id, the document is rejected: 2.0.0 has
+nowhere to keep both. Writing a model as 1.2.0 or earlier writes each property's id as its `name`.
+
+The data model's property `$id` is not carried through the graph spec: the graph spec key is the data model `token`.
+Converting a data model to the graph spec and back therefore regenerates the property `$id`s from their tokens.
+
 == Fields carried to and from the data model
 
 Data model `3.0.0` carries these fields, and they are preserved in both directions:

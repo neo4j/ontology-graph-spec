@@ -5,8 +5,7 @@ A valid model matches the JSON Schema and follows the rules on this page. The sc
 document can pass a JSON Schema validator and still be invalid. Most of them check that one part of the document refers
 correctly to another.
 
-Tools may apply stricter rules for their own purposes. For example, a tool that imports data may require every property
-to set its `name`.
+Tools may apply stricter rules for their own purposes.
 
 TIP: The xref:libraries:validation.adoc[libraries] check these rules when they validate a model.
 
@@ -42,6 +41,7 @@ first mapping, ignoring order.
 
 == Properties
 
+* A property's key is its name in the database, so it must not be blank.
 * A property can't set both `pattern` and `one_of`.
 
 == Relationship counts
@@ -70,7 +70,7 @@ These lists must not repeat an entry:
 | The model's `name` | 256
 | The model's `description` | 65,536
 | The `description` of a node, relationship or property | 1,024
-| The `name` of a property | 256
+| The key of a property (its name in the database) | 256
 | The `name` of a constraint or index | 800
 |===
 
