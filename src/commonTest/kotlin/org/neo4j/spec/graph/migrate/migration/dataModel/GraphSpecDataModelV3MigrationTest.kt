@@ -16,12 +16,12 @@
  */
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
+import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.SchemaNull
 import org.neo4j.spec.graph.codec.schema.schemaListOf
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
-import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.migrate.MigrationPath
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version

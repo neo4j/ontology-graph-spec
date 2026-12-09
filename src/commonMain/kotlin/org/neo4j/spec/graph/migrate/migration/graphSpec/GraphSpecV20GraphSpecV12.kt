@@ -38,7 +38,12 @@ class GraphSpecV20GraphSpecV12 :
         for ((setId, set) in sets.content) {
             val mappings = set as? SchemaList ?: continue
             for ((index, mapping) in mappings.content.withIndex()) {
-                if (mapping is SchemaMap) migrateMapping(mapping, jsonPointerOf("extensions", "data_source_mappings", setId, index))
+                if (mapping is SchemaMap) {
+                    migrateMapping(
+                        mapping,
+                        jsonPointerOf("extensions", "data_source_mappings", setId, index)
+                    )
+                }
             }
         }
         return schema
