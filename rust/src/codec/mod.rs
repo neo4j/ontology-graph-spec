@@ -283,6 +283,8 @@ fn migrate_property_names(value: &mut serde_json::Value) -> Result<(), serde_jso
                 let name = match property.get("name") {
                     None => continue,
                     Some(serde_json::Value::String(name)) => name.clone(),
+                    Some(serde_json::Value::Number(name)) => name.to_string(),
+                    Some(serde_json::Value::Bool(name)) => name.to_string(),
                     Some(_) => {
                         property.remove("name");
                         continue;

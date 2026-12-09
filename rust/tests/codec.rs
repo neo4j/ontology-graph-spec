@@ -489,6 +489,16 @@ fn a_property_name_that_differs_from_the_id_fails_to_migrate() {
 }
 
 #[test]
+fn a_scalar_property_name_that_differs_from_the_id_fails_to_migrate() {
+    let json = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json","version":"1","id":"t","nodes":{"a":{"properties":{"id":{"type":"STRING","name":123}}}}}"#;
+    let error = GraphSpec::decode(json).unwrap_err().to_string();
+    assert!(
+        error.contains("in 2.0.0 a property's id is its name"),
+        "{error}"
+    );
+}
+
+#[test]
 fn property_names_are_written_as_the_property_id() {
     let model = GraphSpec::decode(&reverse_document(IDENTIFIED)).unwrap();
     let encoded = GraphSpec::Json.encode_to_version(&model, "1.2.0").unwrap();
