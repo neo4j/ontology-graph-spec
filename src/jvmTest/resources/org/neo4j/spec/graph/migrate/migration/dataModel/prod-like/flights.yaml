@@ -6,103 +6,103 @@ nodes:
     labels:
       identifier: "Aircraft"
     properties:
-      "p:0_0": { type: "STRING", name: "aircraftCode" }
-      "p:0_1": { type: "STRING", name: "model" }
-      "p:0_2": { type: "INTEGER", name: "aircraftRange" }
+      aircraftCode: { type: "STRING" }
+      model: { type: "STRING" }
+      aircraftRange: { type: "INTEGER" }
     constraints:
       "c:0":
         type: "UNIQUE"
-        properties: ["p:0_0"]
+        properties: ["aircraftCode"]
         name: "aircrafts_data"
     extensions:
       indexes:
         "i:0":
           type: "TEXT"
           labels: ["Aircraft"]
-          properties: ["p:0_0"]
+          properties: ["aircraftCode"]
           name: "aircrafts_data-text"
   "n:1":
     labels:
       identifier: "Airport"
     properties:
-      "p:1_0": { type: "STRING", name: "airportCode" }
-      "p:1_1": { type: "STRING", name: "airportName" }
-      "p:1_2": { type: "STRING", name: "city" }
-      "p:1_3": { type: "POINT", name: "coordinates" }
-      "p:1_4": { type: "STRING", name: "timezone" }
+      airportCode: { type: "STRING" }
+      airportName: { type: "STRING" }
+      city: { type: "STRING" }
+      coordinates: { type: "POINT" }
+      timezone: { type: "STRING" }
     constraints:
       "c:1":
         type: "UNIQUE"
-        properties: ["p:1_0"]
+        properties: ["airportCode"]
         name: "airports_data"
     extensions:
       indexes:
         "i:1":
           type: "TEXT"
           labels: ["Airport"]
-          properties: ["p:1_0"]
+          properties: ["airportCode"]
           name: "airports_data-text"
   "n:2":
     labels:
       identifier: "Booking"
     properties:
-      "p:2_0": { type: "STRING", name: "bookRef" }
-      "p:2_1": { type: "ZONED DATETIME", name: "bookDate" }
-      "p:2_2": { type: "FLOAT", name: "totalAmount" }
+      bookRef: { type: "STRING" }
+      bookDate: { type: "ZONED DATETIME" }
+      totalAmount: { type: "FLOAT" }
     constraints:
       "c:2":
         type: "UNIQUE"
-        properties: ["p:2_0"]
+        properties: ["bookRef"]
         name: "bookings"
     extensions:
       indexes:
         "i:2":
           type: "TEXT"
           labels: ["Booking"]
-          properties: ["p:2_0"]
+          properties: ["bookRef"]
           name: "bookings-text"
   "n:3":
     labels:
       identifier: "Flight"
     properties:
-      "p:3_0": { type: "INTEGER", name: "flightId" }
-      "p:3_1": { type: "STRING", name: "flightNo" }
-      "p:3_2": { type: "ZONED DATETIME", name: "scheduledDeparture" }
-      "p:3_3": { type: "ZONED DATETIME", name: "scheduledArrival" }
-      "p:3_6": { type: "STRING", name: "status" }
-      "p:3_8": { type: "ZONED DATETIME", name: "actualDeparture" }
-      "p:3_9": { type: "ZONED DATETIME", name: "actualArrival" }
+      flightId: { type: "INTEGER" }
+      flightNo: { type: "STRING" }
+      scheduledDeparture: { type: "ZONED DATETIME" }
+      scheduledArrival: { type: "ZONED DATETIME" }
+      status: { type: "STRING" }
+      actualDeparture: { type: "ZONED DATETIME" }
+      actualArrival: { type: "ZONED DATETIME" }
     constraints:
       "c:3":
         type: "UNIQUE"
-        properties: ["p:3_0"]
+        properties: ["flightId"]
         name: "flights"
     extensions:
       indexes:
         "i:3":
           type: "TEXT"
           labels: ["Flight"]
-          properties: ["p:3_0"]
+          properties: ["flightId"]
           name: "flights"
   "n:4":
     labels:
       identifier: "Ticket"
     properties:
-      "p:4_0": { type: "STRING", name: "ticketNo" }
-      "p:4_2": { type: "STRING", name: "passengerId" }
-      "p:4_3": { type: "STRING", name: "passengerName" }
-      "p:4_4": { type: "STRING", name: "contactData" }
+      ticketNo: { type: "STRING" }
+      passengerId: { type: "STRING" }
+      passengerName: { type: "STRING" }
+      contactData: { type: "STRING" }
     constraints:
       "c:4":
         type: "UNIQUE"
-        properties: ["p:4_0"]
+        properties: ["ticketNo"]
         name: "tickets"
     extensions:
       indexes:
         "i:4":
           type: "TEXT"
           labels: ["Ticket"]
-          properties: ["p:4_0"]
+          properties: ["ticketNo"]
           name: "tickets-text"
 relationships:
   "r:0":
@@ -122,8 +122,8 @@ relationships:
     from: { node: "n:3" }
     to: { node: "n:4" }
     properties:
-      "p:3_0": { type: "STRING", name: "fare_conditions" }
-      "p:3_1": { type: "FLOAT", name: "amount" }
+      fare_conditions: { type: "STRING" }
+      amount: { type: "FLOAT" }
   "r:4":
     type: "TICKET_BELONGS_TO_BOOKING"
     from: { node: "n:4" }
@@ -356,84 +356,84 @@ extensions:
         node: "n:0"
         table: "aircrafts_data"
         properties:
-          "p:0_0": { column: "aircraft_code" }
-          "p:0_1": { column: "model" }
-          "p:0_2": { column: "aircrafts_range" }
-        identifying_properties: ["p:0_0"]
+          aircraftCode: { column: "aircraft_code" }
+          model: { column: "model" }
+          aircraftRange: { column: "aircrafts_range" }
+        identifying_properties: ["aircraftCode"]
       - type: "NODE"
         node: "n:1"
         table: "airports_data"
         properties:
-          "p:1_0": { column: "airport_code" }
-          "p:1_1": { column: "airport_name" }
-          "p:1_2": { column: "city" }
-          "p:1_3": { column: "coordinates" }
-          "p:1_4": { column: "timezone" }
-        identifying_properties: ["p:1_0"]
+          airportCode: { column: "airport_code" }
+          airportName: { column: "airport_name" }
+          city: { column: "city" }
+          coordinates: { column: "coordinates" }
+          timezone: { column: "timezone" }
+        identifying_properties: ["airportCode"]
       - type: "NODE"
         node: "n:2"
         table: "bookings"
         properties:
-          "p:2_0": { column: "book_ref" }
-          "p:2_1": { column: "book_date" }
-          "p:2_2": { column: "total_amount" }
-        identifying_properties: ["p:2_0"]
+          bookRef: { column: "book_ref" }
+          bookDate: { column: "book_date" }
+          totalAmount: { column: "total_amount" }
+        identifying_properties: ["bookRef"]
       - type: "NODE"
         node: "n:3"
         table: "flights"
         properties:
-          "p:3_0": { column: "flight_id" }
-          "p:3_1": { column: "flight_no" }
-          "p:3_2": { column: "scheduled_departure" }
-          "p:3_3": { column: "scheduled_arrival" }
-          "p:3_6": { column: "status" }
-          "p:3_8": { column: "actual_departure" }
-          "p:3_9": { column: "actual_arrival" }
-        identifying_properties: ["p:3_0"]
+          flightId: { column: "flight_id" }
+          flightNo: { column: "flight_no" }
+          scheduledDeparture: { column: "scheduled_departure" }
+          scheduledArrival: { column: "scheduled_arrival" }
+          status: { column: "status" }
+          actualDeparture: { column: "actual_departure" }
+          actualArrival: { column: "actual_arrival" }
+        identifying_properties: ["flightId"]
       - type: "NODE"
         node: "n:4"
         table: "tickets"
         properties:
-          "p:4_0": { column: "ticket_no" }
-          "p:4_2": { column: "passenger_id" }
-          "p:4_3": { column: "passenger_name" }
-          "p:4_4": { column: "contact_data" }
-        identifying_properties: ["p:4_0"]
+          ticketNo: { column: "ticket_no" }
+          passengerId: { column: "passenger_id" }
+          passengerName: { column: "passenger_name" }
+          contactData: { column: "contact_data" }
+        identifying_properties: ["ticketNo"]
       - type: "RELATIONSHIP"
         relationship: "r:0"
         table: "flights"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "flight_id" }
+          - { node_property: "flightId", relationship_column: "flight_id" }
         to_node_identifier:
-          - { node_property: "p:0_0", relationship_column: "aircraft_code" }
+          - { node_property: "aircraftCode", relationship_column: "aircraft_code" }
       - type: "RELATIONSHIP"
         relationship: "r:1"
         table: "flights"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "flight_id" }
+          - { node_property: "flightId", relationship_column: "flight_id" }
         to_node_identifier:
-          - { node_property: "p:1_0", relationship_column: "departure_airport" }
+          - { node_property: "airportCode", relationship_column: "departure_airport" }
       - type: "RELATIONSHIP"
         relationship: "r:2"
         table: "flights"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "flight_id" }
+          - { node_property: "flightId", relationship_column: "flight_id" }
         to_node_identifier:
-          - { node_property: "p:1_0", relationship_column: "arrival_airport" }
+          - { node_property: "airportCode", relationship_column: "arrival_airport" }
       - type: "RELATIONSHIP"
         relationship: "r:3"
         table: "ticket_flights"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "flight_id" }
+          - { node_property: "flightId", relationship_column: "flight_id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "ticket_no" }
+          - { node_property: "ticketNo", relationship_column: "ticket_no" }
         properties:
-          "p:3_0": { column: "fare_conditions" }
-          "p:3_1": { column: "amount" }
+          fare_conditions: { column: "fare_conditions" }
+          amount: { column: "amount" }
       - type: "RELATIONSHIP"
         relationship: "r:4"
         table: "tickets"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "ticket_no" }
+          - { node_property: "ticketNo", relationship_column: "ticket_no" }
         to_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "book_ref" }
+          - { node_property: "bookRef", relationship_column: "book_ref" }

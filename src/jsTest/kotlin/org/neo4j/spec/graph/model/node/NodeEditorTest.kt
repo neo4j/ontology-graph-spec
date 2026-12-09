@@ -58,21 +58,20 @@ class NodeEditorTest {
 
         // Set Property Attributes
         NodeEditor.setPropertyName(model, nodeId, propId, "age")
-        NodeEditor.setPropertyType(model, nodeId, propId, "Integer")
-        NodeEditor.setPropertyDimension(model, nodeId, propId, 123)
-        NodeEditor.setPropertyMustExist(model, nodeId, propId, false)
-        NodeEditor.setPropertyUnique(model, nodeId, propId, true)
+        NodeEditor.setPropertyType(model, nodeId, "age", "Integer")
+        NodeEditor.setPropertyDimension(model, nodeId, "age", 123)
+        NodeEditor.setPropertyMustExist(model, nodeId, "age", false)
+        NodeEditor.setPropertyUnique(model, nodeId, "age", true)
 
-        val prop = model.nodes[nodeId]?.properties?.get(propId)
-        assertEquals("age", prop?.name)
+        val prop = model.nodes[nodeId]?.properties?.get("age")
         assertEquals(123, prop?.dimension)
 
-        NodeEditor.setPropertyDimension(model, nodeId, propId, null)
-        assertNull(model.nodes[nodeId]?.properties?.get(propId)?.dimension)
+        NodeEditor.setPropertyDimension(model, nodeId, "age", null)
+        assertNull(model.nodes[nodeId]?.properties?.get("age")?.dimension)
 
         // Remove Property
-        NodeEditor.removeProperty(model, nodeId, propId)
-        assertNull(model.nodes[nodeId]?.properties?.get(propId))
+        NodeEditor.removeProperty(model, nodeId, "age")
+        assertNull(model.nodes[nodeId]?.properties?.get("age"))
     }
 
     @Test

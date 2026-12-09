@@ -33,48 +33,49 @@ class RelationshipPropertyEmptyNameTest {
     private val target = RelationshipTarget(node = "n:1", label = "Person")
 
     @Test
-    fun `fail when property name is blank`() {
+    fun `fail when property id is blank`() {
         val rel = Relationship(
             type = "KNOWS",
             from = target,
             to = target,
-            properties = mutableMapOf("p:1" to Property(name = ""))
+            properties = mutableMapOf("" to Property())
         )
         val issues = mutableListOf<Issue>()
 
-        validator.validateProperty(model, "r:1", rel, "p:1", rel.properties["p:1"]!!, issues)
+        validator.validateProperty(model, "r:1", rel, "", rel.properties[""]!!, issues)
+
+        assertEquals(1, issues.size)
+        assertEquals("missing_property_name", issues.first().code)
+        assertEquals("/relationships/r:1/properties/", issues.first().path)
+    }
+
+    @Test
+    fun `fail when property id is whitespace only`() {
+        val rel = Relationship(
+            type = "KNOWS",
+            from = target,
+            to = target,
+            properties = mutableMapOf("  " to Property())
+        )
+        val issues = mutableListOf<Issue>()
+
+        validator.validateProperty(model, "r:1", rel, "  ", rel.properties["  "]!!, issues)
 
         assertEquals(1, issues.size)
         assertEquals("missing_property_name", issues.first().code)
     }
 
     @Test
-    fun `fail when property name is null`() {
+    fun `pass when the property id is a valid name`() {
         val rel = Relationship(
             type = "KNOWS",
             from = target,
             to = target,
-            properties = mutableMapOf("p:1" to Property(name = null))
+            properties = mutableMapOf("since" to Property())
         )
         val issues = mutableListOf<Issue>()
 
-        validator.validateProperty(model, "r:1", rel, "p:1", rel.properties["p:1"]!!, issues)
-
-        assertEquals(1, issues.size)
-        assertEquals("missing_property_name", issues.first().code)
-    }
-
-    @Test
-    fun `pass when property has a valid name`() {
-        val rel = Relationship(
-            type = "KNOWS",
-            from = target,
-            to = target,
-            properties = mutableMapOf("p:1" to Property(name = "since"))
-        )
-        val issues = mutableListOf<Issue>()
-
-        validator.validateProperty(model, "r:1", rel, "p:1", rel.properties["p:1"]!!, issues)
+        validator.validateProperty(model, "r:1", rel, "since", rel.properties["since"]!!, issues)
 
         assertTrue(issues.isEmpty())
     }

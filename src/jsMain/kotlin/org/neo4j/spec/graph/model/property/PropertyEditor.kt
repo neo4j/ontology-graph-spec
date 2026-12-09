@@ -86,10 +86,5 @@ class PropertyEditor {
                 property.oneOf = property.oneOf.filterIndexed { i, _ -> i != index }.toTypedArray()
             }
         }
-
-        @JsStatic
-        fun setName(property: PropertyJs, name: String) {
-            property.name = name
-        }
     }
 }

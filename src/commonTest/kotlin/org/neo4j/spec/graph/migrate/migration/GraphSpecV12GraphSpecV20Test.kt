@@ -22,6 +22,7 @@ import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class GraphSpecV12GraphSpecV20Test {
@@ -49,6 +50,36 @@ class GraphSpecV12GraphSpecV20Test {
           }
         }
     """.trimIndent()
+
+    @Test
+    fun `drops a property name that matches the id`() {
+        val input = """
+            {
+              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+              "version": "1",
+              "id": "test",
+              "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "id" } } } }
+            }
+        """.trimIndent()
+
+        val model = GraphSpec.Json.decodeFromString(input)
+
+        assertTrue(model.nodes.getValue("a").properties.containsKey("id"))
+    }
+
+    @Test
+    fun `rejects a property name that differs from the id`() {
+        val input = """
+            {
+              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+              "version": "1",
+              "id": "test",
+              "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "other" } } } }
+            }
+        """.trimIndent()
+
+        assertFailsWith<IllegalArgumentException> { GraphSpec.Json.decodeFromString(input) }
+    }
 
     @Test
     fun `key moves to identifying properties`() {

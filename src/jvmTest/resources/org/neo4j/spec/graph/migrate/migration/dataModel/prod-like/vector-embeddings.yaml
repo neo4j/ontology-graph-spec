@@ -6,15 +6,15 @@ nodes:
     labels:
       identifier: "document"
     properties:
-      "p:0_0": { type: "INTEGER", name: "documentid" }
-      "p:0_1": { type: "VECTOR<FLOAT>", dimension: 123, name: "embedding" }
-      "p:0_2": { type: "VECTOR<FLOAT>", name: "legacyembedding" }
+      documentid: { type: "INTEGER" }
+      embedding: { type: "VECTOR<FLOAT>", dimension: 123 }
+      legacyembedding: { type: "VECTOR<FLOAT>" }
     extensions:
       indexes:
         "i:0":
           type: "VECTOR"
           labels: ["document"]
-          properties: ["p:0_1"]
+          properties: ["embedding"]
           options:
             type: "VECTOR"
             vector.dimensions: 123
@@ -45,7 +45,7 @@ extensions:
         node: "n:0"
         table: "document"
         properties:
-          "p:0_0": { column: "documentid" }
-          "p:0_1": { column: "embedding" }
-          "p:0_2": { column: "legacyembedding" }
-        identifying_properties: ["p:0_0"]
+          documentid: { column: "documentid" }
+          embedding: { column: "embedding" }
+          legacyembedding: { column: "legacyembedding" }
+        identifying_properties: ["documentid"]

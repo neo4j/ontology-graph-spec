@@ -19,7 +19,7 @@ class RelationshipJsTest : JsMappingTest<Relationship, RelationshipJs>() {
         type = "RELATIONSHIP_TYPE",
         from = RelationshipTarget("from_node"),
         to = RelationshipTarget("to_node"),
-        properties = mutableMapOf("prop" to Property(Neo4jType.STRING, name = "property_name")),
+        properties = mutableMapOf("prop" to Property(Neo4jType.STRING)),
         constraints = mutableMapOf("constraint" to RelationshipConstraint(ConstraintType.KEY, mutableListOf("prop"))),
         extensions = RelationshipExtensions(
             custom = mutableMapOf("key1" to "val1"),
@@ -37,7 +37,7 @@ class RelationshipJsTest : JsMappingTest<Relationship, RelationshipJs>() {
         assertEquals("RELATIONSHIP_TYPE", jsObject.type)
         assertEquals("from_node", jsObject.from.node)
         assertEquals("to_node", jsObject.to.node)
-        assertJsEquals(propertyJs("STRING", id = "prop", name = "property_name"), jsObject.properties["prop"])
+        assertJsEquals(propertyJs("STRING", id = "prop"), jsObject.properties["prop"])
         assertJsEquals(relationshipConstraintJs("KEY", arrayOf("prop")), jsObject.constraints["constraint"])
         assertJsEquals(relationshipIndexJs("POINT", arrayOf("prop")), jsObject.extensions.indexes["index"])
         assertEquals<Any?>("val1", jsObject.extensions.custom["key1"])

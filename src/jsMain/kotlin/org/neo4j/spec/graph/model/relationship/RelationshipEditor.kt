@@ -25,6 +25,7 @@ import org.neo4j.spec.graph.model.index.IndexOptionJs
 import org.neo4j.spec.graph.model.property.PropertyEditor
 import org.neo4j.spec.graph.model.property.PropertyJs
 import org.neo4j.spec.graph.model.property.propertyJs
+import org.neo4j.spec.graph.model.property.rekeyRelationshipProperty
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipConstraintExtensionsJs
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipIndexEditor
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipIndexJs
@@ -131,8 +132,7 @@ class RelationshipEditor {
 
         @JsStatic
         fun setPropertyName(model: GraphModelJs, relationshipId: String, propertyId: String, name: String) {
-            val property = getProperty(model, relationshipId, propertyId)
-            PropertyEditor.setName(property, name)
+            rekeyRelationshipProperty(model, relationshipId, propertyId, name)
         }
 
         // TODO neo4j type

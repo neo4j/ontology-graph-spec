@@ -18,7 +18,7 @@ class NodeJsTest : JsMappingTest<Node, NodeJs>() {
 
     override fun createClass() = Node(
         labels = Labels("label"),
-        properties = mutableMapOf("prop" to Property(Neo4jType.STRING, name = "propertyName")),
+        properties = mutableMapOf("prop" to Property(Neo4jType.STRING)),
         constraints = mutableMapOf("constraint" to NodeConstraint(ConstraintType.EXISTS, mutableListOf("prop"))),
         extensions = NodeExtensions(
             custom = mutableMapOf("key1" to "val1"),
@@ -35,7 +35,7 @@ class NodeJsTest : JsMappingTest<Node, NodeJs>() {
 
     override fun verifyJsObject(jsObject: NodeJs) {
         assertEquals("label", jsObject.labels.identifier)
-        assertJsEquals(propertyJs("STRING", id = "prop", name = "propertyName"), jsObject.properties["prop"])
+        assertJsEquals(propertyJs("STRING", id = "prop"), jsObject.properties["prop"])
         assertJsEquals(nodeConstraintJs("EXISTS", arrayOf("prop")), jsObject.constraints["constraint"])
         assertJsEquals(nodeIndexJs("RANGE", arrayOf("label"), arrayOf("prop")), jsObject.extensions.indexes["index"])
         assertEquals<Any?>("val1", jsObject.extensions.custom["key1"])

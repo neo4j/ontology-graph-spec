@@ -32,42 +32,43 @@ class NodePropertyEmptyNameTest {
         GraphModel(version = "1", id = "test")
 
     @Test
-    fun `fail when property name is blank`() {
+    fun `fail when property id is blank`() {
         val node = Node(
             labels = Labels(identifier = "Person"),
-            properties = mutableMapOf("p:1" to Property(name = ""))
+            properties = mutableMapOf("" to Property())
         )
         val issues = mutableListOf<Issue>()
 
-        validator.validateProperty(model, "n:1", node, "p:1", node.properties["p:1"]!!, issues)
+        validator.validateProperty(model, "n:1", node, "", node.properties[""]!!, issues)
+
+        assertEquals(1, issues.size)
+        assertEquals("missing_property_name", issues.first().code)
+        assertEquals("/nodes/n:1/properties/", issues.first().path)
+    }
+
+    @Test
+    fun `fail when property id is whitespace only`() {
+        val node = Node(
+            labels = Labels(identifier = "Person"),
+            properties = mutableMapOf("  " to Property())
+        )
+        val issues = mutableListOf<Issue>()
+
+        validator.validateProperty(model, "n:1", node, "  ", node.properties["  "]!!, issues)
 
         assertEquals(1, issues.size)
         assertEquals("missing_property_name", issues.first().code)
     }
 
     @Test
-    fun `fail when property name is null`() {
+    fun `pass when the property id is a valid name`() {
         val node = Node(
             labels = Labels(identifier = "Person"),
-            properties = mutableMapOf("p:1" to Property(name = null))
+            properties = mutableMapOf("email" to Property())
         )
         val issues = mutableListOf<Issue>()
 
-        validator.validateProperty(model, "n:1", node, "p:1", node.properties["p:1"]!!, issues)
-
-        assertEquals(1, issues.size)
-        assertEquals("missing_property_name", issues.first().code)
-    }
-
-    @Test
-    fun `pass when property has a valid name`() {
-        val node = Node(
-            labels = Labels(identifier = "Person"),
-            properties = mutableMapOf("p:1" to Property(name = "email"))
-        )
-        val issues = mutableListOf<Issue>()
-
-        validator.validateProperty(model, "n:1", node, "p:1", node.properties["p:1"]!!, issues)
+        validator.validateProperty(model, "n:1", node, "email", node.properties["email"]!!, issues)
 
         assertTrue(issues.isEmpty())
     }

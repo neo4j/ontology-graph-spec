@@ -27,7 +27,6 @@ import org.neo4j.spec.graph.validate.node.NodeMappingKey
 import org.neo4j.spec.graph.validate.node.NodeMappingKeyType
 import org.neo4j.spec.graph.validate.node.NodeMappingMissing
 import org.neo4j.spec.graph.validate.node.NodeProperties
-import org.neo4j.spec.graph.validate.node.NodePropertyDuplicateName
 import org.neo4j.spec.graph.validate.node.NodePropertyEmptyName
 import org.neo4j.spec.graph.validate.node.NodePropertyMappingMissing
 import org.neo4j.spec.graph.validate.node.NodePropertyUnsupportedLocalImportType
@@ -44,7 +43,6 @@ import org.neo4j.spec.graph.validate.relationship.RelationshipIndexPropertyDupli
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexVectorDimension
 import org.neo4j.spec.graph.validate.relationship.RelationshipMappingMissing
 import org.neo4j.spec.graph.validate.relationship.RelationshipNodes
-import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyDuplicateName
 import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyEmptyName
 import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyMappingMissing
 import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyUnsupportedLocalImportType
@@ -117,10 +115,8 @@ class ImportValidations {
             TableColumnDuplicateName,
             TableColumnType,
             NodePropertyEmptyName,
-            NodePropertyDuplicateName,
             NodePropertyUnsupportedLocalImportType,
             RelationshipPropertyEmptyName,
-            RelationshipPropertyDuplicateName,
             RelationshipPropertyUnsupportedLocalImportType,
             MappingDependencies
         )

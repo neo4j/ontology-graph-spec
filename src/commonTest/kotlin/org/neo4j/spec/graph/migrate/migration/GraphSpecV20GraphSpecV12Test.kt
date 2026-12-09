@@ -62,6 +62,12 @@ class GraphSpecV20GraphSpecV12Test {
     }
 
     @Test
+    fun `property names are written as the property id`() {
+        val encoded = encode(identified)
+        assertTrue(encoded.contains("\"name\": \"id\""))
+    }
+
+    @Test
     fun `a 1_2_0 document round trips`() {
         val encoded = encode(identified)
         assertEquals(

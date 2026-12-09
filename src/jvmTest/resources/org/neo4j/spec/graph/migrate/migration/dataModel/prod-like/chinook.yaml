@@ -6,214 +6,214 @@ nodes:
     labels:
       identifier: "album"
     properties:
-      "p:0_0": { type: "INTEGER", name: "album_id" }
-      "p:0_1": { type: "STRING", name: "title" }
+      album_id: { type: "INTEGER" }
+      title: { type: "STRING" }
     constraints:
       "c:0":
         type: "UNIQUE"
-        properties: ["p:0_0"]
+        properties: ["album_id"]
         name: "album"
     extensions:
       indexes:
         "i:0":
           type: "TEXT"
           labels: ["album"]
-          properties: ["p:0_0"]
+          properties: ["album_id"]
           name: "album"
   "n:1":
     labels:
       identifier: "artist"
     properties:
-      "p:1_0": { type: "INTEGER", name: "artist_id" }
-      "p:1_1": { type: "STRING", name: "name" }
+      artist_id: { type: "INTEGER" }
+      name: { type: "STRING" }
     constraints:
       "c:1":
         type: "UNIQUE"
-        properties: ["p:1_0"]
+        properties: ["artist_id"]
         name: "artist"
     extensions:
       indexes:
         "i:1":
           type: "TEXT"
           labels: ["artist"]
-          properties: ["p:1_0"]
+          properties: ["artist_id"]
           name: "artist"
   "n:2":
     labels:
       identifier: "customer"
     properties:
-      "p:2_0": { type: "INTEGER", name: "customer_id" }
-      "p:2_1": { type: "STRING", name: "first_name" }
-      "p:2_2": { type: "STRING", name: "last_name" }
-      "p:2_3": { type: "STRING", name: "company" }
-      "p:2_4": { type: "STRING", name: "address" }
-      "p:2_5": { type: "STRING", name: "city" }
-      "p:2_6": { type: "STRING", name: "state" }
-      "p:2_7": { type: "STRING", name: "country" }
-      "p:2_8": { type: "STRING", name: "postal_code" }
-      "p:2_9": { type: "STRING", name: "phone" }
-      "p:2_10": { type: "STRING", name: "fax" }
-      "p:2_11": { type: "STRING", name: "email" }
+      customer_id: { type: "INTEGER" }
+      first_name: { type: "STRING" }
+      last_name: { type: "STRING" }
+      company: { type: "STRING" }
+      address: { type: "STRING" }
+      city: { type: "STRING" }
+      state: { type: "STRING" }
+      country: { type: "STRING" }
+      postal_code: { type: "STRING" }
+      phone: { type: "STRING" }
+      fax: { type: "STRING" }
+      email: { type: "STRING" }
     constraints:
       "c:2":
         type: "UNIQUE"
-        properties: ["p:2_0"]
+        properties: ["customer_id"]
         name: "customer"
     extensions:
       indexes:
         "i:2":
           type: "TEXT"
           labels: ["customer"]
-          properties: ["p:2_0"]
+          properties: ["customer_id"]
           name: "customer"
   "n:3":
     labels:
       identifier: "employee"
     properties:
-      "p:3_0": { type: "INTEGER", name: "employee_id" }
-      "p:3_1": { type: "STRING", name: "last_name" }
-      "p:3_2": { type: "STRING", name: "first_name" }
-      "p:3_3": { type: "STRING", name: "title" }
-      "p:3_5": { type: "ZONED DATETIME", name: "birth_date" }
-      "p:3_6": { type: "ZONED DATETIME", name: "hire_date" }
-      "p:3_7": { type: "STRING", name: "address" }
-      "p:3_8": { type: "STRING", name: "city" }
-      "p:3_9": { type: "STRING", name: "state" }
-      "p:3_10": { type: "STRING", name: "country" }
-      "p:3_11": { type: "STRING", name: "postal_code" }
-      "p:3_12": { type: "STRING", name: "phone" }
-      "p:3_13": { type: "STRING", name: "fax" }
-      "p:3_14": { type: "STRING", name: "email" }
+      employee_id: { type: "INTEGER" }
+      last_name: { type: "STRING" }
+      first_name: { type: "STRING" }
+      title: { type: "STRING" }
+      birth_date: { type: "ZONED DATETIME" }
+      hire_date: { type: "ZONED DATETIME" }
+      address: { type: "STRING" }
+      city: { type: "STRING" }
+      state: { type: "STRING" }
+      country: { type: "STRING" }
+      postal_code: { type: "STRING" }
+      phone: { type: "STRING" }
+      fax: { type: "STRING" }
+      email: { type: "STRING" }
     constraints:
       "c:3":
         type: "UNIQUE"
-        properties: ["p:3_0"]
+        properties: ["employee_id"]
         name: "employee"
     extensions:
       indexes:
         "i:3":
           type: "TEXT"
           labels: ["employee"]
-          properties: ["p:3_0"]
+          properties: ["employee_id"]
           name: "employee"
   "n:4":
     labels:
       identifier: "genre"
     properties:
-      "p:4_0": { type: "INTEGER", name: "genre_id" }
-      "p:4_1": { type: "STRING", name: "name" }
+      genre_id: { type: "INTEGER" }
+      name: { type: "STRING" }
     constraints:
       "c:4":
         type: "UNIQUE"
-        properties: ["p:4_0"]
+        properties: ["genre_id"]
         name: "genre"
     extensions:
       indexes:
         "i:4":
           type: "TEXT"
           labels: ["genre"]
-          properties: ["p:4_0"]
+          properties: ["genre_id"]
           name: "genre"
   "n:5":
     labels:
       identifier: "invoice"
     properties:
-      "p:5_0": { type: "INTEGER", name: "invoice_id" }
-      "p:5_2": { type: "ZONED DATETIME", name: "invoice_date" }
-      "p:5_3": { type: "STRING", name: "billing_address" }
-      "p:5_4": { type: "STRING", name: "billing_city" }
-      "p:5_5": { type: "STRING", name: "billing_state" }
-      "p:5_6": { type: "STRING", name: "billing_country" }
-      "p:5_7": { type: "STRING", name: "billing_postal_code" }
-      "p:5_8": { type: "FLOAT", name: "total" }
+      invoice_id: { type: "INTEGER" }
+      invoice_date: { type: "ZONED DATETIME" }
+      billing_address: { type: "STRING" }
+      billing_city: { type: "STRING" }
+      billing_state: { type: "STRING" }
+      billing_country: { type: "STRING" }
+      billing_postal_code: { type: "STRING" }
+      total: { type: "FLOAT" }
     constraints:
       "c:5":
         type: "UNIQUE"
-        properties: ["p:5_0"]
+        properties: ["invoice_id"]
         name: "invoice"
     extensions:
       indexes:
         "i:5":
           type: "TEXT"
           labels: ["invoice"]
-          properties: ["p:5_0"]
+          properties: ["invoice_id"]
           name: "invoice"
   "n:6":
     labels:
       identifier: "invoice_line"
     properties:
-      "p:6_0": { type: "INTEGER", name: "invoice_line_id" }
-      "p:6_3": { type: "FLOAT", name: "unit_price" }
-      "p:6_4": { type: "INTEGER", name: "quantity" }
+      invoice_line_id: { type: "INTEGER" }
+      unit_price: { type: "FLOAT" }
+      quantity: { type: "INTEGER" }
     constraints:
       "c:6":
         type: "UNIQUE"
-        properties: ["p:6_0"]
+        properties: ["invoice_line_id"]
         name: "invoice_line"
     extensions:
       indexes:
         "i:6":
           type: "TEXT"
           labels: ["invoice_line"]
-          properties: ["p:6_0"]
+          properties: ["invoice_line_id"]
           name: "invoice_line"
   "n:7":
     labels:
       identifier: "media_type"
     properties:
-      "p:7_0": { type: "INTEGER", name: "media_type_id" }
-      "p:7_1": { type: "STRING", name: "name" }
+      media_type_id: { type: "INTEGER" }
+      name: { type: "STRING" }
     constraints:
       "c:7":
         type: "UNIQUE"
-        properties: ["p:7_0"]
+        properties: ["media_type_id"]
         name: "media_type"
     extensions:
       indexes:
         "i:7":
           type: "TEXT"
           labels: ["media_type"]
-          properties: ["p:7_0"]
+          properties: ["media_type_id"]
           name: "media_type"
   "n:8":
     labels:
       identifier: "playlist"
     properties:
-      "p:8_0": { type: "INTEGER", name: "playlist_id" }
-      "p:8_1": { type: "STRING", name: "name" }
+      playlist_id: { type: "INTEGER" }
+      name: { type: "STRING" }
     constraints:
       "c:8":
         type: "UNIQUE"
-        properties: ["p:8_0"]
+        properties: ["playlist_id"]
         name: "playlist"
     extensions:
       indexes:
         "i:8":
           type: "TEXT"
           labels: ["playlist"]
-          properties: ["p:8_0"]
+          properties: ["playlist_id"]
           name: "playlist"
   "n:9":
     labels:
       identifier: "track"
     properties:
-      "p:9_0": { type: "INTEGER", name: "track_id" }
-      "p:9_1": { type: "STRING", name: "name" }
-      "p:9_5": { type: "STRING", name: "composer" }
-      "p:9_6": { type: "INTEGER", name: "milliseconds" }
-      "p:9_7": { type: "INTEGER", name: "bytes" }
-      "p:9_8": { type: "FLOAT", name: "unit_price" }
+      track_id: { type: "INTEGER" }
+      name: { type: "STRING" }
+      composer: { type: "STRING" }
+      milliseconds: { type: "INTEGER" }
+      bytes: { type: "INTEGER" }
+      unit_price: { type: "FLOAT" }
     constraints:
       "c:9":
         type: "UNIQUE"
-        properties: ["p:9_0"]
+        properties: ["track_id"]
         name: "track"
     extensions:
       indexes:
         "i:9":
           type: "TEXT"
           labels: ["track"]
-          properties: ["p:9_0"]
+          properties: ["track_id"]
           name: "track"
 relationships:
   "r:0":
@@ -626,172 +626,172 @@ extensions:
         node: "n:0"
         table: "album"
         properties:
-          "p:0_0": { column: "album_id" }
-          "p:0_1": { column: "title" }
-        identifying_properties: ["p:0_0"]
+          album_id: { column: "album_id" }
+          title: { column: "title" }
+        identifying_properties: ["album_id"]
       - type: "NODE"
         node: "n:1"
         table: "artist"
         properties:
-          "p:1_0": { column: "artist_id" }
-          "p:1_1": { column: "name" }
-        identifying_properties: ["p:1_0"]
+          artist_id: { column: "artist_id" }
+          name: { column: "name" }
+        identifying_properties: ["artist_id"]
       - type: "NODE"
         node: "n:2"
         table: "customer"
         properties:
-          "p:2_0": { column: "customer_id" }
-          "p:2_1": { column: "first_name" }
-          "p:2_2": { column: "last_name" }
-          "p:2_3": { column: "company" }
-          "p:2_4": { column: "address" }
-          "p:2_5": { column: "city" }
-          "p:2_6": { column: "state" }
-          "p:2_7": { column: "country" }
-          "p:2_8": { column: "postal_code" }
-          "p:2_9": { column: "phone" }
-          "p:2_10": { column: "fax" }
-          "p:2_11": { column: "email" }
-        identifying_properties: ["p:2_0"]
+          customer_id: { column: "customer_id" }
+          first_name: { column: "first_name" }
+          last_name: { column: "last_name" }
+          company: { column: "company" }
+          address: { column: "address" }
+          city: { column: "city" }
+          state: { column: "state" }
+          country: { column: "country" }
+          postal_code: { column: "postal_code" }
+          phone: { column: "phone" }
+          fax: { column: "fax" }
+          email: { column: "email" }
+        identifying_properties: ["customer_id"]
       - type: "NODE"
         node: "n:3"
         table: "employee"
         properties:
-          "p:3_0": { column: "employee_id" }
-          "p:3_1": { column: "last_name" }
-          "p:3_2": { column: "first_name" }
-          "p:3_3": { column: "title" }
-          "p:3_5": { column: "birth_date" }
-          "p:3_6": { column: "hire_date" }
-          "p:3_7": { column: "address" }
-          "p:3_8": { column: "city" }
-          "p:3_9": { column: "state" }
-          "p:3_10": { column: "country" }
-          "p:3_11": { column: "postal_code" }
-          "p:3_12": { column: "phone" }
-          "p:3_13": { column: "fax" }
-          "p:3_14": { column: "email" }
-        identifying_properties: ["p:3_0"]
+          employee_id: { column: "employee_id" }
+          last_name: { column: "last_name" }
+          first_name: { column: "first_name" }
+          title: { column: "title" }
+          birth_date: { column: "birth_date" }
+          hire_date: { column: "hire_date" }
+          address: { column: "address" }
+          city: { column: "city" }
+          state: { column: "state" }
+          country: { column: "country" }
+          postal_code: { column: "postal_code" }
+          phone: { column: "phone" }
+          fax: { column: "fax" }
+          email: { column: "email" }
+        identifying_properties: ["employee_id"]
       - type: "NODE"
         node: "n:4"
         table: "genre"
         properties:
-          "p:4_0": { column: "genre_id" }
-          "p:4_1": { column: "name" }
-        identifying_properties: ["p:4_0"]
+          genre_id: { column: "genre_id" }
+          name: { column: "name" }
+        identifying_properties: ["genre_id"]
       - type: "NODE"
         node: "n:5"
         table: "invoice"
         properties:
-          "p:5_0": { column: "invoice_id" }
-          "p:5_2": { column: "invoice_date" }
-          "p:5_3": { column: "billing_address" }
-          "p:5_4": { column: "billing_city" }
-          "p:5_5": { column: "billing_state" }
-          "p:5_6": { column: "billing_country" }
-          "p:5_7": { column: "billing_postal_code" }
-          "p:5_8": { column: "total" }
-        identifying_properties: ["p:5_0"]
+          invoice_id: { column: "invoice_id" }
+          invoice_date: { column: "invoice_date" }
+          billing_address: { column: "billing_address" }
+          billing_city: { column: "billing_city" }
+          billing_state: { column: "billing_state" }
+          billing_country: { column: "billing_country" }
+          billing_postal_code: { column: "billing_postal_code" }
+          total: { column: "total" }
+        identifying_properties: ["invoice_id"]
       - type: "NODE"
         node: "n:6"
         table: "invoice_line"
         properties:
-          "p:6_0": { column: "invoice_line_id" }
-          "p:6_3": { column: "unit_price" }
-          "p:6_4": { column: "quantity" }
-        identifying_properties: ["p:6_0"]
+          invoice_line_id: { column: "invoice_line_id" }
+          unit_price: { column: "unit_price" }
+          quantity: { column: "quantity" }
+        identifying_properties: ["invoice_line_id"]
       - type: "NODE"
         node: "n:7"
         table: "media_type"
         properties:
-          "p:7_0": { column: "media_type_id" }
-          "p:7_1": { column: "name" }
-        identifying_properties: ["p:7_0"]
+          media_type_id: { column: "media_type_id" }
+          name: { column: "name" }
+        identifying_properties: ["media_type_id"]
       - type: "NODE"
         node: "n:8"
         table: "playlist"
         properties:
-          "p:8_0": { column: "playlist_id" }
-          "p:8_1": { column: "name" }
-        identifying_properties: ["p:8_0"]
+          playlist_id: { column: "playlist_id" }
+          name: { column: "name" }
+        identifying_properties: ["playlist_id"]
       - type: "NODE"
         node: "n:9"
         table: "track"
         properties:
-          "p:9_0": { column: "track_id" }
-          "p:9_1": { column: "name" }
-          "p:9_5": { column: "composer" }
-          "p:9_6": { column: "milliseconds" }
-          "p:9_7": { column: "bytes" }
-          "p:9_8": { column: "unit_price" }
-        identifying_properties: ["p:9_0"]
+          track_id: { column: "track_id" }
+          name: { column: "name" }
+          composer: { column: "composer" }
+          milliseconds: { column: "milliseconds" }
+          bytes: { column: "bytes" }
+          unit_price: { column: "unit_price" }
+        identifying_properties: ["track_id"]
       - type: "RELATIONSHIP"
         relationship: "r:0"
         table: "album"
         from_node_identifier:
-          - { node_property: "p:0_0", relationship_column: "album_id" }
+          - { node_property: "album_id", relationship_column: "album_id" }
         to_node_identifier:
-          - { node_property: "p:1_0", relationship_column: "artist_id" }
+          - { node_property: "artist_id", relationship_column: "artist_id" }
       - type: "RELATIONSHIP"
         relationship: "r:1"
         table: "customer"
         from_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "customer_id" }
+          - { node_property: "customer_id", relationship_column: "customer_id" }
         to_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "support_rep_id" }
+          - { node_property: "employee_id", relationship_column: "support_rep_id" }
       - type: "RELATIONSHIP"
         relationship: "r:2"
         table: "employee"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "employee_id" }
+          - { node_property: "employee_id", relationship_column: "employee_id" }
         to_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "reports_to" }
+          - { node_property: "employee_id", relationship_column: "reports_to" }
       - type: "RELATIONSHIP"
         relationship: "r:3"
         table: "invoice"
         from_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "invoice_id" }
+          - { node_property: "invoice_id", relationship_column: "invoice_id" }
         to_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "customer_id" }
+          - { node_property: "customer_id", relationship_column: "customer_id" }
       - type: "RELATIONSHIP"
         relationship: "r:4"
         table: "invoice_line"
         from_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "invoice_line_id" }
+          - { node_property: "invoice_line_id", relationship_column: "invoice_line_id" }
         to_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "invoice_id" }
+          - { node_property: "invoice_id", relationship_column: "invoice_id" }
       - type: "RELATIONSHIP"
         relationship: "r:5"
         table: "invoice_line"
         from_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "invoice_line_id" }
+          - { node_property: "invoice_line_id", relationship_column: "invoice_line_id" }
         to_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "track_id" }
+          - { node_property: "track_id", relationship_column: "track_id" }
       - type: "RELATIONSHIP"
         relationship: "r:6"
         table: "playlist_track"
         from_node_identifier:
-          - { node_property: "p:8_0", relationship_column: "playlist_id" }
+          - { node_property: "playlist_id", relationship_column: "playlist_id" }
         to_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "track_id" }
+          - { node_property: "track_id", relationship_column: "track_id" }
       - type: "RELATIONSHIP"
         relationship: "r:7"
         table: "track"
         from_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "track_id" }
+          - { node_property: "track_id", relationship_column: "track_id" }
         to_node_identifier:
-          - { node_property: "p:0_0", relationship_column: "album_id" }
+          - { node_property: "album_id", relationship_column: "album_id" }
       - type: "RELATIONSHIP"
         relationship: "r:8"
         table: "track"
         from_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "track_id" }
+          - { node_property: "track_id", relationship_column: "track_id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "genre_id" }
+          - { node_property: "genre_id", relationship_column: "genre_id" }
       - type: "RELATIONSHIP"
         relationship: "r:9"
         table: "track"
         from_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "track_id" }
+          - { node_property: "track_id", relationship_column: "track_id" }
         to_node_identifier:
-          - { node_property: "p:7_0", relationship_column: "media_type_id" }
+          - { node_property: "media_type_id", relationship_column: "media_type_id" }

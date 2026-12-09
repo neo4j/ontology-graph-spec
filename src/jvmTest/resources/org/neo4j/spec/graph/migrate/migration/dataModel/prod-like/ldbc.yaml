@@ -6,178 +6,178 @@ nodes:
     labels:
       identifier: "Comment"
     properties:
-      "p:0_0": { type: "INTEGER", name: "creationDate" }
-      "p:0_1": { type: "INTEGER", name: "deletionDate" }
-      "p:0_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
-      "p:0_3": { type: "INTEGER", name: "id" }
-      "p:0_4": { type: "STRING", name: "locationIP" }
-      "p:0_5": { type: "STRING", name: "browserUsed" }
-      "p:0_6": { type: "STRING", name: "content" }
-      "p:0_7": { type: "INTEGER", name: "length" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
+      id: { type: "INTEGER" }
+      locationIP: { type: "STRING" }
+      browserUsed: { type: "STRING" }
+      content: { type: "STRING" }
+      length: { type: "INTEGER" }
     constraints:
       "c:0":
         type: "UNIQUE"
-        properties: ["p:0_3"]
+        properties: ["id"]
         name: "Comment"
     extensions:
       indexes:
         "i:0":
           type: "TEXT"
           labels: ["Comment"]
-          properties: ["p:0_3"]
+          properties: ["id"]
           name: "Comment"
   "n:1":
     labels:
       identifier: "Forum"
     properties:
-      "p:1_0": { type: "INTEGER", name: "creationDate" }
-      "p:1_1": { type: "INTEGER", name: "deletionDate" }
-      "p:1_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
-      "p:1_3": { type: "INTEGER", name: "id" }
-      "p:1_4": { type: "STRING", name: "title" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
+      id: { type: "INTEGER" }
+      title: { type: "STRING" }
     constraints:
       "c:1":
         type: "UNIQUE"
-        properties: ["p:1_3"]
+        properties: ["id"]
         name: "Forum"
     extensions:
       indexes:
         "i:1":
           type: "TEXT"
           labels: ["Forum"]
-          properties: ["p:1_3"]
+          properties: ["id"]
           name: "Forum"
   "n:2":
     labels:
       identifier: "Organisation"
     properties:
-      "p:2_0": { type: "INTEGER", name: "id" }
-      "p:2_1": { type: "STRING", name: "type" }
-      "p:2_2": { type: "STRING", name: "name" }
-      "p:2_3": { type: "STRING", name: "url" }
+      id: { type: "INTEGER" }
+      type: { type: "STRING" }
+      name: { type: "STRING" }
+      url: { type: "STRING" }
     constraints:
       "c:2":
         type: "UNIQUE"
-        properties: ["p:2_0"]
+        properties: ["id"]
         name: "Organisation"
     extensions:
       indexes:
         "i:2":
           type: "TEXT"
           labels: ["Organisation"]
-          properties: ["p:2_0"]
+          properties: ["id"]
           name: "Organisation"
   "n:3":
     labels:
       identifier: "Person"
     properties:
-      "p:3_0": { type: "INTEGER", name: "creationDate" }
-      "p:3_1": { type: "INTEGER", name: "deletionDate" }
-      "p:3_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
-      "p:3_3": { type: "INTEGER", name: "id" }
-      "p:3_4": { type: "STRING", name: "firstName" }
-      "p:3_5": { type: "STRING", name: "lastName" }
-      "p:3_6": { type: "STRING", name: "gender" }
-      "p:3_7": { type: "INTEGER", name: "birthday" }
-      "p:3_8": { type: "STRING", name: "locationIP" }
-      "p:3_9": { type: "STRING", name: "browserUsed" }
-      "p:3_11": { type: "STRING", name: "language" }
-      "p:3_12": { type: "STRING", name: "email" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
+      id: { type: "INTEGER" }
+      firstName: { type: "STRING" }
+      lastName: { type: "STRING" }
+      gender: { type: "STRING" }
+      birthday: { type: "INTEGER" }
+      locationIP: { type: "STRING" }
+      browserUsed: { type: "STRING" }
+      language: { type: "STRING" }
+      email: { type: "STRING" }
     constraints:
       "c:3":
         type: "UNIQUE"
-        properties: ["p:3_3"]
+        properties: ["id"]
         name: "Person"
     extensions:
       indexes:
         "i:3":
           type: "TEXT"
           labels: ["Person"]
-          properties: ["p:3_3"]
+          properties: ["id"]
           name: "Person"
   "n:4":
     labels:
       identifier: "Place"
     properties:
-      "p:4_0": { type: "INTEGER", name: "id" }
-      "p:4_1": { type: "STRING", name: "name" }
-      "p:4_2": { type: "STRING", name: "url" }
-      "p:4_3": { type: "STRING", name: "type" }
+      id: { type: "INTEGER" }
+      name: { type: "STRING" }
+      url: { type: "STRING" }
+      type: { type: "STRING" }
     constraints:
       "c:4":
         type: "UNIQUE"
-        properties: ["p:4_0"]
+        properties: ["id"]
         name: "Place"
     extensions:
       indexes:
         "i:4":
           type: "TEXT"
           labels: ["Place"]
-          properties: ["p:4_0"]
+          properties: ["id"]
           name: "Place"
   "n:5":
     labels:
       identifier: "Post"
     properties:
-      "p:5_0": { type: "INTEGER", name: "creationDate" }
-      "p:5_1": { type: "INTEGER", name: "deletionDate" }
-      "p:5_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
-      "p:5_3": { type: "INTEGER", name: "id" }
-      "p:5_4": { type: "STRING", name: "imageFile" }
-      "p:5_5": { type: "STRING", name: "locationIP" }
-      "p:5_6": { type: "STRING", name: "browserUsed" }
-      "p:5_7": { type: "STRING", name: "language" }
-      "p:5_8": { type: "STRING", name: "content" }
-      "p:5_9": { type: "INTEGER", name: "length" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
+      id: { type: "INTEGER" }
+      imageFile: { type: "STRING" }
+      locationIP: { type: "STRING" }
+      browserUsed: { type: "STRING" }
+      language: { type: "STRING" }
+      content: { type: "STRING" }
+      length: { type: "INTEGER" }
     constraints:
       "c:5":
         type: "UNIQUE"
-        properties: ["p:5_3"]
+        properties: ["id"]
         name: "Post"
     extensions:
       indexes:
         "i:5":
           type: "TEXT"
           labels: ["Post"]
-          properties: ["p:5_3"]
+          properties: ["id"]
           name: "Post"
   "n:6":
     labels:
       identifier: "Tag"
     properties:
-      "p:6_0": { type: "INTEGER", name: "id" }
-      "p:6_1": { type: "STRING", name: "name" }
-      "p:6_2": { type: "STRING", name: "url" }
+      id: { type: "INTEGER" }
+      name: { type: "STRING" }
+      url: { type: "STRING" }
     constraints:
       "c:6":
         type: "UNIQUE"
-        properties: ["p:6_0"]
+        properties: ["id"]
         name: "Tag"
     extensions:
       indexes:
         "i:6":
           type: "TEXT"
           labels: ["Tag"]
-          properties: ["p:6_0"]
+          properties: ["id"]
           name: "Tag"
   "n:7":
     labels:
       identifier: "TagClass"
     properties:
-      "p:7_0": { type: "INTEGER", name: "id" }
-      "p:7_1": { type: "STRING", name: "name" }
-      "p:7_2": { type: "STRING", name: "url" }
+      id: { type: "INTEGER" }
+      name: { type: "STRING" }
+      url: { type: "STRING" }
     constraints:
       "c:7":
         type: "UNIQUE"
-        properties: ["p:7_0"]
+        properties: ["id"]
         name: "TagClass"
     extensions:
       indexes:
         "i:7":
           type: "TEXT"
           labels: ["TagClass"]
-          properties: ["p:7_0"]
+          properties: ["id"]
           name: "TagClass"
 relationships:
   "r:0":
@@ -201,8 +201,8 @@ relationships:
     from: { node: "n:0" }
     to: { node: "n:6" }
     properties:
-      "p:4_0": { type: "INTEGER", name: "creationDate" }
-      "p:4_1": { type: "INTEGER", name: "deletionDate" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
   "r:5":
     type: "MODERATED_BY"
     from: { node: "n:1" }
@@ -212,16 +212,16 @@ relationships:
     from: { node: "n:3" }
     to: { node: "n:1" }
     properties:
-      "p:6_0": { type: "INTEGER", name: "creationDate" }
-      "p:6_1": { type: "INTEGER", name: "deletionDate" }
-      "p:6_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
   "r:7":
     type: "HAS_TAG"
     from: { node: "n:1" }
     to: { node: "n:6" }
     properties:
-      "p:7_0": { type: "INTEGER", name: "creationDate" }
-      "p:7_1": { type: "INTEGER", name: "deletionDate" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
   "r:8":
     type: "LOCATED_IN"
     from: { node: "n:2" }
@@ -235,48 +235,48 @@ relationships:
     from: { node: "n:3" }
     to: { node: "n:6" }
     properties:
-      "p:10_0": { type: "INTEGER", name: "creationDate" }
-      "p:10_1": { type: "INTEGER", name: "deletionDate" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
   "r:11":
     type: "KNOWS"
     from: { node: "n:3" }
     to: { node: "n:3" }
     properties:
-      "p:11_0": { type: "INTEGER", name: "creationDate" }
-      "p:11_1": { type: "INTEGER", name: "deletionDate" }
-      "p:11_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
   "r:12":
     type: "LIKED"
     from: { node: "n:3" }
     to: { node: "n:0" }
     properties:
-      "p:12_0": { type: "INTEGER", name: "creationDate" }
-      "p:12_1": { type: "INTEGER", name: "deletionDate" }
-      "p:12_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
   "r:13":
     type: "LIKED"
     from: { node: "n:3" }
     to: { node: "n:5" }
     properties:
-      "p:13_0": { type: "INTEGER", name: "creationDate" }
-      "p:13_1": { type: "INTEGER", name: "deletionDate" }
-      "p:13_2": { type: "BOOLEAN", name: "explicitlyDeleted" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      explicitlyDeleted: { type: "BOOLEAN" }
   "r:14":
     type: "STUDIES_AT"
     from: { node: "n:3" }
     to: { node: "n:2" }
     properties:
-      "p:14_0": { type: "INTEGER", name: "creationDate" }
-      "p:14_1": { type: "INTEGER", name: "deletionDate" }
-      "p:14_2": { type: "INTEGER", name: "classYear" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      classYear: { type: "INTEGER" }
   "r:15":
     type: "WORKS_AT"
     from: { node: "n:3" }
     to: { node: "n:2" }
     properties:
-      "p:15_0": { type: "INTEGER", name: "creationDate" }
-      "p:15_1": { type: "INTEGER", name: "deletionDate" }
-      "p:15_2": { type: "INTEGER", name: "workFrom" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
+      workFrom: { type: "INTEGER" }
   "r:16":
     type: "IS_SIMILAR_TO"
     from: { node: "n:4" }
@@ -298,8 +298,8 @@ relationships:
     from: { node: "n:5" }
     to: { node: "n:6" }
     properties:
-      "p:20_0": { type: "INTEGER", name: "creationDate" }
-      "p:20_1": { type: "INTEGER", name: "deletionDate" }
+      creationDate: { type: "INTEGER" }
+      deletionDate: { type: "INTEGER" }
   "r:21":
     type: "HAS_CLASS"
     from: { node: "n:6" }
@@ -802,286 +802,286 @@ extensions:
         node: "n:0"
         table: "Comment"
         properties:
-          "p:0_0": { column: "creationDate" }
-          "p:0_1": { column: "deletionDate" }
-          "p:0_2": { column: "explicitlyDeleted" }
-          "p:0_3": { column: "id" }
-          "p:0_4": { column: "locationIP" }
-          "p:0_5": { column: "browserUsed" }
-          "p:0_6": { column: "content" }
-          "p:0_7": { column: "length" }
-        identifying_properties: ["p:0_3"]
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
+          id: { column: "id" }
+          locationIP: { column: "locationIP" }
+          browserUsed: { column: "browserUsed" }
+          content: { column: "content" }
+          length: { column: "length" }
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "n:1"
         table: "Forum"
         properties:
-          "p:1_0": { column: "creationDate" }
-          "p:1_1": { column: "deletionDate" }
-          "p:1_2": { column: "explicitlyDeleted" }
-          "p:1_3": { column: "id" }
-          "p:1_4": { column: "title" }
-        identifying_properties: ["p:1_3"]
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
+          id: { column: "id" }
+          title: { column: "title" }
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "n:2"
         table: "Organisation"
         properties:
-          "p:2_0": { column: "id" }
-          "p:2_1": { column: "type" }
-          "p:2_2": { column: "name" }
-          "p:2_3": { column: "url" }
-        identifying_properties: ["p:2_0"]
+          id: { column: "id" }
+          type: { column: "type" }
+          name: { column: "name" }
+          url: { column: "url" }
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "n:3"
         table: "Person"
         properties:
-          "p:3_0": { column: "creationDate" }
-          "p:3_1": { column: "deletionDate" }
-          "p:3_2": { column: "explicitlyDeleted" }
-          "p:3_3": { column: "id" }
-          "p:3_4": { column: "firstName" }
-          "p:3_5": { column: "lastName" }
-          "p:3_6": { column: "gender" }
-          "p:3_7": { column: "birthday" }
-          "p:3_8": { column: "locationIP" }
-          "p:3_9": { column: "browserUsed" }
-          "p:3_11": { column: "language" }
-          "p:3_12": { column: "email" }
-        identifying_properties: ["p:3_3"]
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
+          id: { column: "id" }
+          firstName: { column: "firstName" }
+          lastName: { column: "lastName" }
+          gender: { column: "gender" }
+          birthday: { column: "birthday" }
+          locationIP: { column: "locationIP" }
+          browserUsed: { column: "browserUsed" }
+          language: { column: "language" }
+          email: { column: "email" }
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "n:4"
         table: "Place"
         properties:
-          "p:4_0": { column: "id" }
-          "p:4_1": { column: "name" }
-          "p:4_2": { column: "url" }
-          "p:4_3": { column: "type" }
-        identifying_properties: ["p:4_0"]
+          id: { column: "id" }
+          name: { column: "name" }
+          url: { column: "url" }
+          type: { column: "type" }
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "n:5"
         table: "Post"
         properties:
-          "p:5_0": { column: "creationDate" }
-          "p:5_1": { column: "deletionDate" }
-          "p:5_2": { column: "explicitlyDeleted" }
-          "p:5_3": { column: "id" }
-          "p:5_4": { column: "imageFile" }
-          "p:5_5": { column: "locationIP" }
-          "p:5_6": { column: "browserUsed" }
-          "p:5_7": { column: "language" }
-          "p:5_8": { column: "content" }
-          "p:5_9": { column: "length" }
-        identifying_properties: ["p:5_3"]
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
+          id: { column: "id" }
+          imageFile: { column: "imageFile" }
+          locationIP: { column: "locationIP" }
+          browserUsed: { column: "browserUsed" }
+          language: { column: "language" }
+          content: { column: "content" }
+          length: { column: "length" }
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "n:6"
         table: "Tag"
         properties:
-          "p:6_0": { column: "id" }
-          "p:6_1": { column: "name" }
-          "p:6_2": { column: "url" }
-        identifying_properties: ["p:6_0"]
+          id: { column: "id" }
+          name: { column: "name" }
+          url: { column: "url" }
+        identifying_properties: ["id"]
       - type: "NODE"
         node: "n:7"
         table: "TagClass"
         properties:
-          "p:7_0": { column: "id" }
-          "p:7_1": { column: "name" }
-          "p:7_2": { column: "url" }
-        identifying_properties: ["p:7_0"]
+          id: { column: "id" }
+          name: { column: "name" }
+          url: { column: "url" }
+        identifying_properties: ["id"]
       - type: "RELATIONSHIP"
         relationship: "r:0"
         table: "Comment"
         from_node_identifier:
-          - { node_property: "p:0_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "CreatorPersonId" }
+          - { node_property: "id", relationship_column: "CreatorPersonId" }
       - type: "RELATIONSHIP"
         relationship: "r:1"
         table: "Comment"
         from_node_identifier:
-          - { node_property: "p:0_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "LocationCountryId" }
+          - { node_property: "id", relationship_column: "LocationCountryId" }
       - type: "RELATIONSHIP"
         relationship: "r:2"
         table: "Comment"
         from_node_identifier:
-          - { node_property: "p:0_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:5_3", relationship_column: "ParentPostId" }
+          - { node_property: "id", relationship_column: "ParentPostId" }
       - type: "RELATIONSHIP"
         relationship: "r:3"
         table: "Comment"
         from_node_identifier:
-          - { node_property: "p:0_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:0_3", relationship_column: "ParentCommentId" }
+          - { node_property: "id", relationship_column: "ParentCommentId" }
       - type: "RELATIONSHIP"
         relationship: "r:4"
         table: "CommentHasTag"
         from_node_identifier:
-          - { node_property: "p:0_3", relationship_column: "CommentId" }
+          - { node_property: "id", relationship_column: "CommentId" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "TagId" }
+          - { node_property: "id", relationship_column: "TagId" }
         properties:
-          "p:4_0": { column: "creationDate" }
-          "p:4_1": { column: "deletionDate" }
-        identifying_properties: ["p:4_0"]
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+        identifying_properties: ["creationDate"]
       - type: "RELATIONSHIP"
         relationship: "r:5"
         table: "Forum"
         from_node_identifier:
-          - { node_property: "p:1_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "ModeratorPersonId" }
+          - { node_property: "id", relationship_column: "ModeratorPersonId" }
       - type: "RELATIONSHIP"
         relationship: "r:6"
         table: "ForumHasMember"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "PersonId" }
+          - { node_property: "id", relationship_column: "PersonId" }
         to_node_identifier:
-          - { node_property: "p:1_3", relationship_column: "ForumId" }
+          - { node_property: "id", relationship_column: "ForumId" }
         properties:
-          "p:6_0": { column: "creationDate" }
-          "p:6_1": { column: "deletionDate" }
-          "p:6_2": { column: "explicitlyDeleted" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
       - type: "RELATIONSHIP"
         relationship: "r:7"
         table: "ForumHasTag"
         from_node_identifier:
-          - { node_property: "p:1_3", relationship_column: "ForumId" }
+          - { node_property: "id", relationship_column: "ForumId" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "TagId" }
+          - { node_property: "id", relationship_column: "TagId" }
         properties:
-          "p:7_0": { column: "creationDate" }
-          "p:7_1": { column: "deletionDate" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
       - type: "RELATIONSHIP"
         relationship: "r:8"
         table: "Organisation"
         from_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "LocationPlaceId" }
+          - { node_property: "id", relationship_column: "LocationPlaceId" }
       - type: "RELATIONSHIP"
         relationship: "r:9"
         table: "Person"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "LocationCityId" }
+          - { node_property: "id", relationship_column: "LocationCityId" }
       - type: "RELATIONSHIP"
         relationship: "r:10"
         table: "PersonHasInterest"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "PersonId" }
+          - { node_property: "id", relationship_column: "PersonId" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "TagId" }
+          - { node_property: "id", relationship_column: "TagId" }
         properties:
-          "p:10_0": { column: "creationDate" }
-          "p:10_1": { column: "deletionDate" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
       - type: "RELATIONSHIP"
         relationship: "r:11"
         table: "PersonKnowsPerson"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "Person1Id" }
+          - { node_property: "id", relationship_column: "Person1Id" }
         to_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "Person2Id" }
+          - { node_property: "id", relationship_column: "Person2Id" }
         properties:
-          "p:11_0": { column: "creationDate" }
-          "p:11_1": { column: "deletionDate" }
-          "p:11_2": { column: "explicitlyDeleted" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
       - type: "RELATIONSHIP"
         relationship: "r:12"
         table: "PersonLikesComment"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "PersonId" }
+          - { node_property: "id", relationship_column: "PersonId" }
         to_node_identifier:
-          - { node_property: "p:0_3", relationship_column: "CommentId" }
+          - { node_property: "id", relationship_column: "CommentId" }
         properties:
-          "p:12_0": { column: "creationDate" }
-          "p:12_1": { column: "deletionDate" }
-          "p:12_2": { column: "explicitlyDeleted" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
       - type: "RELATIONSHIP"
         relationship: "r:13"
         table: "PersonLikesPost"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "PersonId" }
+          - { node_property: "id", relationship_column: "PersonId" }
         to_node_identifier:
-          - { node_property: "p:5_3", relationship_column: "PostId" }
+          - { node_property: "id", relationship_column: "PostId" }
         properties:
-          "p:13_0": { column: "creationDate" }
-          "p:13_1": { column: "deletionDate" }
-          "p:13_2": { column: "explicitlyDeleted" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          explicitlyDeleted: { column: "explicitlyDeleted" }
       - type: "RELATIONSHIP"
         relationship: "r:14"
         table: "PersonStudiesAt"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "PersonId" }
+          - { node_property: "id", relationship_column: "PersonId" }
         to_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "UniversityId" }
+          - { node_property: "id", relationship_column: "UniversityId" }
         properties:
-          "p:14_0": { column: "creationDate" }
-          "p:14_1": { column: "deletionDate" }
-          "p:14_2": { column: "classYear" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          classYear: { column: "classYear" }
       - type: "RELATIONSHIP"
         relationship: "r:15"
         table: "PersonWorksAt"
         from_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "PersonId" }
+          - { node_property: "id", relationship_column: "PersonId" }
         to_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "CompanyId" }
+          - { node_property: "id", relationship_column: "CompanyId" }
         properties:
-          "p:15_0": { column: "creationDate" }
-          "p:15_1": { column: "deletionDate" }
-          "p:15_2": { column: "workFrom" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
+          workFrom: { column: "workFrom" }
       - type: "RELATIONSHIP"
         relationship: "r:16"
         table: "Place"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "PartOfPlaceId" }
+          - { node_property: "id", relationship_column: "PartOfPlaceId" }
       - type: "RELATIONSHIP"
         relationship: "r:17"
         table: "Post"
         from_node_identifier:
-          - { node_property: "p:5_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:3_3", relationship_column: "CreatorPersonId" }
+          - { node_property: "id", relationship_column: "CreatorPersonId" }
       - type: "RELATIONSHIP"
         relationship: "r:18"
         table: "Post"
         from_node_identifier:
-          - { node_property: "p:5_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:1_3", relationship_column: "ContainerForumId" }
+          - { node_property: "id", relationship_column: "ContainerForumId" }
       - type: "RELATIONSHIP"
         relationship: "r:19"
         table: "Post"
         from_node_identifier:
-          - { node_property: "p:5_3", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "LocationCountryId" }
+          - { node_property: "id", relationship_column: "LocationCountryId" }
       - type: "RELATIONSHIP"
         relationship: "r:20"
         table: "PostHasTag"
         from_node_identifier:
-          - { node_property: "p:5_3", relationship_column: "PostId" }
+          - { node_property: "id", relationship_column: "PostId" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "TagId" }
+          - { node_property: "id", relationship_column: "TagId" }
         properties:
-          "p:20_0": { column: "creationDate" }
-          "p:20_1": { column: "deletionDate" }
+          creationDate: { column: "creationDate" }
+          deletionDate: { column: "deletionDate" }
       - type: "RELATIONSHIP"
         relationship: "r:21"
         table: "Tag"
         from_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:7_0", relationship_column: "TypeTagClassId" }
+          - { node_property: "id", relationship_column: "TypeTagClassId" }
       - type: "RELATIONSHIP"
         relationship: "r:22"
         table: "TagClass"
         from_node_identifier:
-          - { node_property: "p:7_0", relationship_column: "id" }
+          - { node_property: "id", relationship_column: "id" }
         to_node_identifier:
-          - { node_property: "p:7_0", relationship_column: "SubclassOfTagClassId" }
+          - { node_property: "id", relationship_column: "SubclassOfTagClassId" }

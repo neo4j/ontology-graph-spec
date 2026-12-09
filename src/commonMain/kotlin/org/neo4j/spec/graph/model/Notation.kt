@@ -99,7 +99,7 @@ object Notation {
         for ((key, constraint) in constraints) {
             val propertyKey = constraint.properties.singleOrNull() ?: continue
             val property = properties[propertyKey] ?: continue
-            val expected = NameFormat.constraintName(listOf(property.name ?: propertyKey), label, constraint.type)
+            val expected = NameFormat.constraintName(listOf(propertyKey), label, constraint.type)
             if (extensions(constraint).custom.isNotEmpty() ||
                 (constraint.name != null && constraint.name != expected)
             ) {
@@ -129,7 +129,7 @@ object Notation {
     ) where C : Constraint, C : Named {
         for ((key, property) in properties) {
             fun add(type: ConstraintType) {
-                val token = property.name ?: key
+                val token = key
                 val created = constraint(type, mutableListOf(key))
                 val name = NameFormat.constraintName(listOf(token), label, type)
                 if (name.isNotBlank()) {

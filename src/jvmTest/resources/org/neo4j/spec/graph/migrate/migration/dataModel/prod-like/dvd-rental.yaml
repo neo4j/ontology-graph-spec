@@ -6,271 +6,271 @@ nodes:
     labels:
       identifier: "actor"
     properties:
-      "p:0_0": { type: "INTEGER", name: "actor_id" }
-      "p:0_1": { type: "STRING", name: "first_name" }
-      "p:0_2": { type: "STRING", name: "last_name" }
-      "p:0_3": { type: "ZONED DATETIME", name: "last_update" }
+      actor_id: { type: "INTEGER" }
+      first_name: { type: "STRING" }
+      last_name: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:0":
         type: "UNIQUE"
-        properties: ["p:0_0"]
+        properties: ["actor_id"]
         name: "actor"
     extensions:
       indexes:
         "i:0":
           type: "TEXT"
           labels: ["actor"]
-          properties: ["p:0_0"]
+          properties: ["actor_id"]
           name: "actor"
   "n:1":
     labels:
       identifier: "address"
     properties:
-      "p:1_0": { type: "INTEGER", name: "address_id" }
-      "p:1_1": { type: "STRING", name: "address" }
-      "p:1_2": { type: "STRING", name: "address2" }
-      "p:1_3": { type: "STRING", name: "district" }
-      "p:1_5": { type: "STRING", name: "postal_code" }
-      "p:1_6": { type: "STRING", name: "phone" }
-      "p:1_7": { type: "ZONED DATETIME", name: "last_update" }
+      address_id: { type: "INTEGER" }
+      address: { type: "STRING" }
+      address2: { type: "STRING" }
+      district: { type: "STRING" }
+      postal_code: { type: "STRING" }
+      phone: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:1":
         type: "UNIQUE"
-        properties: ["p:1_0"]
+        properties: ["address_id"]
         name: "address"
     extensions:
       indexes:
         "i:1":
           type: "TEXT"
           labels: ["address"]
-          properties: ["p:1_0"]
+          properties: ["address_id"]
           name: "address"
   "n:2":
     labels:
       identifier: "category"
     properties:
-      "p:2_0": { type: "INTEGER", name: "category_id" }
-      "p:2_1": { type: "STRING", name: "name" }
-      "p:2_2": { type: "ZONED DATETIME", name: "last_update" }
+      category_id: { type: "INTEGER" }
+      name: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:2":
         type: "UNIQUE"
-        properties: ["p:2_0"]
+        properties: ["category_id"]
         name: "category"
     extensions:
       indexes:
         "i:2":
           type: "TEXT"
           labels: ["category"]
-          properties: ["p:2_0"]
+          properties: ["category_id"]
           name: "category"
   "n:3":
     labels:
       identifier: "city"
     properties:
-      "p:3_0": { type: "INTEGER", name: "city_id" }
-      "p:3_1": { type: "STRING", name: "city" }
-      "p:3_3": { type: "ZONED DATETIME", name: "last_update" }
+      city_id: { type: "INTEGER" }
+      city: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:3":
         type: "UNIQUE"
-        properties: ["p:3_0"]
+        properties: ["city_id"]
         name: "city"
     extensions:
       indexes:
         "i:3":
           type: "TEXT"
           labels: ["city"]
-          properties: ["p:3_0"]
+          properties: ["city_id"]
           name: "city"
   "n:4":
     labels:
       identifier: "country"
     properties:
-      "p:4_0": { type: "INTEGER", name: "country_id" }
-      "p:4_1": { type: "STRING", name: "country" }
-      "p:4_2": { type: "ZONED DATETIME", name: "last_update" }
+      country_id: { type: "INTEGER" }
+      country: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:4":
         type: "UNIQUE"
-        properties: ["p:4_0"]
+        properties: ["country_id"]
         name: "country"
     extensions:
       indexes:
         "i:4":
           type: "TEXT"
           labels: ["country"]
-          properties: ["p:4_0"]
+          properties: ["country_id"]
           name: "country"
   "n:5":
     labels:
       identifier: "customer"
     properties:
-      "p:5_0": { type: "INTEGER", name: "customer_id" }
-      "p:5_1": { type: "INTEGER", name: "store_id" }
-      "p:5_2": { type: "STRING", name: "first_name" }
-      "p:5_3": { type: "STRING", name: "last_name" }
-      "p:5_4": { type: "STRING", name: "email" }
-      "p:5_6": { type: "BOOLEAN", name: "activebool" }
-      "p:5_7": { type: "DATE", name: "create_date" }
-      "p:5_8": { type: "ZONED DATETIME", name: "last_update" }
-      "p:5_9": { type: "INTEGER", name: "active" }
+      customer_id: { type: "INTEGER" }
+      store_id: { type: "INTEGER" }
+      first_name: { type: "STRING" }
+      last_name: { type: "STRING" }
+      email: { type: "STRING" }
+      activebool: { type: "BOOLEAN" }
+      create_date: { type: "DATE" }
+      last_update: { type: "ZONED DATETIME" }
+      active: { type: "INTEGER" }
     constraints:
       "c:5":
         type: "UNIQUE"
-        properties: ["p:5_0"]
+        properties: ["customer_id"]
         name: "customer"
     extensions:
       indexes:
         "i:5":
           type: "TEXT"
           labels: ["customer"]
-          properties: ["p:5_0"]
+          properties: ["customer_id"]
           name: "customer"
   "n:6":
     labels:
       identifier: "film"
     properties:
-      "p:6_0": { type: "INTEGER", name: "film_id" }
-      "p:6_1": { type: "STRING", name: "title" }
-      "p:6_2": { type: "STRING", name: "description" }
-      "p:6_5": { type: "INTEGER", name: "rental_duration" }
-      "p:6_6": { type: "FLOAT", name: "rental_rate" }
-      "p:6_7": { type: "INTEGER", name: "length" }
-      "p:6_8": { type: "FLOAT", name: "replacement_cost" }
-      "p:6_9": { type: "STRING", name: "rating" }
-      "p:6_10": { type: "ZONED DATETIME", name: "last_update" }
+      film_id: { type: "INTEGER" }
+      title: { type: "STRING" }
+      description: { type: "STRING" }
+      rental_duration: { type: "INTEGER" }
+      rental_rate: { type: "FLOAT" }
+      length: { type: "INTEGER" }
+      replacement_cost: { type: "FLOAT" }
+      rating: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:6":
         type: "UNIQUE"
-        properties: ["p:6_0"]
+        properties: ["film_id"]
         name: "film"
     extensions:
       indexes:
         "i:6":
           type: "TEXT"
           labels: ["film"]
-          properties: ["p:6_0"]
+          properties: ["film_id"]
           name: "film"
   "n:7":
     labels:
       identifier: "inventory"
     properties:
-      "p:7_0": { type: "INTEGER", name: "inventory_id" }
-      "p:7_2": { type: "INTEGER", name: "store_id" }
-      "p:7_3": { type: "ZONED DATETIME", name: "last_update" }
+      inventory_id: { type: "INTEGER" }
+      store_id: { type: "INTEGER" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:7":
         type: "UNIQUE"
-        properties: ["p:7_0"]
+        properties: ["inventory_id"]
         name: "inventory"
     extensions:
       indexes:
         "i:7":
           type: "TEXT"
           labels: ["inventory"]
-          properties: ["p:7_0"]
+          properties: ["inventory_id"]
           name: "inventory"
   "n:8":
     labels:
       identifier: "language"
     properties:
-      "p:8_0": { type: "INTEGER", name: "language_id" }
-      "p:8_1": { type: "STRING", name: "name" }
-      "p:8_2": { type: "ZONED DATETIME", name: "last_update" }
+      language_id: { type: "INTEGER" }
+      name: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:8":
         type: "UNIQUE"
-        properties: ["p:8_0"]
+        properties: ["language_id"]
         name: "language"
     extensions:
       indexes:
         "i:8":
           type: "TEXT"
           labels: ["language"]
-          properties: ["p:8_0"]
+          properties: ["language_id"]
           name: "language"
   "n:9":
     labels:
       identifier: "payment"
     properties:
-      "p:9_0": { type: "INTEGER", name: "payment_id" }
-      "p:9_4": { type: "FLOAT", name: "amount" }
-      "p:9_5": { type: "ZONED DATETIME", name: "payment_date" }
+      payment_id: { type: "INTEGER" }
+      amount: { type: "FLOAT" }
+      payment_date: { type: "ZONED DATETIME" }
     constraints:
       "c:9":
         type: "UNIQUE"
-        properties: ["p:9_0"]
+        properties: ["payment_id"]
         name: "payment"
     extensions:
       indexes:
         "i:9":
           type: "TEXT"
           labels: ["payment"]
-          properties: ["p:9_0"]
+          properties: ["payment_id"]
           name: "payment"
   "n:10":
     labels:
       identifier: "rental"
     properties:
-      "p:10_0": { type: "INTEGER", name: "rental_id" }
-      "p:10_1": { type: "ZONED DATETIME", name: "rental_date" }
-      "p:10_4": { type: "ZONED DATETIME", name: "return_date" }
-      "p:10_6": { type: "ZONED DATETIME", name: "last_update" }
+      rental_id: { type: "INTEGER" }
+      rental_date: { type: "ZONED DATETIME" }
+      return_date: { type: "ZONED DATETIME" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:10":
         type: "UNIQUE"
-        properties: ["p:10_0"]
+        properties: ["rental_id"]
         name: "rental"
     extensions:
       indexes:
         "i:10":
           type: "TEXT"
           labels: ["rental"]
-          properties: ["p:10_0"]
+          properties: ["rental_id"]
           name: "rental"
   "n:11":
     labels:
       identifier: "staff"
     properties:
-      "p:11_0": { type: "INTEGER", name: "staff_id" }
-      "p:11_1": { type: "STRING", name: "first_name" }
-      "p:11_2": { type: "STRING", name: "last_name" }
-      "p:11_4": { type: "STRING", name: "email" }
-      "p:11_5": { type: "INTEGER", name: "store_id" }
-      "p:11_6": { type: "BOOLEAN", name: "active" }
-      "p:11_7": { type: "STRING", name: "username" }
-      "p:11_8": { type: "STRING", name: "password" }
-      "p:11_9": { type: "ZONED DATETIME", name: "last_update" }
+      staff_id: { type: "INTEGER" }
+      first_name: { type: "STRING" }
+      last_name: { type: "STRING" }
+      email: { type: "STRING" }
+      store_id: { type: "INTEGER" }
+      active: { type: "BOOLEAN" }
+      username: { type: "STRING" }
+      password: { type: "STRING" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:11":
         type: "UNIQUE"
-        properties: ["p:11_0"]
+        properties: ["staff_id"]
         name: "staff"
     extensions:
       indexes:
         "i:11":
           type: "TEXT"
           labels: ["staff"]
-          properties: ["p:11_0"]
+          properties: ["staff_id"]
           name: "staff"
   "n:12":
     labels:
       identifier: "store"
     properties:
-      "p:12_0": { type: "INTEGER", name: "store_id" }
-      "p:12_3": { type: "ZONED DATETIME", name: "last_update" }
+      store_id: { type: "INTEGER" }
+      last_update: { type: "ZONED DATETIME" }
     constraints:
       "c:12":
         type: "UNIQUE"
-        properties: ["p:12_0"]
+        properties: ["store_id"]
         name: "store"
     extensions:
       indexes:
         "i:12":
           type: "TEXT"
           labels: ["store"]
-          properties: ["p:12_0"]
+          properties: ["store_id"]
           name: "store"
 relationships:
   "r:0":
@@ -294,13 +294,13 @@ relationships:
     from: { node: "n:0" }
     to: { node: "n:6" }
     properties:
-      "p:4_0": { type: "ZONED DATETIME", name: "last_update" }
+      last_update: { type: "ZONED DATETIME" }
   "r:5":
     type: "RELATED_TO_FILM"
     from: { node: "n:2" }
     to: { node: "n:6" }
     properties:
-      "p:5_0": { type: "ZONED DATETIME", name: "last_update" }
+      last_update: { type: "ZONED DATETIME" }
   "r:6":
     type: "RELATED_TO_FILM"
     from: { node: "n:7" }
@@ -1035,242 +1035,242 @@ extensions:
         node: "n:0"
         table: "actor"
         properties:
-          "p:0_0": { column: "actor_id" }
-          "p:0_1": { column: "first_name" }
-          "p:0_2": { column: "last_name" }
-          "p:0_3": { column: "last_update" }
-        identifying_properties: ["p:0_0"]
+          actor_id: { column: "actor_id" }
+          first_name: { column: "first_name" }
+          last_name: { column: "last_name" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["actor_id"]
       - type: "NODE"
         node: "n:1"
         table: "address"
         properties:
-          "p:1_0": { column: "address_id" }
-          "p:1_1": { column: "address" }
-          "p:1_2": { column: "address2" }
-          "p:1_3": { column: "district" }
-          "p:1_5": { column: "postal_code" }
-          "p:1_6": { column: "phone" }
-          "p:1_7": { column: "last_update" }
-        identifying_properties: ["p:1_0"]
+          address_id: { column: "address_id" }
+          address: { column: "address" }
+          address2: { column: "address2" }
+          district: { column: "district" }
+          postal_code: { column: "postal_code" }
+          phone: { column: "phone" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["address_id"]
       - type: "NODE"
         node: "n:2"
         table: "category"
         properties:
-          "p:2_0": { column: "category_id" }
-          "p:2_1": { column: "name" }
-          "p:2_2": { column: "last_update" }
-        identifying_properties: ["p:2_0"]
+          category_id: { column: "category_id" }
+          name: { column: "name" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["category_id"]
       - type: "NODE"
         node: "n:3"
         table: "city"
         properties:
-          "p:3_0": { column: "city_id" }
-          "p:3_1": { column: "city" }
-          "p:3_3": { column: "last_update" }
-        identifying_properties: ["p:3_0"]
+          city_id: { column: "city_id" }
+          city: { column: "city" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["city_id"]
       - type: "NODE"
         node: "n:4"
         table: "country"
         properties:
-          "p:4_0": { column: "country_id" }
-          "p:4_1": { column: "country" }
-          "p:4_2": { column: "last_update" }
-        identifying_properties: ["p:4_0"]
+          country_id: { column: "country_id" }
+          country: { column: "country" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["country_id"]
       - type: "NODE"
         node: "n:5"
         table: "customer"
         properties:
-          "p:5_0": { column: "customer_id" }
-          "p:5_1": { column: "store_id" }
-          "p:5_2": { column: "first_name" }
-          "p:5_3": { column: "last_name" }
-          "p:5_4": { column: "email" }
-          "p:5_6": { column: "activebool" }
-          "p:5_7": { column: "create_date" }
-          "p:5_8": { column: "last_update" }
-          "p:5_9": { column: "active" }
-        identifying_properties: ["p:5_0"]
+          customer_id: { column: "customer_id" }
+          store_id: { column: "store_id" }
+          first_name: { column: "first_name" }
+          last_name: { column: "last_name" }
+          email: { column: "email" }
+          activebool: { column: "activebool" }
+          create_date: { column: "create_date" }
+          last_update: { column: "last_update" }
+          active: { column: "active" }
+        identifying_properties: ["customer_id"]
       - type: "NODE"
         node: "n:6"
         table: "film"
         properties:
-          "p:6_0": { column: "film_id" }
-          "p:6_1": { column: "title" }
-          "p:6_2": { column: "description" }
-          "p:6_5": { column: "rental_duration" }
-          "p:6_6": { column: "rental_rate" }
-          "p:6_7": { column: "length" }
-          "p:6_8": { column: "replacement_cost" }
-          "p:6_9": { column: "rating" }
-          "p:6_10": { column: "last_update" }
-        identifying_properties: ["p:6_0"]
+          film_id: { column: "film_id" }
+          title: { column: "title" }
+          description: { column: "description" }
+          rental_duration: { column: "rental_duration" }
+          rental_rate: { column: "rental_rate" }
+          length: { column: "length" }
+          replacement_cost: { column: "replacement_cost" }
+          rating: { column: "rating" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["film_id"]
       - type: "NODE"
         node: "n:7"
         table: "inventory"
         properties:
-          "p:7_0": { column: "inventory_id" }
-          "p:7_2": { column: "store_id" }
-          "p:7_3": { column: "last_update" }
-        identifying_properties: ["p:7_0"]
+          inventory_id: { column: "inventory_id" }
+          store_id: { column: "store_id" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["inventory_id"]
       - type: "NODE"
         node: "n:8"
         table: "language"
         properties:
-          "p:8_0": { column: "language_id" }
-          "p:8_1": { column: "name" }
-          "p:8_2": { column: "last_update" }
-        identifying_properties: ["p:8_0"]
+          language_id: { column: "language_id" }
+          name: { column: "name" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["language_id"]
       - type: "NODE"
         node: "n:9"
         table: "payment"
         properties:
-          "p:9_0": { column: "payment_id" }
-          "p:9_4": { column: "amount" }
-          "p:9_5": { column: "payment_date" }
-        identifying_properties: ["p:9_0"]
+          payment_id: { column: "payment_id" }
+          amount: { column: "amount" }
+          payment_date: { column: "payment_date" }
+        identifying_properties: ["payment_id"]
       - type: "NODE"
         node: "n:10"
         table: "rental"
         properties:
-          "p:10_0": { column: "rental_id" }
-          "p:10_1": { column: "rental_date" }
-          "p:10_4": { column: "return_date" }
-          "p:10_6": { column: "last_update" }
-        identifying_properties: ["p:10_0"]
+          rental_id: { column: "rental_id" }
+          rental_date: { column: "rental_date" }
+          return_date: { column: "return_date" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["rental_id"]
       - type: "NODE"
         node: "n:11"
         table: "staff"
         properties:
-          "p:11_0": { column: "staff_id" }
-          "p:11_1": { column: "first_name" }
-          "p:11_2": { column: "last_name" }
-          "p:11_4": { column: "email" }
-          "p:11_5": { column: "store_id" }
-          "p:11_6": { column: "active" }
-          "p:11_7": { column: "username" }
-          "p:11_8": { column: "password" }
-          "p:11_9": { column: "last_update" }
-        identifying_properties: ["p:11_0"]
+          staff_id: { column: "staff_id" }
+          first_name: { column: "first_name" }
+          last_name: { column: "last_name" }
+          email: { column: "email" }
+          store_id: { column: "store_id" }
+          active: { column: "active" }
+          username: { column: "username" }
+          password: { column: "password" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["staff_id"]
       - type: "NODE"
         node: "n:12"
         table: "store"
         properties:
-          "p:12_0": { column: "store_id" }
-          "p:12_3": { column: "last_update" }
-        identifying_properties: ["p:12_0"]
+          store_id: { column: "store_id" }
+          last_update: { column: "last_update" }
+        identifying_properties: ["store_id"]
       - type: "RELATIONSHIP"
         relationship: "r:0"
         table: "address"
         from_node_identifier:
-          - { node_property: "p:1_0", relationship_column: "address_id" }
+          - { node_property: "address_id", relationship_column: "address_id" }
         to_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "city_id" }
+          - { node_property: "city_id", relationship_column: "city_id" }
       - type: "RELATIONSHIP"
         relationship: "r:1"
         table: "city"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "city_id" }
+          - { node_property: "city_id", relationship_column: "city_id" }
         to_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "country_id" }
+          - { node_property: "country_id", relationship_column: "country_id" }
       - type: "RELATIONSHIP"
         relationship: "r:2"
         table: "customer"
         from_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "customer_id" }
+          - { node_property: "customer_id", relationship_column: "customer_id" }
         to_node_identifier:
-          - { node_property: "p:1_0", relationship_column: "address_id" }
+          - { node_property: "address_id", relationship_column: "address_id" }
       - type: "RELATIONSHIP"
         relationship: "r:3"
         table: "film"
         from_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "film_id" }
+          - { node_property: "film_id", relationship_column: "film_id" }
         to_node_identifier:
-          - { node_property: "p:8_0", relationship_column: "language_id" }
+          - { node_property: "language_id", relationship_column: "language_id" }
       - type: "RELATIONSHIP"
         relationship: "r:4"
         table: "film_actor"
         from_node_identifier:
-          - { node_property: "p:0_0", relationship_column: "actor_id" }
+          - { node_property: "actor_id", relationship_column: "actor_id" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "film_id" }
+          - { node_property: "film_id", relationship_column: "film_id" }
         properties:
-          "p:4_0": { column: "last_update" }
+          last_update: { column: "last_update" }
       - type: "RELATIONSHIP"
         relationship: "r:5"
         table: "film_category"
         from_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "category_id" }
+          - { node_property: "category_id", relationship_column: "category_id" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "film_id" }
+          - { node_property: "film_id", relationship_column: "film_id" }
         properties:
-          "p:5_0": { column: "last_update" }
+          last_update: { column: "last_update" }
       - type: "RELATIONSHIP"
         relationship: "r:6"
         table: "inventory"
         from_node_identifier:
-          - { node_property: "p:7_0", relationship_column: "inventory_id" }
+          - { node_property: "inventory_id", relationship_column: "inventory_id" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "film_id" }
+          - { node_property: "film_id", relationship_column: "film_id" }
       - type: "RELATIONSHIP"
         relationship: "r:7"
         table: "payment"
         from_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "payment_id" }
+          - { node_property: "payment_id", relationship_column: "payment_id" }
         to_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "customer_id" }
+          - { node_property: "customer_id", relationship_column: "customer_id" }
       - type: "RELATIONSHIP"
         relationship: "r:8"
         table: "payment"
         from_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "payment_id" }
+          - { node_property: "payment_id", relationship_column: "payment_id" }
         to_node_identifier:
-          - { node_property: "p:10_0", relationship_column: "rental_id" }
+          - { node_property: "rental_id", relationship_column: "rental_id" }
       - type: "RELATIONSHIP"
         relationship: "r:9"
         table: "payment"
         from_node_identifier:
-          - { node_property: "p:9_0", relationship_column: "payment_id" }
+          - { node_property: "payment_id", relationship_column: "payment_id" }
         to_node_identifier:
-          - { node_property: "p:11_0", relationship_column: "staff_id" }
+          - { node_property: "staff_id", relationship_column: "staff_id" }
       - type: "RELATIONSHIP"
         relationship: "r:10"
         table: "rental"
         from_node_identifier:
-          - { node_property: "p:10_0", relationship_column: "rental_id" }
+          - { node_property: "rental_id", relationship_column: "rental_id" }
         to_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "customer_id" }
+          - { node_property: "customer_id", relationship_column: "customer_id" }
       - type: "RELATIONSHIP"
         relationship: "r:11"
         table: "rental"
         from_node_identifier:
-          - { node_property: "p:10_0", relationship_column: "rental_id" }
+          - { node_property: "rental_id", relationship_column: "rental_id" }
         to_node_identifier:
-          - { node_property: "p:7_0", relationship_column: "inventory_id" }
+          - { node_property: "inventory_id", relationship_column: "inventory_id" }
       - type: "RELATIONSHIP"
         relationship: "r:12"
         table: "rental"
         from_node_identifier:
-          - { node_property: "p:10_0", relationship_column: "rental_id" }
+          - { node_property: "rental_id", relationship_column: "rental_id" }
         to_node_identifier:
-          - { node_property: "p:11_0", relationship_column: "staff_id" }
+          - { node_property: "staff_id", relationship_column: "staff_id" }
       - type: "RELATIONSHIP"
         relationship: "r:13"
         table: "staff"
         from_node_identifier:
-          - { node_property: "p:11_0", relationship_column: "staff_id" }
+          - { node_property: "staff_id", relationship_column: "staff_id" }
         to_node_identifier:
-          - { node_property: "p:1_0", relationship_column: "address_id" }
+          - { node_property: "address_id", relationship_column: "address_id" }
       - type: "RELATIONSHIP"
         relationship: "r:14"
         table: "store"
         from_node_identifier:
-          - { node_property: "p:12_0", relationship_column: "store_id" }
+          - { node_property: "store_id", relationship_column: "store_id" }
         to_node_identifier:
-          - { node_property: "p:1_0", relationship_column: "address_id" }
+          - { node_property: "address_id", relationship_column: "address_id" }
       - type: "RELATIONSHIP"
         relationship: "r:15"
         table: "store"
         from_node_identifier:
-          - { node_property: "p:12_0", relationship_column: "store_id" }
+          - { node_property: "store_id", relationship_column: "store_id" }
         to_node_identifier:
-          - { node_property: "p:11_0", relationship_column: "manager_staff_id" }
+          - { node_property: "staff_id", relationship_column: "manager_staff_id" }
