@@ -45,7 +45,7 @@ A constraint on a node.
 | Field | Type | Required | Description
 
 | `type` | <<_constraint_type,constraint type>> | Yes | Type of the constraint.
-| `properties` | list of strings | Yes | Ids of the properties the constraint covers.
+| `properties` | list of strings | Yes | Names of the properties the constraint covers.
 | `extensions` | xref:reference/extensions.adoc#_custom_data[custom data] | No | Extensions for the constraint.
 | `name` | string | No | Name of the constraint in the database.
 |===
@@ -59,7 +59,7 @@ A constraint on a relationship.
 | Field | Type | Required | Description
 
 | `type` | <<_constraint_type,constraint type>> | Yes | Type of the constraint.
-| `properties` | list of strings | Yes | Ids of the properties the constraint covers.
+| `properties` | list of strings | Yes | Names of the properties the constraint covers.
 | `extensions` | xref:reference/extensions.adoc#_custom_data[custom data] | No | Extensions for the constraint.
 | `name` | string | No | Name of the constraint in the database.
 |===
@@ -86,7 +86,7 @@ An index on a node.
 
 | `type` | <<_index_type,index type>> | Yes | Type of the index.
 | `labels` | list of strings | Yes | Labels the index covers.
-| `properties` | list of strings | Yes | Ids of the properties the index covers.
+| `properties` | list of strings | Yes | Names of the properties the index covers.
 | `options` | <<_index_options,index options>> | No | Configuration specific to the type of index.
 | `custom` | map | No | User-defined arbitrary data.
 | `name` | string | No | Name of the index in the database.
@@ -101,7 +101,7 @@ An index on a relationship.
 | Field | Type | Required | Description
 
 | `type` | <<_index_type,index type>> | Yes | Type of the index.
-| `properties` | list of strings | Yes | Ids of the properties the index covers.
+| `properties` | list of strings | Yes | Names of the properties the index covers.
 | `options` | <<_index_options,index options>> | No | Configuration specific to the type of index.
 | `custom` | map | No | User-defined arbitrary data.
 | `name` | string | No | Name of the index in the database.

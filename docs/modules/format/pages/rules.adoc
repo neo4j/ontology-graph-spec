@@ -12,13 +12,14 @@ TIP: The xref:libraries:validation.adoc[libraries] check these rules when they v
 == References
 
 * The `node` of a relationship's `from` and `to`, when set, must be the id of a node in the document.
-* The `properties` of a node constraint must be ids of the node's properties.
-* The `properties` of a relationship constraint must be ids of the relationship's properties.
-* The `properties` of a node index must be ids of the node's properties.
-* The `properties` of a relationship index must be ids of the relationship's properties.
-* The `identifying_properties` of a relationship mapping must contain only ids of the mapped relationship's properties.
+* The `properties` of a node constraint must be names of the node's properties.
+* The `properties` of a relationship constraint must be names of the relationship's properties.
+* The `properties` of a node index must be names of the node's properties.
+* The `properties` of a relationship index must be names of the relationship's properties.
+* The `identifying_properties` of a relationship mapping must contain only names of the mapped relationship's
+properties.
 * The `node_property` of an entry in a relationship mapping's `from_node_identifier` or `to_node_identifier` must be the
-id of a property of the relationship's `from` or `to` node.
+name of a property of the relationship's `from` or `to` node.
 
 == Mappings
 

@@ -167,10 +167,10 @@ Maps rows of a table to nodes.
 | `type` | `NODE` | Yes | Always `NODE`.
 | `node` | string | Yes | Id of the node being mapped.
 | `table` | string | Yes | Id of the source table.
-| `properties` | map of <<_property_mapping,property mapping>> | Yes | Mappings from property ids to source columns.
+| `properties` | map of <<_property_mapping,property mapping>> | Yes | Mappings from property names to source columns.
 | `mode` | <<_mapping_mode,mapping mode>> | No | Whether nodes are merged with existing nodes or always created.
 | `match_label` | string | No | Label used to match existing nodes.
-| `identifying_properties` | list of strings | No | Ids of the properties which identify a node.
+| `identifying_properties` | list of strings | No | Names of the properties which identify a node.
 | `identifying_columns` | list of strings | No | Names of the source columns which identify a node, which don't need to be
 mapped to a property.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
@@ -195,10 +195,10 @@ relationship is matched, one entry per identifying property or column.
 | `to_node_identifier` | list of <<_identifier_mapping,identifier mapping>> | No | How the end node of the relationship
 is matched, one entry per identifying property or column.
 | `match_label` | string | No | Label used to match existing relationships.
-| `properties` | map of <<_property_mapping,property mapping>> | No | Mappings from property ids to source columns.
+| `properties` | map of <<_property_mapping,property mapping>> | No | Mappings from property names to source columns.
 | `mode` | <<_mapping_mode,mapping mode>> | No | Whether relationships are merged with existing relationships or always
 created.
-| `identifying_properties` | list of strings | No | Ids of the properties which identify a relationship.
+| `identifying_properties` | list of strings | No | Names of the properties which identify a relationship.
 | `identifying_columns` | list of strings | No | Names of the source columns which identify a relationship, which don't
 need to be mapped to a property.
 | `depends_on` | string | No | Id of another mapping in the same list which must be imported before this one. Empty when
@@ -244,7 +244,7 @@ the relationship's table. Exactly one of `node_property` and `node_column` is se
 |===
 | Field | Type | Required | Description
 
-| `node_property` | string | No | Id of an identifying property of the node.
+| `node_property` | string | No | Name of an identifying property of the node.
 | `node_column` | string | No | Name of an identifying column of the node's table.
 | `relationship_column` | string | Yes | Name of the column of the relationship's table holding the node's value.
 |===
