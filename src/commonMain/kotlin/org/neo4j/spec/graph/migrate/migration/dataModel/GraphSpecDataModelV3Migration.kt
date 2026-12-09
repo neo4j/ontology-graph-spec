@@ -16,7 +16,6 @@
  */
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
-import org.neo4j.spec.graph.codec.schema.SchemaElement
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.SchemaNull
@@ -32,10 +31,14 @@ import kotlin.collections.component1
 import kotlin.collections.component2
 import kotlin.collections.iterator
 
+/**
+ * Graph Spec 1.2 -> 3.0. The data model adapter is pinned at the last graph spec version it maps to directly;
+ * newer graph spec versions are reached through the graph spec migrations.
+ */
 class GraphSpecDataModelV3Migration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V2_0,
+        from = Version.V1_2,
         toType = Type.DATA_MODEL,
         to = Version.DATA_MODEL_V3_0
     ) {
@@ -74,19 +77,17 @@ class GraphSpecDataModelV3Migration :
     ): SchemaMap {
         val relationships = schema.mapOfMapsOrNull("relationships").orEmpty()
         val mappings = schema.mapOrNull("extensions")?.mappings().orEmpty()
-        requirePropertyIdentification(mappings)
         val (nodeMappings, relationshipMappings) = mappings.mapNotNull { mapping ->
             when {
                 mapping.containsKey("node") -> {
                     val nodeId = mapping.string("node")
-                    val propertyPrefix = nodePropertyPrefix(nodeId, nodeLabels)
                     "node" to schemaMapOf(
                         "node" to refOf(nodeId),
                         "tableName" to mapping.literal("table"),
                         "propertyMappings" to
                             convertPropertyMappings(
                                 mapping.mapOfMapsOrNull("properties"),
-                                propertyPrefix,
+                                nodePropertyPrefix(nodeId, nodeLabels),
                                 sharedPropertyKeys
                             ),
                         MAPPING_FILTER to fileFilter(mapping)
@@ -99,16 +100,14 @@ class GraphSpecDataModelV3Migration :
                         "relationship" to refOf(relId),
                         "tableName" to mapping.literal("table"),
                         "fromMappings" toNotEmpty
-                            convertIdentifiers(
-                                mapping,
-                                "from_node",
+                            convertEntityMap(
+                                mapping.map("from_node").mapOfMapsOrNull("properties"),
                                 nodePropertyPrefix(relationship?.mapOrNull("from")?.stringOrNull("node"), nodeLabels),
                                 sharedPropertyKeys
                             ),
                         "toMappings" toNotEmpty
-                            convertIdentifiers(
-                                mapping,
-                                "to_node",
+                            convertEntityMap(
+                                mapping.map("to_node").mapOfMapsOrNull("properties"),
                                 nodePropertyPrefix(relationship?.mapOrNull("to")?.stringOrNull("node"), nodeLabels),
                                 sharedPropertyKeys
                             ),
@@ -157,7 +156,7 @@ class GraphSpecDataModelV3Migration :
         val keyProperties = mutableMapOf<String, MutableSet<String>>()
         for (mapping in schema.mapOrNull("extensions")?.mappings().orEmpty()) {
             val entity = mapping.stringOrNull(singular) ?: continue
-            val keys = identifyingProperties(mapping)
+            val keys = mapping.listOrNull("key") ?: continue
             if (keys.isNotEmpty()) {
                 val set = keyProperties.getOrPut(entity) { mutableSetOf() }
                 set.addAll(keys.map { id -> (id as SchemaLiteral).string })
@@ -173,29 +172,6 @@ class GraphSpecDataModelV3Migration :
                 singular to refOf(entity),
                 "keyProperties" to keys.map { refOf(propertyId(propertyPrefix, it, sharedPropertyKeys)) }
             )
-        }
-    }
-
-    /**
-     * The properties identifying a mapping.
-     */
-    private fun identifyingProperties(mapping: SchemaMap): List<SchemaElement> =
-        mapping.listOrNull("identifying_properties").orEmpty()
-
-    /**
-     * The data model only identifies nodes and relationships by properties.
-     */
-    private fun requirePropertyIdentification(mappings: List<SchemaMap>) {
-        for (mapping in mappings) {
-            val identifiers = mapping.listOfMapsOrNull("from_node_identifier").orEmpty() +
-                mapping.listOfMapsOrNull("to_node_identifier").orEmpty()
-            require(
-                mapping.listOrNull("identifying_columns").isNullOrEmpty() &&
-                    identifiers.none { it.stringOrNull("node_column") != null }
-            ) {
-                "Mappings identified by columns can't be migrated to the data model, " +
-                    "convert them to property identification first."
-            }
         }
     }
 
@@ -460,7 +436,7 @@ class GraphSpecDataModelV3Migration :
     )
 
     private fun propertyTokens(properties: Map<String, SchemaMap>?): Map<String, String> =
-        properties.orEmpty().keys.associateWith { it }
+        properties.orEmpty().mapValues { (id, property) -> property.stringOrNull("name") ?: id }
 
     internal fun convertProperties(
         properties: Map<String, SchemaMap>?,
@@ -473,7 +449,7 @@ class GraphSpecDataModelV3Migration :
         return properties.map { (propId, prop) ->
             schemaMapOf(
                 "\$id" to propertyId(propertyOwnerPrefix, propId, sharedPropertyKeys),
-                "token" to propId,
+                "token" to (prop.stringOrNull("name") ?: propId),
                 "type" to propertyType(prop.string("type"), prop.intOrNull("dimension")),
                 "nullable" to false,
                 "description" to prop.literalOrNull("description"),
@@ -653,19 +629,18 @@ class GraphSpecDataModelV3Migration :
         }
     }
 
-    /**
-     * The node property to relationship column pairs matching one end of a relationship mapping.
-     */
-    private fun convertIdentifiers(
-        mapping: SchemaMap,
-        end: String,
-        propertyOwnerPrefix: String,
-        sharedPropertyKeys: Set<String>
-    ): Map<String, Any> = mapping.listOfMapsOrNull("${end}_identifier").orEmpty()
-        .associate {
-            "#${propertyId(propertyOwnerPrefix, it.string("node_property"), sharedPropertyKeys)}" to
-                it.literal("relationship_column")
+    internal fun convertEntityMap(
+        properties: Map<String, SchemaMap>?,
+        propertyOwnerPrefix: String = "",
+        sharedPropertyKeys: Set<String> = emptySet()
+    ): Map<String, Any> {
+        if (properties.isNullOrEmpty()) {
+            return emptyMap()
         }
+        return properties.entries.associate { (key, value) ->
+            "#${propertyId(propertyOwnerPrefix, key, sharedPropertyKeys)}" to value.literal("column")
+        }
+    }
 
     companion object {
         private const val FILE_FILTER = DataModelV3GraphSpecMigration.FILE_FILTER

@@ -199,8 +199,8 @@ class DataModelV3GraphSpecMigrationTest {
         val labels = migratedNode.map("labels")
         assertEquals("Person", labels.stringOrNull("identifier"))
         val props = migratedNode.map("properties")
-        assertNotNull(props["name"])
-        val prop = props.map("name")
+        assertNotNull(props["prop1"])
+        val prop = props.map("prop1")
         assertEquals("STRING", prop.string("type"))
         assertEquals("prop description", prop.stringOrNull("description"))
     }
@@ -243,7 +243,7 @@ class DataModelV3GraphSpecMigrationTest {
         val idx2 = result["i:1"]
         assertNotNull(idx2)
         assertEquals("TEXT", idx2.string("type"))
-        assertEquals(listOf("prop2").toSchemaElement(), idx2.list("properties"))
+        assertEquals(listOf("p2").toSchemaElement(), idx2.list("properties"))
         assertEquals("prop2_Person_text", idx2.string("name"))
     }
 
@@ -313,7 +313,7 @@ class DataModelV3GraphSpecMigrationTest {
         val constraint = result["c:1"]
         assertNotNull(constraint)
         assertEquals("UNIQUE", constraint.string("type"))
-        assertEquals(listOf("prop1", "prop2").toSchemaElement(), constraint.list("properties"))
+        assertEquals(listOf("p1", "p2").toSchemaElement(), constraint.list("properties"))
         assertEquals("constraint1", constraint.string("name"))
     }
 
@@ -397,7 +397,7 @@ class DataModelV3GraphSpecMigrationTest {
         assertEquals("FOLLOWS", rel.string("type"))
         assertEquals("nodeA", rel.map("from").string("node"))
         assertEquals("a description", rel.string("description"))
-        val prop = rel.map("properties").map("since")
+        val prop = rel.map("properties").map("p1")
         assertEquals("ZONED DATETIME", prop.string("type"))
         assertEquals("prop description", prop.string("description"))
         assertNotNull(rel.map("constraints")["c1"])
@@ -441,7 +441,7 @@ class DataModelV3GraphSpecMigrationTest {
         val index = rel.map("extensions").map("indexes").map("i:0")
         assertEquals("RANGE", index.string("type"))
         assertEquals("since_idx", index.string("name"))
-        assertEquals(listOf("since").toSchemaElement(), index.list("properties"))
+        assertEquals(listOf("p1").toSchemaElement(), index.list("properties"))
     }
 
     @Test
@@ -465,8 +465,8 @@ class DataModelV3GraphSpecMigrationTest {
 
         val result = migration.convertProperties(labels)
 
-        assertEquals("STRING", result["name"]?.string("type"))
-        assertEquals("INTEGER", result["age"]?.string("type"))
+        assertEquals("STRING", result["p1"]?.string("type"))
+        assertEquals("INTEGER", result["p2"]?.string("type"))
     }
 
     @Test
@@ -500,15 +500,15 @@ class DataModelV3GraphSpecMigrationTest {
 
         val result = migration.convertProperties(labels)
 
-        assertEquals("LIST<STRING>", result["tags"]?.string("type"))
-        assertEquals("VECTOR<FLOAT>", result["embedding"]?.string("type"))
-        assertEquals("VECTOR<FLOAT>", result["embedding2"]?.string("type"))
-        assertEquals("LIST<STRING>", result["tags2"]?.string("type"))
+        assertEquals("LIST<STRING>", result["arrProp"]?.string("type"))
+        assertEquals("VECTOR<FLOAT>", result["vecProp"]?.string("type"))
+        assertEquals("VECTOR<FLOAT>", result["vecPropWithDim"]?.string("type"))
+        assertEquals("LIST<STRING>", result["arrPropWithDim"]?.string("type"))
         // dimension only relevant for vector properties
-        assertFalse(result["tags"]!!.containsKey("dimension"))
-        assertFalse(result["embedding"]!!.containsKey("dimension"))
-        assertEquals(123, result["embedding2"]!!.intOrNull("dimension"))
-        assertFalse(result["tags2"]!!.containsKey("dimension"))
+        assertFalse(result["arrProp"]!!.containsKey("dimension"))
+        assertFalse(result["vecProp"]!!.containsKey("dimension"))
+        assertEquals(123, result["vecPropWithDim"]!!.intOrNull("dimension"))
+        assertFalse(result["arrPropWithDim"]!!.containsKey("dimension"))
     }
 
     @Test
@@ -548,9 +548,9 @@ class DataModelV3GraphSpecMigrationTest {
         assertEquals("obj1", mapping.string("relationship"))
         assertEquals("WORKS_IN", mapping.string("table"))
 
-        val start = mapping.listOfMaps("from_node_identifier").single()
-        assertEquals("propA", start.string("node_property"))
-        assertEquals("COL_A", start.string("relationship_column"))
+        val startProps = mapping.map("from_node").map("properties")
+        assertTrue(startProps.containsKey("propA"))
+        assertEquals("COL_A", startProps.map("propA").string("column"))
     }
 
     @Test
@@ -889,7 +889,7 @@ class DataModelV3GraphSpecMigrationTest {
 
         val node = result.map("nodes").map("n:A")
         assertEquals(listOf("Aa"), node.list("aliases").map { it.toString() })
-        val prop = node.map("properties").map("x")
+        val prop = node.map("properties").map("p:A.x")
         assertEquals(listOf("ex", "why"), prop.list("aliases").map { it.toString() })
         assertEquals("^[A-Z].*$", prop.string("pattern"))
         assertEquals("ref:p", prop.string("reference"))
