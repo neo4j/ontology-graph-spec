@@ -93,6 +93,10 @@ The tests that look at released versions use the `release-spec/v*` git tags, so 
 The Kotlin validation skips its checks when a PR changes no Kotlin or Gradle files, and the Go validation skips its checks when a PR only changes docs (`docs/` and Markdown files).
 The release workflows pass `check-all` to always run them.
 
+> [!NOTE]
+> Spec tagging is currently disabled (the `tag` job of the Release Spec workflow never runs) until the breaking
+> changes planned for the next spec version are merged, so 2.0.0 is not tagged or published yet.
+
 The Release Spec workflow runs on every push to `main`. If the schema `$id` version has no tag yet, it runs the Kotlin checks and then tags the version.
 Merging an unchanged version does nothing.
 `release-spec/*` tags are protected by a repository tag ruleset, so only the Release Spec workflow creates them.
