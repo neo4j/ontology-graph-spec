@@ -49,7 +49,7 @@ object Version {
      * Every released graph spec version, oldest first, ending with [LATEST].
      * Check-list:
      *  - Update [LATEST]
-     *  - Migration support in [org.neo4j.spec.graph.defaultConfig]
+     *  - Migration support in [org.neo4j.spec.graph.defaultConfig], in both directions
      *  - Update consts in /go/migration/migration.go
      *  - Update docs
      *    - `README.md`

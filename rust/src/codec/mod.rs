@@ -92,6 +92,23 @@ impl GraphSpec {
             GraphSpec::Yaml => encode_yaml(model),
         }
     }
+
+    /// Encodes a model as a document of an older released spec version, migrating it back from
+    /// the latest one. Encoding as the latest version is the same as [`GraphSpec::encode`].
+    ///
+    /// # Errors
+    ///
+    /// When `version` isn't a released version, or the model uses something the older version
+    /// can't express, such as mappings identified by columns, which 1.2.0 doesn't support.
+    pub fn encode_to_version(&self, model: &GraphModel, version: &str) -> Result<String, Error> {
+        let value = model_to_json_value_as(model, version)?;
+        Ok(match self {
+            GraphSpec::Json => json_writer::to_pretty_string(&value),
+            GraphSpec::Yaml => {
+                yaml_writer::write(&value, &yaml_writer::YamlPrintOptions::model_format())
+            }
+        })
+    }
 }
 
 /// Decodes a JSON document into a model, expanding any shorthand. For documents of either
@@ -408,6 +425,105 @@ pub fn model_to_json_value(model: &GraphModel) -> Result<serde_json::Value, Erro
         value["schema"] = serde_json::Value::String(latest);
     }
     Ok(value)
+}
+
+/// The JSON value of the document of a model at a released spec version, migrating it back from
+/// the latest one. See [`GraphSpec::encode_to_version`].
+///
+/// # Errors
+///
+/// See [`GraphSpec::encode_to_version`].
+pub fn model_to_json_value_as(
+    model: &GraphModel,
+    version: &str,
+) -> Result<serde_json::Value, Error> {
+    let target = normalize_semver(version);
+    if !GRAPH_SPEC_VERSIONS.contains(&target.as_str()) {
+        return Err(Error::Unsupported(format!(
+            "the version {target} isn't a released spec version"
+        )));
+    }
+    let mut value = model_to_json_value(model)?;
+    if target != LATEST {
+        downgrade_value(&mut value)?;
+        value["schema"] = serde_json::Value::String(version::schema_url(&target));
+    }
+    Ok(value)
+}
+
+/// Rewrites a latest version document value to 1.2.0, the reverse of [`migrate_value`]: the
+/// identifying properties move back to `key` and the node identifiers to `from_node` and
+/// `to_node` target mappings. An error when a mapping identifies by columns, which 1.2.0 can't
+/// express.
+fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
+    for (base, mapping) in mappings_mut(value) {
+        let relationship = match mapping.get("type").and_then(serde_json::Value::as_str) {
+            Some("NODE") => false,
+            Some("RELATIONSHIP") => true,
+            _ => continue,
+        };
+        let columns = mapping.remove("identifying_columns");
+        if columns
+            .as_ref()
+            .and_then(serde_json::Value::as_array)
+            .is_some_and(|columns| !columns.is_empty())
+        {
+            return Err(Error::Unsupported(format!(
+                "Mapping {base} identifies by columns, which 1.2.0 doesn't support"
+            )));
+        }
+        mapping.remove("key");
+        if let Some(properties) = mapping.remove("identifying_properties") {
+            if properties
+                .as_array()
+                .is_some_and(|properties| !properties.is_empty())
+            {
+                mapping.insert("key".to_owned(), properties);
+            }
+        }
+        if relationship {
+            downgrade_identifiers(mapping, "from_node", &base)?;
+            downgrade_identifiers(mapping, "to_node", &base)?;
+        }
+    }
+    Ok(())
+}
+
+/// Moves the node identifiers of one end of a relationship mapping to a target mapping with one
+/// property per identifier.
+fn downgrade_identifiers(
+    mapping: &mut serde_json::Map<String, serde_json::Value>,
+    target: &str,
+    base: &str,
+) -> Result<(), Error> {
+    let identifiers = mapping.remove(&format!("{target}_identifier"));
+    let mut properties = serde_json::Map::new();
+    for identifier in identifiers
+        .as_ref()
+        .and_then(serde_json::Value::as_array)
+        .into_iter()
+        .flatten()
+    {
+        let property = identifier
+            .get("node_property")
+            .and_then(serde_json::Value::as_str);
+        let column = identifier.get("relationship_column").cloned();
+        let (Some(property), Some(column), None) =
+            (property, column, identifier.get("node_column"))
+        else {
+            return Err(Error::Unsupported(format!(
+                "Mapping {base} {target}_identifier identifies by a node column, which 1.2.0 doesn't support"
+            )));
+        };
+        properties.insert(property.to_owned(), serde_json::json!({ "column": column }));
+    }
+    let end = if properties.is_empty() {
+        serde_json::json!({})
+    } else {
+        serde_json::json!({ "properties": properties })
+    };
+    mapping.insert(target.to_owned(), end);
+    Ok(())
 }
 
 /// What went wrong decoding or encoding a document.

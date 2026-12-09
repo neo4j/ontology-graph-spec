@@ -74,6 +74,7 @@ To release a new spec version, bump all of these in the same PR:
 - `ModelVersionGraphSpecLatest` in `go/migration/migration.go`
 - a migration from the previous spec version, registered in `defaultConfig` in `GraphSpec.kt`.
   If the format did not change, register `GraphSpecNoOpMigration(from, to)`, which only bumps the version.
+  Register the reverse migration (the new version back to the previous one) as well, in every library.
   Migrations from `Version.LATEST` to the Aura Data Importer formats must keep working.
 
 This keeps every library release in step with the latest spec.

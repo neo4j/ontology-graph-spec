@@ -532,3 +532,53 @@ fn target_mapping_property_without_a_column_fails_to_migrate() {
         );
     }
 }
+
+fn reverse_document(mappings: &str) -> String {
+    format!(
+        r#"{{"schema":"https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json","version":"1","id":"test","nodes":{{"a":{{"properties":{{"id":{{"type":"STRING"}}}}}}}},"relationships":{{"r":{{"type":"R","from":{{"node":"a"}},"to":{{"node":"a"}}}}}},"extensions":{{"data_source_mappings":{{"load":[{mappings}]}}}}}}"#
+    )
+}
+
+const IDENTIFIED: &str = r#"{"type":"NODE","node":"a","table":"t","properties":{"id":{"column":"id"}},"identifying_properties":["id"]},{"type":"RELATIONSHIP","relationship":"r","table":"rt","from_node_identifier":[{"node_property":"id","relationship_column":"from_id"}],"to_node_identifier":[{"node_property":"id","relationship_column":"to_id"}]}"#;
+
+#[test]
+fn identifiers_move_back_to_key_and_target_mappings() {
+    let model = GraphSpec::decode(&reverse_document(IDENTIFIED)).unwrap();
+    let encoded = GraphSpec::Json.encode_to_version(&model, "1.2.0").unwrap();
+    assert!(encoded.contains("/1.2.0/schema.json"), "{encoded}");
+    assert!(encoded.contains("\"key\""), "{encoded}");
+    assert!(encoded.contains("\"from_node\""), "{encoded}");
+    assert!(encoded.contains("\"to_node\""), "{encoded}");
+    assert!(!encoded.contains("identifying_properties"), "{encoded}");
+    assert!(!encoded.contains("from_node_identifier"), "{encoded}");
+    // A 1.2.0 document reads back as the same model.
+    assert_eq!(GraphSpec::decode(&encoded).unwrap(), model);
+    let yaml = GraphSpec::Yaml.encode_to_version(&model, "1.2.0").unwrap();
+    assert_eq!(GraphSpec::decode(&yaml).unwrap(), model);
+}
+
+#[test]
+fn encodes_to_older_and_latest_versions() {
+    let model = GraphSpec::decode(&reverse_document(IDENTIFIED)).unwrap();
+    let old = GraphSpec::Json.encode_to_version(&model, "1.0.0").unwrap();
+    assert!(old.contains("/1.0.0/schema.json"), "{old}");
+    assert_eq!(
+        GraphSpec::Json.encode_to_version(&model, "2.0.0").unwrap(),
+        GraphSpec::Json.encode(&model).unwrap()
+    );
+    assert!(GraphSpec::Json.encode_to_version(&model, "1.3.0").is_err());
+}
+
+#[test]
+fn mappings_unsupported_by_1_2_0_cant_be_migrated() {
+    for mapping in [
+        r#"{"type":"NODE","node":"a","table":"t","properties":{},"identifying_columns":["id"]}"#,
+        r#"{"type":"RELATIONSHIP","relationship":"r","table":"rt","from_node_identifier":[{"node_column":"id","relationship_column":"from_id"}]}"#,
+    ] {
+        let model = GraphSpec::decode(&reverse_document(mapping)).unwrap();
+        assert!(
+            GraphSpec::Json.encode_to_version(&model, "1.2.0").is_err(),
+            "{mapping}"
+        );
+    }
+}
