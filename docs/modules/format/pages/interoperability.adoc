@@ -140,8 +140,12 @@ xref:format:reference/constraints-and-indexes.adoc[constraint types] are only `E
 | SHACL-SPARQL constraints | No SPARQL machinery. Raw text at best in xref:format:reference/extensions.adoc[custom
 data]. | excluded
 
-| SHACL-AF rules/functions | No field on the model, deliberately: rules and functions imply inference, which the
-format does not do. | excluded
+| SHACL-AF rules | No field on the model, deliberately: rules imply inference, which the format does not do. | excluded
+
+| SHACL-AF functions (`sh:SPARQLFunction`) | A named, parameterised query is a
+xref:format:reference/extensions.adoc#_tools[tool], written in Cypher rather than SPARQL, with typed parameters. Tools
+are actions for consumers to run, not functions that constraints can call, and are never executed by the format or its
+libraries. | different mechanism
 |===
 
 == Enforcement
@@ -163,7 +167,8 @@ Descriptive, not enforced:
 and `max_count`.
 * xref:format:reference/properties.adoc[one_of] and `pattern` on a property.
 * `name`, `description`, `aliases`, `reference` and `dimension`.
-* `extensions`, and the custom data in them.
+* `extensions`, and the custom data in them. xref:format:reference/extensions.adoc#_tools[Tools] are definitions:
+neither the database nor the libraries run them.
 
 == Gaps and caveats
 
