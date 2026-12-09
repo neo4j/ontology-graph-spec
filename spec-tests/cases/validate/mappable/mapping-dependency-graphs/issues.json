@@ -25,6 +25,51 @@
         "details": {}
     },
     {
+        "code": "missing_node_mapping_table",
+        "path": "/extensions/data_source_mappings/a~1b~0c/1/table",
+        "details": {}
+    },
+    {
+        "code": "missing_node_mapping_table",
+        "path": "/extensions/data_source_mappings/load/4/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/a~1b~0c/0/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/a~1b~0c/2/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/0/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/1/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/2/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/3/table",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_table",
+        "path": "/extensions/data_source_mappings/load/5/table",
+        "details": {}
+    },
+    {
         "code": "missing_relationship_source_mapping",
         "path": "/extensions/data_source_mappings/load/5/from_node_identifier",
         "details": {}

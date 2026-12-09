@@ -1,0 +1,74 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+  "version": "1",
+  "id": "mapping-references",
+  "description": "Mappings that refer to nodes, relationships, tables and properties that don't exist.",
+  "nodes": {
+    "person": {
+      "properties": {
+        "id": { "type": "STRING" }
+      }
+    },
+    "company": {
+      "properties": {
+        "id": { "type": "STRING" }
+      }
+    }
+  },
+  "relationships": {
+    "worksFor": {
+      "type": "WORKS_FOR",
+      "from": { "node": "person" },
+      "to": { "node": "company" }
+    }
+  },
+  "extensions": {
+    "data_source_tables": {
+      "people": {
+        "source": "local",
+        "columns": [{ "name": "id" }]
+      }
+    },
+    "data_source_mappings": {
+      "load": [
+        {
+          "type": "NODE",
+          "node": "missingNode",
+          "table": "people",
+          "properties": { "id": { "column": "id" } }
+        },
+        {
+          "type": "NODE",
+          "node": "person",
+          "table": "missingTable",
+          "properties": {
+            "id": { "column": "id" },
+            "unknown": { "column": "x" }
+          }
+        },
+        {
+          "type": "RELATIONSHIP",
+          "relationship": "missingRelationship",
+          "table": "people"
+        },
+        {
+          "type": "RELATIONSHIP",
+          "relationship": "worksFor",
+          "table": "missingTable",
+          "from_node_identifier": [
+            { "node_property": "id", "relationship_column": "id" }
+          ],
+          "to_node_identifier": [
+            { "node_property": "bogus", "relationship_column": "id" }
+          ],
+          "properties": { "unknown": { "column": "x" } }
+        },
+        {
+          "type": "QUERY",
+          "table": "missingTable",
+          "query": "RETURN 1"
+        }
+      ]
+    }
+  }
+}

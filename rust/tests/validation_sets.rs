@@ -307,7 +307,8 @@ fn mappable() {
     // issues come first, then the dependency issues in mapping order.
     assert_eq!(
         validate(
-            "{\"extensions\":{\"data_source_mappings\":{\"load\":[
+            "{\"extensions\":{\"data_source_tables\":{\"t\":{\"source\":\"local\",\"columns\":[{\"name\":\"id\"}]}},
+              \"data_source_mappings\":{\"load\":[
                 {\"type\":\"QUERY\",\"table\":\"t\",\"query\":\"select 1\",\"id\":\"dup\",\"depends_on\":\"gone\"},
                 {\"type\":\"QUERY\",\"table\":\"t\",\"query\":\"select 2\",\"id\":\"dup\"},
                 {\"type\":\"QUERY\",\"table\":\"t\",\"query\":\"select 3\",\"id\":\"self\",\"depends_on\":\"self\"},
@@ -325,7 +326,8 @@ fn mappable() {
 
     assert_eq!(
         validate(
-            "{\"extensions\":{\"data_source_mappings\":{\"load\":[
+            "{\"extensions\":{\"data_source_tables\":{\"t\":{\"source\":\"local\",\"columns\":[{\"name\":\"id\"}]}},
+              \"data_source_mappings\":{\"load\":[
                 {\"type\":\"QUERY\",\"table\":\"t\",\"query\":\"select 1\",\"id\":\"a\",\"depends_on\":\"b\"},
                 {\"type\":\"QUERY\",\"table\":\"t\",\"query\":\"select 2\",\"id\":\"b\",\"depends_on\":\"a\"}]}}}",
             &ValidationSet::mappable()
@@ -595,9 +597,15 @@ fn mapping_columns() {
     assert_eq!(issues[1].details, details("rels", "z"));
     assert_eq!(issues[2].details, details("nodes", "y"));
 
-    // Tables which aren't declared are skipped.
+    // Tables which aren't declared are skipped by the column check, but reported as missing.
     let undeclared = r#"{ "type": "NODE", "node": "a", "table": "other", "properties": {}, "identifying_columns": ["q"] }"#;
-    assert_eq!(run_validators(&mapping_model(undeclared), &mappable), []);
+    assert_eq!(
+        codes_and_paths(&run_validators(&mapping_model(undeclared), &mappable)),
+        [(
+            "missing_node_mapping_table".to_owned(),
+            "/extensions/data_source_mappings/load/0/table".to_owned()
+        )]
+    );
 }
 
 #[test]
