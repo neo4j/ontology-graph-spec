@@ -638,7 +638,7 @@ final class ModelCodec {
             if (fields == null) throw new IllegalArgumentException("Expected an object but found null");
             GraphModel.Builder builder =
                     GraphModel.builder(fields.requiredString("version"), fields.requiredString("id"));
-            fields.string("schema", builder::schema);
+            builder.schema(fields.requiredString("schema"));
             fields.string("name", builder::name);
             fields.string("description", builder::description);
             fields.map("nodes", this::node, builder::nodes);
