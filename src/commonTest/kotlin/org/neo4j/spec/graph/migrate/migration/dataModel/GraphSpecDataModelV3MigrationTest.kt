@@ -739,9 +739,9 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING")),
+                    "properties" to schemaMapOf("name" to schemaMapOf("type" to "STRING")),
                     "constraints" to schemaMapOf(
-                        "uniq" to schemaMapOf("type" to "UNIQUE", "properties" to listOf("p1"))
+                        "uniq" to schemaMapOf("type" to "UNIQUE", "properties" to listOf("name"))
                     )
                 )
             ),
@@ -750,9 +750,9 @@ class GraphSpecDataModelV3MigrationTest {
                     "type" to "KNOWS",
                     "from" to schemaMapOf("node" to "n1"),
                     "to" to schemaMapOf("node" to "n1"),
-                    "properties" to schemaMapOf("rp1" to schemaMapOf("name" to "since", "type" to "INTEGER")),
+                    "properties" to schemaMapOf("since" to schemaMapOf("type" to "INTEGER")),
                     "constraints" to schemaMapOf(
-                        "rel_uniq" to schemaMapOf("type" to "UNIQUE", "properties" to listOf("rp1"))
+                        "rel_uniq" to schemaMapOf("type" to "UNIQUE", "properties" to listOf("since"))
                     )
                 )
             )
@@ -771,10 +771,10 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING")),
+                    "properties" to schemaMapOf("name" to schemaMapOf("type" to "STRING")),
                     "extensions" to schemaMapOf(
                         "indexes" to schemaMapOf(
-                            "idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("p1"))
+                            "idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("name"))
                         )
                     )
                 )
@@ -784,10 +784,10 @@ class GraphSpecDataModelV3MigrationTest {
                     "type" to "KNOWS",
                     "from" to schemaMapOf("node" to "n1"),
                     "to" to schemaMapOf("node" to "n1"),
-                    "properties" to schemaMapOf("rp1" to schemaMapOf("name" to "since", "type" to "INTEGER")),
+                    "properties" to schemaMapOf("since" to schemaMapOf("type" to "INTEGER")),
                     "extensions" to schemaMapOf(
                         "indexes" to schemaMapOf(
-                            "rel_idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("rp1"))
+                            "rel_idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("since"))
                         )
                     )
                 )
@@ -832,13 +832,13 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING")),
+                    "properties" to schemaMapOf("name" to schemaMapOf("type" to "STRING")),
                     "constraints" to schemaMapOf(
-                        "uniq" to schemaMapOf("type" to "KEY", "properties" to listOf("p1"), "name" to "   ")
+                        "uniq" to schemaMapOf("type" to "KEY", "properties" to listOf("name"), "name" to "   ")
                     ),
                     "extensions" to schemaMapOf(
                         "indexes" to schemaMapOf(
-                            "idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("p1"), "name" to "")
+                            "idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("name"), "name" to "")
                         )
                     )
                 )
@@ -876,8 +876,14 @@ class GraphSpecDataModelV3MigrationTest {
                 label.string("token") to label.listOfMaps("properties").map { it.string("\$id") }
             }
 
-            assertEquals(listOf("documentNumber", "vendorDescription"), propertyIds["VendorDocument"])
-            assertEquals(listOf("documentNumber", "documentTitle"), propertyIds["Document"])
+            assertEquals(
+                listOf("nodeLabel:VendorDocument/documentNumber", "vendorDescription"),
+                propertyIds["VendorDocument"]
+            )
+            assertEquals(
+                listOf("nodeLabel:Document/documentNumber", "documentTitle"),
+                propertyIds["Document"]
+            )
         }
     }
 

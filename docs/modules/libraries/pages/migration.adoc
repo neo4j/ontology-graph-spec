@@ -65,7 +65,8 @@ drops each property's `name`. When `name` is set and differs from the property i
 nowhere to keep both. Writing a model as 1.2.0 or earlier writes each property's id as its `name`.
 
 The data model's property `$id` is not carried through the graph spec: the graph spec key is the data model `token`.
-Converting a data model to the graph spec and back therefore regenerates the property `$id`s from their tokens.
+Converting a data model to the graph spec and back therefore regenerates the property `$id`s. A key shared by more
+than one label or relationship type gets an owner-scoped `$id`, so the references stay unambiguous.
 
 == Fields carried to and from the data model
 
