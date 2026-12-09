@@ -50,9 +50,14 @@ abstract class TypeScriptModifierTask : DefaultTask() {
         unions.create("MappingMode", "MappingModeJs")
         types.replace("NodeMappingJs", "mode", "string", "MappingModeJs")
 
+        // ToolType
+        unions.create("ToolType", "ToolTypeJs")
+        types.replace("ToolJs", "type", "string", "ToolTypeJs")
+
         // Neo4jType
         unions.create("Neo4jType", "Neo4jTypeJs")
         types.replace("PropertyJs", "type", "string", "Neo4jTypeJs")
+        types.replace("ToolParameterJs", "type", "string", "Neo4jTypeJs")
         types.replace("TableColumnJs", "suggested", "string", "Neo4jTypeJs")
         types.replace("TableColumnJs", "supported", "Array<string>", "array<Neo4jTypeJs>")
         unions.rename("Neo4jTypeJs") { name ->
