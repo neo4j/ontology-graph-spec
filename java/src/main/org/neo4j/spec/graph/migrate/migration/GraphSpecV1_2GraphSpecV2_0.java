@@ -35,9 +35,9 @@ import org.neo4j.spec.graph.model.Version;
  * deprecated {@code from_node} and {@code to_node} of relationship mappings to {@code from_node_identifier} and
  * {@code to_node_identifier}, one identifier per property. The {@code label} of a target mapping is dropped.
  */
-public final class GraphSpecV1_2GraphSpecV1_3 extends Migration {
-    public GraphSpecV1_2GraphSpecV1_3() {
-        super(Type.GRAPH_SPEC, Version.V1_2, Type.GRAPH_SPEC, Version.V1_3);
+public final class GraphSpecV1_2GraphSpecV2_0 extends Migration {
+    public GraphSpecV1_2GraphSpecV2_0() {
+        super(Type.GRAPH_SPEC, Version.V1_2, Type.GRAPH_SPEC, Version.V2_0);
     }
 
     @Override

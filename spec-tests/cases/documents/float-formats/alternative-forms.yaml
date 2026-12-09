@@ -1,7 +1,7 @@
 # The same model as model.json with every number written another way: whole numbers without a decimal point,
 # exponents in lower and upper case, negative numbers and exponents in block and flow lists. Numbers of 10 million or
 # more and below 0.001 are left out as libraries write them differently (see the libraries docs).
-schema: "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: float-formats
 name: Float formats

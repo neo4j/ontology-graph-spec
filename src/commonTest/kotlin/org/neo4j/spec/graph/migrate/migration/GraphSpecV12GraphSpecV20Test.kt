@@ -24,7 +24,7 @@ import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
 
-class GraphSpecV12GraphSpecV13Test {
+class GraphSpecV12GraphSpecV20Test {
 
     private val input = """
         {

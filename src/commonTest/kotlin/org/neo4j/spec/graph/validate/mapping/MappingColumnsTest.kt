@@ -27,7 +27,7 @@ class MappingColumnsTest {
         val model = GraphSpec.Json.decodeFromString(
             """
             {
-              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+              "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
               "version": "1",
               "id": "t",
               "nodes": { "a": {} },

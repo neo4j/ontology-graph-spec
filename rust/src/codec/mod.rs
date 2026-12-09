@@ -229,7 +229,7 @@ fn migrated_model(mut value: serde_json::Value) -> Result<GraphModel, MigrateErr
 /// a deprecated target mapping property has no `column` to move.
 fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), serde_json::Error> {
     if version == V1 || version == V1_1 || version == V1_2 {
-        // 1.2.0 -> 1.3.0: the deprecated mapping `key` moves to `identifying_properties`.
+        // 1.2.0 -> 2.0.0: the deprecated mapping `key` moves to `identifying_properties`.
         for (base, mapping) in mappings_mut(value) {
             migrate_mapping_key(mapping);
             migrate_target_mapping(mapping, "from_node", "from_node_identifier", &base)?;

@@ -1,5 +1,5 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
   "version": "1",
   "id": "tables",
   "description": "Missing and duplicate column names and missing column types.",

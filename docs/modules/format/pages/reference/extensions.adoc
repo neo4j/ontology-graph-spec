@@ -151,8 +151,7 @@ the first, because relationship mappings match nodes by those values whichever t
 
 Documents written in 1.2.0 or earlier are migrated: a mapping's `key` moves to `identifying_properties`, and a
 relationship mapping's `from_node` and `to_node` become `from_node_identifier` and `to_node_identifier`, one
-`node_property` entry per mapped property. The target mapping's `label` was never used and is dropped. These fields are
-removed in 2.0.0, so a 1.3.0 document which still sets them loses them when read.
+`node_property` entry per mapped property. The target mapping's `label` was never used and is dropped.
 
 One of <<_node_mapping,node mapping>>, <<_query_mapping,query mapping>>, <<_relationship_mapping,relationship mapping>>,
 chosen by its `type`.

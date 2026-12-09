@@ -528,7 +528,7 @@ fn all_covers_every_set() {
 fn mapping_model(mappings: &str) -> GraphModel {
     raw_model(&format!(
         r#"{{
-          "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
           "version": "1",
           "id": "t",
           "nodes": {{ "a": {{ "properties": {{ "id": {{ "type": "STRING" }} }} }} }},
@@ -768,7 +768,7 @@ fn mapping_node_identifier() {
 fn node_mapping_key_column_type() {
     let model = raw_model(
         r#"{
-          "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
           "version": "1", "id": "t",
           "nodes": { "a": {} },
           "extensions": {

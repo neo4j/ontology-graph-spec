@@ -29,7 +29,7 @@ class MappingConversionTest {
     private static GraphModel model(String mappings) {
         return GraphSpec.json().decodeFromString("""
                 {
-                  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+                  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
                   "version": "1",
                   "id": "t",
                   "nodes": { "a": { "properties": { "id": { "type": "STRING" }, "name": { "type": "STRING" } } } },

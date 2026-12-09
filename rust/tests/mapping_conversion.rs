@@ -6,7 +6,7 @@ use ontology_graph_spec::{GraphModel, GraphSpec, MappingIdentification};
 fn model(mappings: &str) -> GraphModel {
     GraphSpec::decode(&format!(
         r#"{{
-          "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
           "version": "1",
           "id": "t",
           "nodes": {{ "a": {{ "properties": {{ "id": {{ "type": "STRING" }}, "name": {{ "type": "STRING" }} }} }} }},

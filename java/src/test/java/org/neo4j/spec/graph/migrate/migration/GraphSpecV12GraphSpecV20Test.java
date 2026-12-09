@@ -27,7 +27,7 @@ import org.neo4j.spec.graph.model.extension.mapping.IdentifierMapping;
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping;
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping;
 
-class GraphSpecV12GraphSpecV13Test {
+class GraphSpecV12GraphSpecV20Test {
     private static final String INPUT = """
             {
               "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",

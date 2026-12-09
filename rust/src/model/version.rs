@@ -18,7 +18,7 @@
 //! Released versions of the format and the schema urls that identify them.
 
 /// Every released graph spec version, oldest first, ending with [LATEST].
-pub const GRAPH_SPEC_VERSIONS: [&str; 5] = [V1, V1_1, V1_2, V1_3, LATEST];
+pub const GRAPH_SPEC_VERSIONS: [&str; 4] = [V1, V1_1, V1_2, LATEST];
 
 /// Graph spec version 1.0.0.
 pub const V1: &str = "1.0.0";
@@ -28,9 +28,6 @@ pub const V1_1: &str = "1.1.0";
 
 /// Graph spec version 1.2.0.
 pub const V1_2: &str = "1.2.0";
-
-/// Graph spec version 1.3.0.
-pub const V1_3: &str = "1.3.0";
 
 /// Graph spec version 2.0.0.
 pub const V2_0: &str = "2.0.0";

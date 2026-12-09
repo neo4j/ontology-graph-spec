@@ -422,7 +422,7 @@ fn strings(values: &[&str]) -> Vec<String> {
 }
 
 #[test]
-fn mapping_key_migrates_to_identifying_properties_before_1_3_0() {
+fn mapping_key_migrates_to_identifying_properties_before_2_0_0() {
     for version in ["1.0.0", "1.1.0", "1.2.0", "1.2.5"] {
         let json = MAPPED.replace("%V%", version);
         let expected = vec![
@@ -472,7 +472,7 @@ fn relationship_mappings(
 }
 
 #[test]
-fn target_mappings_migrate_to_identifiers_before_1_3_0() {
+fn target_mappings_migrate_to_identifiers_before_2_0_0() {
     use ontology_graph_spec::model::mapping::IdentifierMapping;
     let property = |p: &str, c: &str| IdentifierMapping {
         node_property: Some(p.to_owned()),
