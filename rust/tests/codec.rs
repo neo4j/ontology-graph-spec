@@ -55,7 +55,7 @@ fn the_model_encodes_as_a_json_value_of_its_document() {
     assert_eq!(
         value,
         serde_json::json!({
-            "schema": "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json",
+            "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
             "version": "1",
             "id": "t",
             "nodes": {"person": {"labels": {"identifier": "Person"}, "properties": {"name": {"type": "STRING"}}}}
@@ -78,7 +78,7 @@ fn compact_json_is_the_pretty_json_without_the_layout() {
     assert!(!compact.contains('\n'));
     assert_eq!(
         compact,
-        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
+        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
     );
 }
 
@@ -439,7 +439,7 @@ fn mapping_key_migrates_to_identifying_properties_before_1_3_0() {
         let model = GraphSpec::decode(&json).unwrap();
         assert_eq!(
             model.schema,
-            "https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"
+            "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
         );
         // YAML documents are migrated the same way.
         let yaml = GraphSpec::Yaml.encode(&model).unwrap();

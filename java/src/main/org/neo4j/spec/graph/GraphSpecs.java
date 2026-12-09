@@ -31,6 +31,7 @@ public final class GraphSpecs {
         builder.migrate(new GraphSpecNoOpMigration(Version.V1, Version.V1_1));
         builder.migrate(new GraphSpecNoOpMigration(Version.V1_1, Version.V1_2));
         builder.migrate(new GraphSpecV1_2GraphSpecV1_3());
+        builder.migrate(new GraphSpecNoOpMigration(Version.V1_3, Version.V2_0));
         return builder.build();
     }
 

@@ -118,6 +118,7 @@ fun defaultConfig(format: Format): GraphSpecConfig {
     builder.migrate(GraphSpecNoOpMigration(Version.V1, Version.V1_1))
     builder.migrate(GraphSpecNoOpMigration(Version.V1_1, Version.V1_2))
     builder.migrate(GraphSpecV12GraphSpecV13())
+    builder.migrate(GraphSpecNoOpMigration(Version.V1_3, Version.V2_0))
     return builder.build()
 }
 

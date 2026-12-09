@@ -43,7 +43,8 @@ object Version {
     const val V1_1 = "1.1.0"
     const val V1_2 = "1.2.0"
     const val V1_3 = "1.3.0"
-    const val LATEST = V1_3
+    const val V2_0 = "2.0.0"
+    const val LATEST = V2_0
 
     /**
      * Every released graph spec version, oldest first, ending with [LATEST].
@@ -59,7 +60,7 @@ object Version {
      *    - `docs/modules/libraries/pages/migration.adoc`
      */
     @JvmStatic
-    val GRAPH_SPEC_VERSIONS = listOf(V1, V1_1, V1_2, LATEST)
+    val GRAPH_SPEC_VERSIONS = listOf(V1, V1_1, V1_2, V1_3, LATEST)
 
     /*
         Schema urls, the spec version is always the path segment before schema.json.

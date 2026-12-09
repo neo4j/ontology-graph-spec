@@ -35,7 +35,7 @@ import kotlin.collections.iterator
 class GraphSpecDataModelV3Migration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V1_3,
+        from = Version.V2_0,
         toType = Type.DATA_MODEL,
         to = Version.DATA_MODEL_V3_0
     ) {

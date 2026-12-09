@@ -63,11 +63,11 @@ fn schema_url() {
     // and documents from older released versions are read at the latest one, their schema
     // re-stamped.
     for (schema, expected) in [
-        ("https://neo4j.com/docs/ontology-graph-spec/1.3.0/", None),
-        ("https://neo4j.com/docs/ontology-graph-spec/1.3.0", None),
+        ("https://neo4j.com/docs/ontology-graph-spec/2.0.0/", None),
+        ("https://neo4j.com/docs/ontology-graph-spec/2.0.0", None),
         (
             "https://neo4j.com/docs/ontology-graph-spec/1.0.0/schema.json",
-            Some("https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json"),
+            Some("https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"),
         ),
     ] {
         let json = format!("{{\"schema\":\"{schema}\",\"version\":\"1\",\"id\":\"t\"}}");
@@ -80,7 +80,7 @@ fn schema_url() {
     }
 
     // Surrounding whitespace is an issue, though the version still parses.
-    let schema = " https://neo4j.com/docs/ontology-graph-spec/1.3.0/schema.json ";
+    let schema = " https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json ";
     let json = format!("{{\"schema\":\"{schema}\",\"version\":\"1\",\"id\":\"t\"}}");
     let model = raw_model(&json);
     let issues = model.validate(&ValidationSet::core());
