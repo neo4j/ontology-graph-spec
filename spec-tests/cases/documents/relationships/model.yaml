@@ -25,7 +25,7 @@ relationships:
       role: { type: "STRING", description: "The character played.", aliases: ["character"], reference: "https://schema.org/roleName" }
       billing: { type: "STRING", one_of: ["LEAD", "SUPPORTING", "CAMEO"] }
       creditCode: { type: "STRING", pattern: "^[A-Z]{2}-[0-9]{4}$" }
-      screenTime: { type: "DURATION", name: "screen_time" }
+      screenTime: { type: "DURATION" }
     extensions:
       custom:
         source: "credits-feed"

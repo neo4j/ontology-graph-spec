@@ -7,6 +7,8 @@ nodes:
     labels:
       identifier: "Person:Human"
     properties:
+      "":
+        type: "STRING"
       id: { type: "STRING" }
     aliases:
       - "Human"

@@ -41,7 +41,7 @@
     },
     {
         "code": "name_too_long",
-        "path": "/nodes/person/properties/emoji_name_over_limit/name",
+        "path": "/nodes/person/properties/this name (257 code points, 1 per emoji) is over the limit (256) 😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀😀",
         "details": {
             "length": "257",
             "max": "256"
@@ -57,7 +57,7 @@
     },
     {
         "code": "name_too_long",
-        "path": "/relationships/knows/properties/since/name",
+        "path": "/relationships/knows/properties/this name (257 chars) is over the limit (256 chars) sssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssssss",
         "details": {
             "length": "257",
             "max": "256"

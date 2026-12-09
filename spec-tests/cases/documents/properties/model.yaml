@@ -9,7 +9,7 @@ nodes:
       identifier: "Thing"
     properties:
       untyped: {}
-      described: { type: "STRING", extensions: { custom: { sensitivity: "public" } }, name: "described_value", description: "A property with every descriptive field set.", aliases: ["label", "caption"], reference: "https://schema.org/name", pattern: "^[A-Z][a-z]+$" }
+      described: { type: "STRING", extensions: { custom: { sensitivity: "public" } }, description: "A property with every descriptive field set.", aliases: ["label", "caption"], reference: "https://schema.org/name", pattern: "^[A-Z][a-z]+$" }
       status: { type: "STRING", one_of: ["ACTIVE", "SUSPENDED", "CLOSED"] }
       priority: { type: "INTEGER", one_of: ["1", "2", "3"] }
   types:

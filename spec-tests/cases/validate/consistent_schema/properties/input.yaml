@@ -1,21 +1,21 @@
 schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
 version: "1"
 id: "properties"
-description: "Missing, whitespace-only and duplicate property names, including a name shared by three properties."
+description: "Blank property ids on nodes and relationships."
 nodes:
   person:
     properties:
+      "":
+        type: "STRING"
+      "  ": { type: "STRING" }
       id: { type: "STRING" }
-      name: { type: "STRING", name: "name" }
-      fullName: { type: "STRING", name: "name" }
-      nickName: { type: "STRING", name: "name" }
-      blank: { type: "STRING", name: "  " }
 relationships:
   knows:
     type: "KNOWS"
     from: {}
     to: {}
     properties:
-      note: { type: "STRING" }
-      since: { type: "DATE", name: "since" }
-      from: { type: "DATE", name: "since" }
+      "":
+        type: "STRING"
+      "  ": { type: "STRING" }
+      since: { type: "DATE" }

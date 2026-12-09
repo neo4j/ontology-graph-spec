@@ -62,8 +62,7 @@
                     "pattern": "^[A-Z]{2}-[0-9]{4}$"
                 },
                 "screenTime": {
-                    "type": "DURATION",
-                    "name": "screen_time"
+                    "type": "DURATION"
                 }
             },
             "extensions": {

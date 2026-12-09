@@ -15,7 +15,6 @@ nodes:
         must_exist: true
       emailAddress:
         type: STRING
-        name: email_addr
         unique: true
       age:
         type: INTEGER

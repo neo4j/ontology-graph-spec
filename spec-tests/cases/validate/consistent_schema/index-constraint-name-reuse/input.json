@@ -1,179 +1,174 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
-  "version": "1",
-  "id": "index-constraint-name-reuse",
-  "description": "Index and constraint names reused across indexes, constraints, nodes and relationships. Blank names and names used once are not reported.",
-  "nodes": {
-    "person": {
-      "properties": {
-        "name": {
-          "type": "STRING",
-          "name": "name"
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+    "version": "1",
+    "id": "index-constraint-name-reuse",
+    "description": "Index and constraint names reused across indexes, constraints, nodes and relationships. Blank names and names used once are not reported.",
+    "nodes": {
+        "person": {
+            "properties": {
+                "name": {
+                    "type": "STRING"
+                },
+                "email": {
+                    "type": "STRING"
+                }
+            },
+            "constraints": {
+                "name_unique": {
+                    "type": "UNIQUE",
+                    "properties": [
+                        "name"
+                    ],
+                    "name": "shared_constraint"
+                },
+                "email_unique": {
+                    "type": "UNIQUE",
+                    "properties": [
+                        "email"
+                    ],
+                    "name": "shared_constraint"
+                },
+                "name_exists": {
+                    "type": "EXISTS",
+                    "properties": [
+                        "name"
+                    ],
+                    "name": "  "
+                },
+                "email_exists": {
+                    "type": "EXISTS",
+                    "properties": [
+                        "email"
+                    ],
+                    "name": "  "
+                }
+            },
+            "extensions": {
+                "indexes": {
+                    "name_range": {
+                        "type": "RANGE",
+                        "labels": [
+                            "Person"
+                        ],
+                        "properties": [
+                            "name"
+                        ],
+                        "name": "shared_index"
+                    },
+                    "email_range": {
+                        "type": "RANGE",
+                        "labels": [
+                            "Person"
+                        ],
+                        "properties": [
+                            "email"
+                        ],
+                        "name": "shared_index"
+                    },
+                    "name_text": {
+                        "type": "TEXT",
+                        "labels": [
+                            "Person"
+                        ],
+                        "properties": [
+                            "name"
+                        ],
+                        "name": "shared_with_relationship"
+                    }
+                }
+            }
         },
-        "email": {
-          "type": "STRING",
-          "name": "email"
+        "company": {
+            "properties": {
+                "name": {
+                    "type": "STRING"
+                }
+            },
+            "constraints": {
+                "name_unique": {
+                    "type": "UNIQUE",
+                    "properties": [
+                        "name"
+                    ],
+                    "name": "shared_constraint"
+                }
+            },
+            "extensions": {
+                "indexes": {
+                    "name_range": {
+                        "type": "RANGE",
+                        "labels": [
+                            "Company"
+                        ],
+                        "properties": [
+                            "name"
+                        ],
+                        "name": "shared_index"
+                    }
+                }
+            }
         }
-      },
-      "constraints": {
-        "name_unique": {
-          "type": "UNIQUE",
-          "properties": [
-            "name"
-          ],
-          "name": "shared_constraint"
-        },
-        "email_unique": {
-          "type": "UNIQUE",
-          "properties": [
-            "email"
-          ],
-          "name": "shared_constraint"
-        },
-        "name_exists": {
-          "type": "EXISTS",
-          "properties": [
-            "name"
-          ],
-          "name": "  "
-        },
-        "email_exists": {
-          "type": "EXISTS",
-          "properties": [
-            "email"
-          ],
-          "name": "  "
-        }
-      },
-      "extensions": {
-        "indexes": {
-          "name_range": {
-            "type": "RANGE",
-            "labels": [
-              "Person"
-            ],
-            "properties": [
-              "name"
-            ],
-            "name": "shared_index"
-          },
-          "email_range": {
-            "type": "RANGE",
-            "labels": [
-              "Person"
-            ],
-            "properties": [
-              "email"
-            ],
-            "name": "shared_index"
-          },
-          "name_text": {
-            "type": "TEXT",
-            "labels": [
-              "Person"
-            ],
-            "properties": [
-              "name"
-            ],
-            "name": "shared_with_relationship"
-          }
-        }
-      }
     },
-    "company": {
-      "properties": {
-        "name": {
-          "type": "STRING",
-          "name": "name"
+    "relationships": {
+        "knows": {
+            "type": "KNOWS",
+            "from": {},
+            "to": {},
+            "properties": {
+                "since": {
+                    "type": "DATE"
+                }
+            },
+            "constraints": {
+                "since_unique": {
+                    "type": "UNIQUE",
+                    "properties": [
+                        "since"
+                    ],
+                    "name": "shared_with_relationship"
+                }
+            },
+            "extensions": {
+                "indexes": {
+                    "since_range": {
+                        "type": "RANGE",
+                        "properties": [
+                            "since"
+                        ],
+                        "name": "shared_between_relationships"
+                    }
+                }
+            }
+        },
+        "follows": {
+            "type": "FOLLOWS",
+            "from": {},
+            "to": {},
+            "properties": {
+                "since": {
+                    "type": "DATE"
+                }
+            },
+            "constraints": {
+                "since_unique": {
+                    "type": "UNIQUE",
+                    "properties": [
+                        "since"
+                    ],
+                    "name": "shared_between_relationships"
+                }
+            },
+            "extensions": {
+                "indexes": {
+                    "since_range": {
+                        "type": "RANGE",
+                        "properties": [
+                            "since"
+                        ],
+                        "name": "follows_since"
+                    }
+                }
+            }
         }
-      },
-      "constraints": {
-        "name_unique": {
-          "type": "UNIQUE",
-          "properties": [
-            "name"
-          ],
-          "name": "shared_constraint"
-        }
-      },
-      "extensions": {
-        "indexes": {
-          "name_range": {
-            "type": "RANGE",
-            "labels": [
-              "Company"
-            ],
-            "properties": [
-              "name"
-            ],
-            "name": "shared_index"
-          }
-        }
-      }
     }
-  },
-  "relationships": {
-    "knows": {
-      "type": "KNOWS",
-      "from": {},
-      "to": {},
-      "properties": {
-        "since": {
-          "type": "DATE",
-          "name": "since"
-        }
-      },
-      "constraints": {
-        "since_unique": {
-          "type": "UNIQUE",
-          "properties": [
-            "since"
-          ],
-          "name": "shared_with_relationship"
-        }
-      },
-      "extensions": {
-        "indexes": {
-          "since_range": {
-            "type": "RANGE",
-            "properties": [
-              "since"
-            ],
-            "name": "shared_between_relationships"
-          }
-        }
-      }
-    },
-    "follows": {
-      "type": "FOLLOWS",
-      "from": {},
-      "to": {},
-      "properties": {
-        "since": {
-          "type": "DATE",
-          "name": "since"
-        }
-      },
-      "constraints": {
-        "since_unique": {
-          "type": "UNIQUE",
-          "properties": [
-            "since"
-          ],
-          "name": "shared_between_relationships"
-        }
-      },
-      "extensions": {
-        "indexes": {
-          "since_range": {
-            "type": "RANGE",
-            "properties": [
-              "since"
-            ],
-            "name": "follows_since"
-          }
-        }
-      }
-    }
-  }
 }

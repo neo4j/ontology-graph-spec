@@ -1,190 +1,196 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
-  "version": "1",
-  "id": "mapping-identifiers",
-  "description": "Mappings identifying nodes and relationships by their mapped properties.",
-  "nodes": {
-    "account": {
-      "labels": {
-        "identifier": "Account"
-      },
-      "properties": {
-        "email": {
-          "type": "STRING"
-        },
-        "name": {
-          "type": "STRING"
-        },
-        "a_id": {
-          "type": "INTEGER"
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+    "version": "1",
+    "id": "mapping-identifiers",
+    "description": "Mappings identifying nodes and relationships by their mapped properties.",
+    "nodes": {
+        "account": {
+            "labels": {
+                "identifier": "Account"
+            },
+            "properties": {
+                "email": {
+                    "type": "STRING",
+                    "name": "email"
+                },
+                "name": {
+                    "type": "STRING",
+                    "name": "name"
+                },
+                "a_id": {
+                    "type": "INTEGER",
+                    "name": "a_id"
+                }
+            },
+            "constraints": {
+                "key_account_a_id": {
+                    "type": "KEY",
+                    "properties": [
+                        "a_id"
+                    ],
+                    "name": "a__id_Account_key"
+                }
+            }
         }
-      },
-      "constraints": {
-        "key_account_a_id": {
-          "type": "KEY",
-          "properties": [
-            "a_id"
-          ],
-          "name": "a__id_Account_key"
-        }
-      }
-    }
-  },
-  "relationships": {
-    "transaction": {
-      "type": "TRANSACTION",
-      "from": {
-        "node": "account"
-      },
-      "to": {
-        "node": "account"
-      },
-      "properties": {
-        "tx_id": {
-          "type": "INTEGER"
-        },
-        "date": {
-          "type": "DATE"
-        },
-        "amount": {
-          "type": "FLOAT"
-        }
-      },
-      "constraints": {
-        "key_transaction_tx_id": {
-          "type": "KEY",
-          "properties": [
-            "tx_id"
-          ],
-          "name": "tx__id_TRANSACTION_key"
-        }
-      }
-    }
-  },
-  "extensions": {
-    "data_source_tables": {
-      "accounts": {
-        "source": "sql/postgres",
-        "columns": [
-          {
-            "name": "id",
-            "type": "bigint",
-            "supported": [
-              "INTEGER"
-            ]
-          },
-          {
-            "name": "email",
-            "type": "varchar",
-            "supported": [
-              "STRING"
-            ]
-          },
-          {
-            "name": "name",
-            "type": "varchar",
-            "supported": [
-              "STRING"
-            ]
-          }
-        ]
-      },
-      "transactions": {
-        "source": "sql/postgres",
-        "columns": [
-          {
-            "name": "id",
-            "type": "bigint",
-            "supported": [
-              "INTEGER"
-            ]
-          },
-          {
-            "name": "from_id",
-            "type": "bigint",
-            "supported": [
-              "INTEGER"
-            ]
-          },
-          {
-            "name": "to_id",
-            "type": "bigint",
-            "supported": [
-              "INTEGER"
-            ]
-          },
-          {
-            "name": "created_at",
-            "type": "date",
-            "supported": [
-              "DATE"
-            ]
-          },
-          {
-            "name": "amount",
-            "type": "numeric",
-            "supported": [
-              "FLOAT"
-            ]
-          }
-        ]
-      }
     },
-    "data_source_mappings": {
-      "default": [
-        {
-          "type": "NODE",
-          "node": "account",
-          "table": "accounts",
-          "properties": {
-            "email": {
-              "column": "email"
+    "relationships": {
+        "transaction": {
+            "type": "TRANSACTION",
+            "from": {
+                "node": "account"
             },
-            "name": {
-              "column": "name"
+            "to": {
+                "node": "account"
             },
-            "a_id": {
-              "column": "id"
-            }
-          },
-          "key": [
-            "a_id"
-          ]
-        },
-        {
-          "type": "RELATIONSHIP",
-          "relationship": "transaction",
-          "table": "transactions",
-          "properties": {
-            "tx_id": {
-              "column": "id"
-            },
-            "date": {
-              "column": "created_at"
-            },
-            "amount": {
-              "column": "amount"
-            }
-          },
-          "key": [
-            "tx_id"
-          ],
-          "from_node": {
             "properties": {
-              "a_id": {
-                "column": "from_id"
-              }
+                "tx_id": {
+                    "type": "INTEGER",
+                    "name": "tx_id"
+                },
+                "date": {
+                    "type": "DATE",
+                    "name": "date"
+                },
+                "amount": {
+                    "type": "FLOAT",
+                    "name": "amount"
+                }
+            },
+            "constraints": {
+                "key_transaction_tx_id": {
+                    "type": "KEY",
+                    "properties": [
+                        "tx_id"
+                    ],
+                    "name": "tx__id_TRANSACTION_key"
+                }
             }
-          },
-          "to_node": {
-            "properties": {
-              "a_id": {
-                "column": "to_id"
-              }
-            }
-          }
         }
-      ]
+    },
+    "extensions": {
+        "data_source_tables": {
+            "accounts": {
+                "source": "sql/postgres",
+                "columns": [
+                    {
+                        "name": "id",
+                        "type": "bigint",
+                        "supported": [
+                            "INTEGER"
+                        ]
+                    },
+                    {
+                        "name": "email",
+                        "type": "varchar",
+                        "supported": [
+                            "STRING"
+                        ]
+                    },
+                    {
+                        "name": "name",
+                        "type": "varchar",
+                        "supported": [
+                            "STRING"
+                        ]
+                    }
+                ]
+            },
+            "transactions": {
+                "source": "sql/postgres",
+                "columns": [
+                    {
+                        "name": "id",
+                        "type": "bigint",
+                        "supported": [
+                            "INTEGER"
+                        ]
+                    },
+                    {
+                        "name": "from_id",
+                        "type": "bigint",
+                        "supported": [
+                            "INTEGER"
+                        ]
+                    },
+                    {
+                        "name": "to_id",
+                        "type": "bigint",
+                        "supported": [
+                            "INTEGER"
+                        ]
+                    },
+                    {
+                        "name": "created_at",
+                        "type": "date",
+                        "supported": [
+                            "DATE"
+                        ]
+                    },
+                    {
+                        "name": "amount",
+                        "type": "numeric",
+                        "supported": [
+                            "FLOAT"
+                        ]
+                    }
+                ]
+            }
+        },
+        "data_source_mappings": {
+            "default": [
+                {
+                    "type": "NODE",
+                    "node": "account",
+                    "table": "accounts",
+                    "properties": {
+                        "email": {
+                            "column": "email"
+                        },
+                        "name": {
+                            "column": "name"
+                        },
+                        "a_id": {
+                            "column": "id"
+                        }
+                    },
+                    "key": [
+                        "a_id"
+                    ]
+                },
+                {
+                    "type": "RELATIONSHIP",
+                    "relationship": "transaction",
+                    "table": "transactions",
+                    "properties": {
+                        "tx_id": {
+                            "column": "id"
+                        },
+                        "date": {
+                            "column": "created_at"
+                        },
+                        "amount": {
+                            "column": "amount"
+                        }
+                    },
+                    "key": [
+                        "tx_id"
+                    ],
+                    "from_node": {
+                        "properties": {
+                            "a_id": {
+                                "column": "from_id"
+                            }
+                        }
+                    },
+                    "to_node": {
+                        "properties": {
+                            "a_id": {
+                                "column": "to_id"
+                            }
+                        }
+                    }
+                }
+            ]
+        }
     }
-  }
 }
