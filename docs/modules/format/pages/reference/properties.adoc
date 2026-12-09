@@ -3,8 +3,8 @@
 // The tables mirror ontology-graph-spec.schema.json, until they are generated from it
 
 A property describes an attribute of an entity or relationship. Properties are listed under the `properties` of a node
-or relationship, keyed by property id. `must_exist`, `unique` and `key` are xref:shorthand.adoc[shorthand] for
-constraints.
+or relationship, keyed by their name in the database. There is no separate name field: the key is the name.
+`must_exist`, `unique` and `key` are xref:shorthand.adoc[shorthand] for constraints.
 
 [source,yaml]
 ----
@@ -33,7 +33,6 @@ decoded.
 | `unique` | boolean | No | Shorthand for a uniqueness constraint. Expanded into constraints when the model is decoded.
 | `key` | boolean | No | Shorthand for a key constraint. Expanded into constraints when the model is decoded.
 | `extensions` | xref:reference/extensions.adoc#_custom_data[custom data] | No | Extensions for the property.
-| `name` | string | No | Name of the property in the database, when different from its id.
 | `description` | string | No | Description of the property.
 | `aliases` | list of strings | No | Alternative names for the property.
 | `reference` | string | No | Reference or URI of an external resource describing the property.

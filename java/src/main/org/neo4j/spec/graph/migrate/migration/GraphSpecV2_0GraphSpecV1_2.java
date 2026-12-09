@@ -30,11 +30,11 @@ import org.neo4j.spec.graph.model.Version;
 import org.neo4j.spec.graph.validate.Issue;
 
 /**
- * The reverse of {@link GraphSpecV1_2GraphSpecV2_0}: moves {@code identifying_properties} of node and relationship
- * mappings back to {@code key}, and the {@code from_node_identifier} and {@code to_node_identifier} of relationship
- * mappings back to {@code from_node} and {@code to_node}, one property per identifier. 1.2.0 can only identify by
- * properties, so a mapping with {@code identifying_columns} or an identifier with a {@code node_column} can't be
- * migrated and is rejected.
+ * The reverse of {@link GraphSpecV1_2GraphSpecV2_0}: writes each property's id as its {@code name}, moves
+ * {@code identifying_properties} of node and relationship mappings back to {@code key}, and the
+ * {@code from_node_identifier} and {@code to_node_identifier} of relationship mappings back to {@code from_node} and
+ * {@code to_node}, one property per identifier. 1.2.0 can only identify by properties, so a mapping with
+ * {@code identifying_columns} or an identifier with a {@code node_column} can't be migrated and is rejected.
  */
 public final class GraphSpecV2_0GraphSpecV1_2 extends Migration {
     public GraphSpecV2_0GraphSpecV1_2() {
@@ -43,6 +43,7 @@ public final class GraphSpecV2_0GraphSpecV1_2 extends Migration {
 
     @Override
     public SchemaMap migrate(SchemaMap schema) {
+        restorePropertyNames(schema);
         SchemaMap extensions = schema.mapOrNull("extensions");
         SchemaMap sets = extensions == null ? null : extensions.mapOrNull("data_source_mappings");
         if (sets == null) {
@@ -62,6 +63,33 @@ public final class GraphSpecV2_0GraphSpecV1_2 extends Migration {
             }
         }
         return schema;
+    }
+
+    private static void restorePropertyNames(SchemaMap schema) {
+        for (String entityType : List.of("nodes", "relationships")) {
+            SchemaMap entities = schema.mapOrNull(entityType);
+            if (entities == null) {
+                continue;
+            }
+            for (SchemaElement entityElement : entities.values()) {
+                if (!(entityElement instanceof SchemaMap)) {
+                    continue;
+                }
+                SchemaMap properties = ((SchemaMap) entityElement).mapOrNull("properties");
+                if (properties == null) {
+                    continue;
+                }
+                for (Map.Entry<String, SchemaElement> propertyEntry : properties.entrySet()) {
+                    if (!(propertyEntry.getValue() instanceof SchemaMap)) {
+                        continue;
+                    }
+                    SchemaMap property = (SchemaMap) propertyEntry.getValue();
+                    if (!property.containsKey("name")) {
+                        property.set("name", propertyEntry.getKey());
+                    }
+                }
+            }
+        }
     }
 
     private static void migrateMapping(SchemaMap mapping, String path) {

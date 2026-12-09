@@ -37,8 +37,17 @@ class OwnerPrefixedDataModelIdsTest {
             "extensions": {"indexes": {"title": {"type": "RANGE", "labels": ["$id"], "properties": ["p_$id"],
                 "name": "title_$id"}}}}"""
 
-    private fun dm3IndexIds(dm3: SchemaMap) =
-        dm3.map("graphSchemaRepresentation").map("graphSchema").listOfMaps("indexes").map { it.string("\$id") }
+    private fun graphSchema(dm3: SchemaMap) = dm3.map("graphSchemaRepresentation").map("graphSchema")
+
+    private fun dm3IndexIds(dm3: SchemaMap) = graphSchema(dm3).listOfMaps("indexes").map { it.string("\$id") }
+
+    private fun dm3PropertyIds(dm3: SchemaMap): List<String> {
+        val labels = graphSchema(dm3).listOfMaps("nodeLabels")
+        val types = graphSchema(dm3).listOfMaps("relationshipTypes")
+        return (labels + types).flatMap { owner ->
+            owner.listOfMapsOrNull("properties").orEmpty().map { it.string("\$id") }
+        }
+    }
 
     @Test
     fun `index keys shared by two nodes get owner prefixed dm3 ids and round trip back to their keys`() {
@@ -81,5 +90,92 @@ class OwnerPrefixedDataModelIdsTest {
         val dm3 = gsToDm3.migrate(graphSpec(nodeWithIndex("Document")))
 
         assertEquals(listOf("title"), dm3IndexIds(dm3))
+    }
+
+    @Test
+    fun `shared property ids are used by every reference`() {
+        val gsInput = JsonFormat.default.decodeFromString(
+            """{"schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+                "version": "1.0.0", "id": "g",
+                "nodes": {
+                    "Document": {"labels": {"identifier": "Document"},
+                        "properties": {"id": {"type": "STRING", "name": "documentId"}},
+                        "constraints": {"pk": {"type": "KEY", "properties": ["id"]}},
+                        "extensions": {"indexes": {"idx": {"type": "RANGE", "labels": ["Document"], "properties": ["id"]}}}},
+                    "Chunk": {"labels": {"identifier": "Chunk"},
+                        "properties": {"id": {"type": "STRING", "name": "chunkId"}}}
+                },
+                "relationships": {
+                    "R": {"type": "LINKS", "from": {"node": "Document"}, "to": {"node": "Chunk"},
+                        "properties": {"id": {"type": "STRING", "name": "linkId"}},
+                        "constraints": {"rk": {"type": "KEY", "properties": ["id"]}},
+                        "extensions": {"indexes": {"ridx": {"type": "RANGE", "properties": ["id"]}}}}
+                },
+                "extensions": {"data_source_mappings": {"load": [
+                    {"type": "NODE", "node": "Document", "table": "docs",
+                        "properties": {"id": {"column": "doc_id"}}, "key": ["id"]},
+                    {"type": "NODE", "node": "Chunk", "table": "chunks",
+                        "properties": {"id": {"column": "chunk_id"}}, "key": ["id"]},
+                    {"type": "RELATIONSHIP", "relationship": "R", "table": "rels",
+                        "properties": {"id": {"column": "rel_id"}}, "key": ["id"],
+                        "from_node": {"properties": {"id": {"column": "from_id"}}},
+                        "to_node": {"properties": {"id": {"column": "to_id"}}}}
+                ]}}}"""
+        ) as SchemaMap
+
+        val dm3 = gsToDm3.migrate(gsInput)
+        val schema = graphSchema(dm3)
+        fun refs(elements: List<SchemaMap>, entityType: String) = elements
+            .first { it.string("entityType") == entityType }
+            .listOfMaps("properties")
+            .map { it.string("\$ref") }
+
+        assertEquals(listOf("#nodeLabel:Document/id"), refs(schema.listOfMaps("constraints"), "node"))
+        assertEquals(listOf("#relationshipType:R/id"), refs(schema.listOfMaps("constraints"), "relationship"))
+        assertEquals(listOf("#nodeLabel:Document/id"), refs(schema.listOfMaps("indexes"), "node"))
+        assertEquals(listOf("#relationshipType:R/id"), refs(schema.listOfMaps("indexes"), "relationship"))
+        assertEquals(
+            setOf("nodeLabel:Document/id", "nodeLabel:Chunk/id", "relationshipType:R/id"),
+            dm3PropertyIds(dm3).toSet()
+        )
+
+        val extensions = dm3.map("graphSchemaExtensionsRepresentation")
+        val nodeKeys = extensions.listOfMaps("nodeKeyProperties").associateBy {
+            it.map("node").string("\$ref")
+        }
+        assertEquals(
+            "#nodeLabel:Document/id",
+            nodeKeys.getValue("#Document").listOfMaps("keyProperties")[0].string("\$ref")
+        )
+        assertEquals("#nodeLabel:Chunk/id", nodeKeys.getValue("#Chunk").listOfMaps("keyProperties")[0].string("\$ref"))
+        val relationshipKeys = extensions.listOfMaps("relationshipKeyProperties").associateBy {
+            it.map("relationship").string("\$ref")
+        }
+        assertEquals(
+            "#relationshipType:R/id",
+            relationshipKeys.getValue("#R").listOfMaps("keyProperties")[0].string("\$ref")
+        )
+
+        val mappings = dm3.map("graphMappingRepresentation")
+        val nodeMappings = mappings.listOfMaps("nodeMappings").associateBy {
+            it.map("node").string("\$ref")
+        }
+        assertEquals(
+            "#nodeLabel:Document/id",
+            nodeMappings.getValue("#Document").listOfMaps("propertyMappings")[0].map("property").string("\$ref")
+        )
+        val relationshipMapping = mappings.listOfMaps("relationshipMappings").single()
+        assertEquals(
+            "#relationshipType:R/id",
+            relationshipMapping.listOfMaps("propertyMappings")[0].map("property").string("\$ref")
+        )
+        assertEquals(
+            setOf("#nodeLabel:Document/id"),
+            relationshipMapping.map("fromMappings").keys
+        )
+        assertEquals(
+            setOf("#nodeLabel:Chunk/id"),
+            relationshipMapping.map("toMappings").keys
+        )
     }
 }

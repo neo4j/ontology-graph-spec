@@ -32,8 +32,7 @@ external interface PropertyJs {
     var unique: Boolean?
     var key: Boolean?
     val extensions: PropertyExtensionsJs
-    var name: String?
-    val id: String
+    var id: String
     val description: String
     var aliases: Array<String>
     var reference: String
@@ -48,7 +47,6 @@ fun propertyJs(
     unique: Boolean? = null,
     key: Boolean? = null,
     extensions: PropertyExtensionsJs = propertyExtensionsJs(),
-    name: String? = null,
     id: String,
     description: String = "",
     aliases: Array<String> = emptyArray(),
@@ -62,7 +60,6 @@ fun propertyJs(
     this.unique = unique
     this.key = key
     this.extensions = extensions
-    this.name = name
     this.id = id
     this.description = description
     this.aliases = aliases
@@ -78,7 +75,6 @@ fun Property.toJs(key: String) = propertyJs(
     unique = unique,
     key = this.key,
     extensions = extensions.toJs(),
-    name = name,
     id = key,
     description = description,
     aliases = aliases.toTypedArray(),
@@ -98,7 +94,6 @@ fun PropertyJs.toClass(parent: String, property: String): Property {
         unique = unique,
         key = key,
         extensions = extensions.toClass(),
-        name = name,
         description = description,
         aliases = aliases.toMutableList(),
         reference = reference,

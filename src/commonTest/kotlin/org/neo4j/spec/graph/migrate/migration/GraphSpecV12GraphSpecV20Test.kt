@@ -22,6 +22,7 @@ import org.neo4j.spec.graph.model.extension.mapping.NodeMapping
 import org.neo4j.spec.graph.model.extension.mapping.RelationshipMapping
 import kotlin.test.Test
 import kotlin.test.assertEquals
+import kotlin.test.assertFailsWith
 import kotlin.test.assertTrue
 
 class GraphSpecV12GraphSpecV20Test {
@@ -49,6 +50,130 @@ class GraphSpecV12GraphSpecV20Test {
           }
         }
     """.trimIndent()
+
+    @Test
+    fun `drops a property name that matches the id`() {
+        val input = """
+            {
+              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+              "version": "1",
+              "id": "test",
+              "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "id" } } } }
+            }
+        """.trimIndent()
+
+        val model = GraphSpec.Json.decodeFromString(input)
+
+        assertTrue(model.nodes.getValue("a").properties.containsKey("id"))
+    }
+
+    @Test
+    fun `rekeys a property by its name and updates every reference`() {
+        val input = """
+            {
+              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+              "version": "1",
+              "id": "test",
+              "nodes": {
+                "n": {
+                  "labels": { "identifier": "Person" },
+                  "properties": {
+                    "p0": { "type": "STRING", "name": "email" },
+                    "id": { "type": "INTEGER", "name": "id" }
+                  },
+                  "constraints": { "c": { "type": "UNIQUE", "properties": ["p0"] } },
+                  "extensions": {
+                    "indexes": { "i": { "type": "RANGE", "labels": ["Person"], "properties": ["p0"] } }
+                  }
+                }
+              },
+              "relationships": {
+                "r": {
+                  "type": "KNOWS",
+                  "from": { "node": "n" },
+                  "to": { "node": "n" },
+                  "properties": { "r0": { "type": "DATE", "name": "since" } },
+                  "constraints": { "rc": { "type": "EXISTS", "properties": ["r0"] } }
+                }
+              },
+              "extensions": {
+                "data_source_mappings": {
+                  "load": [
+                    {
+                      "type": "NODE", "node": "n", "table": "t",
+                      "properties": { "p0": { "column": "email" }, "id": { "column": "id" } },
+                      "key": ["id"]
+                    },
+                    {
+                      "type": "RELATIONSHIP", "relationship": "r", "table": "rt",
+                      "properties": { "r0": { "column": "since" } },
+                      "from_node": { "properties": { "id": { "column": "from_id" } } },
+                      "to_node": { "properties": { "id": { "column": "to_id" } } }
+                    }
+                  ]
+                }
+              }
+            }
+        """.trimIndent()
+
+        val model = GraphSpec.Json.decodeFromString(input)
+
+        val node = model.nodes.getValue("n")
+        assertEquals(setOf("email", "id"), node.properties.keys)
+        assertEquals(listOf("email"), node.constraints.getValue("c").properties)
+        assertEquals(listOf("email"), node.extensions.indexes.getValue("i").properties)
+        val relationship = model.relationships.getValue("r")
+        assertEquals(setOf("since"), relationship.properties.keys)
+        assertEquals(listOf("since"), relationship.constraints.getValue("rc").properties)
+
+        val mappings = model.extensions.dataSourceMappings.getValue("load")
+        val nodeMapping = mappings[0] as NodeMapping
+        assertEquals(setOf("email", "id"), nodeMapping.properties.keys)
+        assertEquals(listOf("id"), nodeMapping.identifyingProperties)
+        val relationshipMapping = mappings[1] as RelationshipMapping
+        assertEquals(setOf("since"), relationshipMapping.properties.keys)
+        assertEquals(
+            listOf(IdentifierMapping(nodeProperty = "id", relationshipColumn = "from_id")),
+            relationshipMapping.fromNodeIdentifier
+        )
+        assertEquals(
+            listOf(IdentifierMapping(nodeProperty = "id", relationshipColumn = "to_id")),
+            relationshipMapping.toNodeIdentifier
+        )
+    }
+
+    @Test
+    fun `a blank name keeps the property id`() {
+        val input = """
+            {
+              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+              "version": "1",
+              "id": "test",
+              "nodes": { "a": { "properties": { "id": { "type": "STRING", "name": "  " } } } }
+            }
+        """.trimIndent()
+
+        val model = GraphSpec.Json.decodeFromString(input)
+
+        assertTrue(model.nodes.getValue("a").properties.containsKey("id"))
+    }
+
+    @Test
+    fun `rejects property names that collide`() {
+        val input = """
+            {
+              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+              "version": "1",
+              "id": "test",
+              "nodes": { "a": { "properties": {
+                "a": { "type": "STRING", "name": "b" },
+                "b": { "type": "STRING" }
+              } } }
+            }
+        """.trimIndent()
+
+        assertFailsWith<IllegalArgumentException> { GraphSpec.Json.decodeFromString(input) }
+    }
 
     @Test
     fun `key moves to identifying properties`() {

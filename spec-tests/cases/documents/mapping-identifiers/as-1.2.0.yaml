@@ -7,9 +7,9 @@ nodes:
     labels:
       identifier: "Account"
     properties:
-      email: { type: "STRING" }
-      name: { type: "STRING" }
-      a_id: { type: "INTEGER" }
+      email: { type: "STRING", name: "email" }
+      name: { type: "STRING", name: "name" }
+      a_id: { type: "INTEGER", name: "a_id" }
     constraints:
       key_account_a_id:
         type: "KEY"
@@ -21,9 +21,9 @@ relationships:
     from: { node: "account" }
     to: { node: "account" }
     properties:
-      tx_id: { type: "INTEGER" }
-      date: { type: "DATE" }
-      amount: { type: "FLOAT" }
+      tx_id: { type: "INTEGER", name: "tx_id" }
+      date: { type: "DATE", name: "date" }
+      amount: { type: "FLOAT", name: "amount" }
     constraints:
       key_transaction_tx_id:
         type: "KEY"

@@ -25,15 +25,16 @@ import org.neo4j.spec.graph.model.Version
 import org.neo4j.spec.graph.validate.jsonPointerOf
 
 /**
- * The reverse of [GraphSpecV12GraphSpecV20]: moves `identifying_properties` of node and relationship mappings back to
- * `key`, and the `from_node_identifier` and `to_node_identifier` of relationship mappings back to `from_node` and
- * `to_node`, one property per identifier. 1.2.0 can only identify by properties, so a mapping with
- * `identifying_columns` or an identifier with a `node_column` can't be migrated and is rejected.
+ * The reverse of [GraphSpecV12GraphSpecV20]: writes each property's id as its `name`, moves `identifying_properties` of
+ * node and relationship mappings back to `key`, and the `from_node_identifier` and `to_node_identifier` of relationship
+ * mappings back to `from_node` and `to_node`, one property per identifier. 1.2.0 can only identify by properties, so a
+ * mapping with `identifying_columns` or an identifier with a `node_column` can't be migrated and is rejected.
  */
 class GraphSpecV20GraphSpecV12 :
     Migration(fromType = Type.GRAPH_SPEC, from = Version.V2_0, toType = Type.GRAPH_SPEC, to = Version.V1_2) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {
+        restorePropertyNames(schema)
         val sets = schema.mapOrNull("extensions")?.mapOrNull("data_source_mappings") ?: return schema
         for ((setId, set) in sets.content) {
             val mappings = set as? SchemaList ?: continue
@@ -47,6 +48,22 @@ class GraphSpecV20GraphSpecV12 :
             }
         }
         return schema
+    }
+
+    private fun restorePropertyNames(schema: SchemaMap) {
+        for (entityType in listOf("nodes", "relationships")) {
+            val entities = schema.mapOrNull(entityType) ?: continue
+            for ((_, entityElement) in entities.content) {
+                val entity = entityElement as? SchemaMap ?: continue
+                val properties = entity.mapOrNull("properties") ?: continue
+                for ((propertyId, propertyElement) in properties.content) {
+                    val property = propertyElement as? SchemaMap ?: continue
+                    if ("name" !in property) {
+                        property["name"] = propertyId
+                    }
+                }
+            }
+        }
     }
 
     private fun migrateMapping(mapping: SchemaMap, path: String) {

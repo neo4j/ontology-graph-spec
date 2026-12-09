@@ -5,8 +5,8 @@ description: "Index and constraint names reused across indexes, constraints, nod
 nodes:
   person:
     properties:
-      name: { type: "STRING", name: "name" }
-      email: { type: "STRING", name: "email" }
+      name: { type: "STRING" }
+      email: { type: "STRING" }
     constraints:
       name_unique:
         type: "UNIQUE"
@@ -43,7 +43,7 @@ nodes:
           name: "shared_with_relationship"
   company:
     properties:
-      name: { type: "STRING", name: "name" }
+      name: { type: "STRING" }
     constraints:
       name_unique:
         type: "UNIQUE"
@@ -62,7 +62,7 @@ relationships:
     from: {}
     to: {}
     properties:
-      since: { type: "DATE", name: "since" }
+      since: { type: "DATE" }
     constraints:
       since_unique:
         type: "UNIQUE"
@@ -79,7 +79,7 @@ relationships:
     from: {}
     to: {}
     properties:
-      since: { type: "DATE", name: "since" }
+      since: { type: "DATE" }
     constraints:
       since_unique:
         type: "UNIQUE"

@@ -27,6 +27,7 @@ See xref:versioning.adoc[] for how `schema` and `version` relate.
 
 == Ids
 
-Nodes, relationships, properties, constraints and indexes are keyed by ids, which other parts of the document use to
-refer to them. Ids are separate from the labels, types and names used in the graph, so a label can be renamed without
-breaking references to it. For the same reason, ids should rarely change.
+Nodes, relationships, constraints and indexes are keyed by ids, which other parts of the document use to refer to
+them. These ids are separate from the labels, types and names used in the graph, so a label can be renamed without
+breaking references to it. For the same reason, ids should rarely change. A property is different: its key is its name
+in the database.

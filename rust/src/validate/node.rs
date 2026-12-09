@@ -24,7 +24,7 @@ use crate::model::GraphModel;
 
 use super::constraint::missing_property_issues;
 use super::duplicate::duplicate_entry_issues;
-use super::property::{duplicate_property_name, empty_property_name, pattern_one_of_conflict};
+use super::property::{empty_property_name, pattern_one_of_conflict};
 use super::{ptr, Issue, Validation};
 
 /// The parts of a node a validator can check, mirroring the reference implementation's
@@ -262,28 +262,6 @@ impl NodeValidation for NodePropertyAliasDuplicate {
 
 node_walk!(NodePropertyAliasDuplicate);
 
-pub(crate) struct NodePropertyDuplicateName;
-
-impl NodeValidation for NodePropertyDuplicateName {
-    fn validate_property(
-        &self,
-        _model: &GraphModel,
-        node_id: &str,
-        node: &Node,
-        property_id: &str,
-        property: &Property,
-        issues: &mut Vec<Issue>,
-    ) {
-        if let Some(issue) =
-            duplicate_property_name(&node.properties, property_id, property, ["nodes", node_id])
-        {
-            issues.push(issue);
-        }
-    }
-}
-
-node_walk!(NodePropertyDuplicateName);
-
 pub(crate) struct NodePropertyEmptyName;
 
 impl NodeValidation for NodePropertyEmptyName {
@@ -293,10 +271,10 @@ impl NodeValidation for NodePropertyEmptyName {
         node_id: &str,
         _node: &Node,
         property_id: &str,
-        property: &Property,
+        _property: &Property,
         issues: &mut Vec<Issue>,
     ) {
-        if let Some(issue) = empty_property_name(property_id, property, ["nodes", node_id]) {
+        if let Some(issue) = empty_property_name(property_id, ["nodes", node_id]) {
             issues.push(issue);
         }
     }

@@ -153,24 +153,6 @@ class NotationTest {
     }
 
     @Test
-    fun `uses the property name as the constraint name token`() {
-        val model = model(
-            nodes = mutableMapOf(
-                "User" to Node(
-                    label = "User",
-                    properties = mutableMapOf("p0" to Property(name = "email", unique = true))
-                )
-            )
-        )
-
-        model.longhand()
-
-        val constraint = model.nodes["User"]!!.constraints["unique_User_email"]!!
-        assertEquals(mutableListOf("p0"), constraint.properties)
-        assertEquals("email_User_uniq", constraint.name)
-    }
-
-    @Test
     fun `keeps an explicit node constraint alongside a shorthand one`() {
         val model = model(
             nodes = mutableMapOf(

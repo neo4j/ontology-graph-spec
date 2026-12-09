@@ -43,6 +43,7 @@ pub(crate) mod yaml_writer;
 
 use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2};
 use crate::model::GraphModel;
+use std::collections::HashMap;
 
 /// Which format to decode from or encode to.
 #[derive(Copy, Clone, Debug, PartialEq, Eq, Hash)]
@@ -246,6 +247,9 @@ fn migrated_model(mut value: serde_json::Value) -> Result<GraphModel, MigrateErr
 /// a deprecated target mapping property has no `column` to move.
 fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), serde_json::Error> {
     if version == V1 || version == V1_1 || version == V1_2 {
+        // 1.2.0 -> 2.0.0: a property's name becomes its id.
+        let renames = migrate_property_names(value)?;
+        migrate_property_references(value, &renames);
         // 1.2.0 -> 2.0.0: the deprecated mapping `key` moves to `identifying_properties`.
         for (base, mapping) in mappings_mut(value) {
             migrate_mapping_key(mapping);
@@ -254,6 +258,291 @@ fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), ser
         }
     }
     Ok(())
+}
+
+/// Property id renames for every node and relationship, keyed by entity id.
+#[derive(Default)]
+struct PropertyRenames {
+    nodes: HashMap<String, HashMap<String, String>>,
+    relationships: HashMap<String, HashMap<String, String>>,
+}
+
+/// Re-keys each property by its `name`, which is the property id in 2.0.0. A name that is absent
+/// or blank keeps the property id. Two properties whose names collide are an error.
+fn migrate_property_names(
+    value: &mut serde_json::Value,
+) -> Result<PropertyRenames, serde_json::Error> {
+    Ok(PropertyRenames {
+        nodes: migrate_entity_properties(value, "nodes")?,
+        relationships: migrate_entity_properties(value, "relationships")?,
+    })
+}
+
+fn migrate_entity_properties(
+    value: &mut serde_json::Value,
+    entity_type: &str,
+) -> Result<HashMap<String, HashMap<String, String>>, serde_json::Error> {
+    let mut renames = HashMap::new();
+    let Some(entities) = value
+        .get_mut(entity_type)
+        .and_then(serde_json::Value::as_object_mut)
+    else {
+        return Ok(renames);
+    };
+    for (entity_id, entity) in entities.iter_mut() {
+        let Some(entity) = entity.as_object_mut() else {
+            continue;
+        };
+        let Some(properties) = entity
+            .get_mut("properties")
+            .and_then(serde_json::Value::as_object_mut)
+        else {
+            continue;
+        };
+        let old = std::mem::take(properties);
+        let mut rekeyed = serde_json::Map::new();
+        let mut owners: HashMap<String, String> = HashMap::new();
+        let mut rename: HashMap<String, String> = HashMap::new();
+        for (property_id, mut property) in old {
+            let Some(property_map) = property.as_object_mut() else {
+                rekeyed.insert(property_id, property);
+                continue;
+            };
+            let name = match property_map.get("name") {
+                None => None,
+                Some(serde_json::Value::String(name)) => Some(name.clone()),
+                Some(serde_json::Value::Number(name)) => Some(name.to_string()),
+                Some(serde_json::Value::Bool(name)) => Some(name.to_string()),
+                Some(_) => None,
+            };
+            property_map.remove("name");
+            let new_id = name
+                .filter(|name| !name.trim().is_empty())
+                .unwrap_or_else(|| property_id.clone());
+            if let Some(previous) = owners.insert(new_id.clone(), property_id.clone()) {
+                return Err(serde::de::Error::custom(format!(
+                    "Properties '{previous}' and '{property_id}' on {entity_type} '{entity_id}' both use the name '{new_id}'"
+                )));
+            }
+            if new_id != property_id {
+                rename.insert(property_id.clone(), new_id.clone());
+            }
+            rekeyed.insert(new_id, property);
+        }
+        *properties = rekeyed;
+        rekey_entity_references(entity, &rename);
+        renames.insert(entity_id.clone(), rename);
+    }
+    Ok(renames)
+}
+
+fn rekey_entity_references(
+    entity: &mut serde_json::Map<String, serde_json::Value>,
+    renames: &HashMap<String, String>,
+) {
+    if renames.is_empty() {
+        return;
+    }
+    if let Some(constraints) = entity
+        .get_mut("constraints")
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        for constraint in constraints.values_mut() {
+            if let Some(constraint) = constraint.as_object_mut() {
+                rekey_property_list(constraint, renames);
+            }
+        }
+    }
+    if let Some(indexes) = entity
+        .get_mut("extensions")
+        .and_then(serde_json::Value::as_object_mut)
+        .and_then(|extensions| extensions.get_mut("indexes"))
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        for index in indexes.values_mut() {
+            if let Some(index) = index.as_object_mut() {
+                rekey_property_list(index, renames);
+            }
+        }
+    }
+}
+
+fn rekey_property_list(
+    element: &mut serde_json::Map<String, serde_json::Value>,
+    renames: &HashMap<String, String>,
+) {
+    if let Some(properties) = element
+        .get_mut("properties")
+        .and_then(serde_json::Value::as_array_mut)
+    {
+        rekey_array(properties, renames);
+    }
+}
+
+fn rekey_array(values: &mut [serde_json::Value], renames: &HashMap<String, String>) {
+    for value in values {
+        if let Some(id) = value.as_str() {
+            if let Some(new_id) = renames.get(id) {
+                *value = serde_json::Value::String(new_id.clone());
+            }
+        }
+    }
+}
+
+fn rekey_map_keys(
+    map: &mut serde_json::Map<String, serde_json::Value>,
+    renames: &HashMap<String, String>,
+) {
+    let old = std::mem::take(map);
+    for (key, value) in old {
+        let new_key = renames.get(&key).cloned().unwrap_or(key);
+        map.insert(new_key, value);
+    }
+}
+
+/// Rewrites every reference to a re-keyed property, before the mapping fields themselves move.
+fn migrate_property_references(value: &mut serde_json::Value, renames: &PropertyRenames) {
+    let relationship_nodes = relationship_nodes(value);
+    for (_, mapping) in mappings_mut(value) {
+        match mapping.get("type").and_then(serde_json::Value::as_str) {
+            Some("NODE") => {
+                let Some(entity_id) = mapping
+                    .get("node")
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned)
+                else {
+                    continue;
+                };
+                if let Some(rename) = renames.nodes.get(&entity_id) {
+                    rekey_mapping(mapping, rename);
+                }
+            }
+            Some("RELATIONSHIP") => {
+                let Some(entity_id) = mapping
+                    .get("relationship")
+                    .and_then(serde_json::Value::as_str)
+                    .map(str::to_owned)
+                else {
+                    continue;
+                };
+                if let Some(rename) = renames.relationships.get(&entity_id) {
+                    rekey_mapping(mapping, rename);
+                }
+                let (from_node, to_node) = relationship_nodes
+                    .get(&entity_id)
+                    .cloned()
+                    .unwrap_or_default();
+                if let Some(rename) = renames.nodes.get(&from_node) {
+                    rekey_target(mapping, "from_node", rename);
+                    rekey_identifiers(mapping, "from_node_identifier", rename);
+                }
+                if let Some(rename) = renames.nodes.get(&to_node) {
+                    rekey_target(mapping, "to_node", rename);
+                    rekey_identifiers(mapping, "to_node_identifier", rename);
+                }
+            }
+            _ => {}
+        }
+    }
+}
+
+fn relationship_nodes(value: &serde_json::Value) -> HashMap<String, (String, String)> {
+    value
+        .get("relationships")
+        .and_then(serde_json::Value::as_object)
+        .map(|relationships| {
+            relationships
+                .iter()
+                .filter_map(|(id, relationship)| {
+                    let relationship = relationship.as_object()?;
+                    let from = relationship.get("from")?.get("node")?.as_str()?;
+                    let to = relationship.get("to")?.get("node")?.as_str()?;
+                    Some((
+                        id.clone(),
+                        (
+                            from.trim_start_matches('#').to_owned(),
+                            to.trim_start_matches('#').to_owned(),
+                        ),
+                    ))
+                })
+                .collect()
+        })
+        .unwrap_or_default()
+}
+
+fn rekey_mapping(
+    mapping: &mut serde_json::Map<String, serde_json::Value>,
+    renames: &HashMap<String, String>,
+) {
+    if renames.is_empty() {
+        return;
+    }
+    if let Some(properties) = mapping
+        .get_mut("properties")
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        rekey_map_keys(properties, renames);
+    }
+    for field in ["key", "identifying_properties"] {
+        if let Some(properties) = mapping
+            .get_mut(field)
+            .and_then(serde_json::Value::as_array_mut)
+        {
+            rekey_array(properties, renames);
+        }
+    }
+}
+
+fn rekey_target(
+    mapping: &mut serde_json::Map<String, serde_json::Value>,
+    field: &str,
+    renames: &HashMap<String, String>,
+) {
+    if renames.is_empty() {
+        return;
+    }
+    if let Some(properties) = mapping
+        .get_mut(field)
+        .and_then(serde_json::Value::as_object_mut)
+        .and_then(|target| target.get_mut("properties"))
+        .and_then(serde_json::Value::as_object_mut)
+    {
+        rekey_map_keys(properties, renames);
+    }
+}
+
+fn rekey_identifiers(
+    mapping: &mut serde_json::Map<String, serde_json::Value>,
+    field: &str,
+    renames: &HashMap<String, String>,
+) {
+    if renames.is_empty() {
+        return;
+    }
+    let Some(identifiers) = mapping
+        .get_mut(field)
+        .and_then(serde_json::Value::as_array_mut)
+    else {
+        return;
+    };
+    for identifier in identifiers {
+        let Some(identifier) = identifier.as_object_mut() else {
+            continue;
+        };
+        let Some(property) = identifier
+            .get("node_property")
+            .and_then(serde_json::Value::as_str)
+            .map(str::to_owned)
+        else {
+            continue;
+        };
+        if let Some(new_id) = renames.get(&property) {
+            identifier.insert(
+                "node_property".to_owned(),
+                serde_json::Value::String(new_id.clone()),
+            );
+        }
+    }
 }
 
 /// Every mapping object in every list of the document's `extensions.data_source_mappings`, with
@@ -456,6 +745,7 @@ pub fn model_to_json_value_as(
 /// `to_node` target mappings. An error when a mapping identifies by columns, which 1.2.0 can't
 /// express.
 fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
+    restore_property_names(value);
     for (base, mapping) in mappings_mut(value) {
         let relationship = match mapping.get("type").and_then(serde_json::Value::as_str) {
             Some("NODE") => false,
@@ -489,6 +779,37 @@ fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
         restore_order(mapping, &order);
     }
     Ok(())
+}
+
+/// Writes each property's id as its `name`, the reverse of [`migrate_property_names`].
+fn restore_property_names(value: &mut serde_json::Value) {
+    for entity_type in ["nodes", "relationships"] {
+        let Some(entities) = value
+            .get_mut(entity_type)
+            .and_then(serde_json::Value::as_object_mut)
+        else {
+            continue;
+        };
+        for entity in entities.values_mut() {
+            let Some(properties) = entity
+                .get_mut("properties")
+                .and_then(serde_json::Value::as_object_mut)
+            else {
+                continue;
+            };
+            for (property_id, property) in properties.iter_mut() {
+                let Some(property) = property.as_object_mut() else {
+                    continue;
+                };
+                if !property.contains_key("name") {
+                    property.insert(
+                        "name".to_owned(),
+                        serde_json::Value::String(property_id.clone()),
+                    );
+                }
+            }
+        }
+    }
 }
 
 /// Puts the remaining keys of a mapping back in their original order, followed by the keys the

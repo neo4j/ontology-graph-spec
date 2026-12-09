@@ -126,27 +126,23 @@ fn labelled() {
 
 #[test]
 fn consistent_schema() {
-    // Empty and duplicate property names on nodes and relationships.
+    // Blank property ids on nodes and relationships.
     assert_eq!(
         validate(
             "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{
-                \"a\":{\"type\":\"STRING\",\"name\":\"same\"},
-                \"b\":{\"type\":\"STRING\",\"name\":\"same\"},
+                \"\":{\"type\":\"STRING\"},
+                \"  \":{\"type\":\"STRING\"},
                 \"c\":{\"type\":\"STRING\"}}}}}",
             &ValidationSet::consistent_schema()
         ),
         [
             (
                 "missing_property_name".to_owned(),
-                "/nodes/person/properties/c/name".to_owned()
+                "/nodes/person/properties/".to_owned()
             ),
             (
-                "duplicate_property_name".to_owned(),
-                "/nodes/person/properties/a/name".to_owned()
-            ),
-            (
-                "duplicate_property_name".to_owned(),
-                "/nodes/person/properties/b/name".to_owned()
+                "missing_property_name".to_owned(),
+                "/nodes/person/properties/  ".to_owned()
             ),
         ]
     );
@@ -154,13 +150,12 @@ fn consistent_schema() {
     assert_eq!(
         validate(
             "{\"relationships\":{\"knows\":{\"type\":\"KNOWS\",\"from\":{},\"to\":{},\"properties\":{
-                \"a\":{\"type\":\"STRING\"},\"b\":{\"type\":\"STRING\",\"name\":\"x\"},\"c\":{\"type\":\"STRING\",\"name\":\"x\"}}}}}",
+                \"\":{\"type\":\"STRING\"},\"  \":{\"type\":\"STRING\"},\"since\":{\"type\":\"STRING\"}}}}}",
             &ValidationSet::consistent_schema()
         ),
         [
-            ("missing_property_name".to_owned(), "/relationships/knows/properties/a/name".to_owned()),
-            ("duplicate_property_name".to_owned(), "/relationships/knows/properties/b/name".to_owned()),
-            ("duplicate_property_name".to_owned(), "/relationships/knows/properties/c/name".to_owned()),
+            ("missing_property_name".to_owned(), "/relationships/knows/properties/".to_owned()),
+            ("missing_property_name".to_owned(), "/relationships/knows/properties/  ".to_owned()),
         ]
     );
 
@@ -494,7 +489,7 @@ fn all_covers_every_set() {
     // The union of every set flags issues from each of them on one model.
     let issues = model(
         "{\"nodes\":{\"person\":{
-            \"properties\":{\"name\":{\"type\":\"STRING\"}},
+            \"properties\":{\"name\":{\"type\":\"STRING\"},\"\":{\"type\":\"STRING\"}},
             \"constraints\":{
                 \"name_key\":{\"type\":\"KEY\",\"properties\":[\"name\"],\"name\":\"shared\"},
                 \"name_unique\":{\"type\":\"UNIQUE\",\"properties\":[\"name\"],\"name\":\"shared\"}}}}}",

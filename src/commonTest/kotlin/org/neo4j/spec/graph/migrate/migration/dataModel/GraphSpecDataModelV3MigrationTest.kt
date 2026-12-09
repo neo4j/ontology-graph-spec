@@ -16,14 +16,11 @@
  */
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
-import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.codec.schema.SchemaLiteral
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.SchemaNull
 import org.neo4j.spec.graph.codec.schema.schemaListOf
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
-import org.neo4j.spec.graph.migrate.MigrationPath
-import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -275,10 +272,14 @@ class GraphSpecDataModelV3MigrationTest {
                         schemaMapOf(
                             "relationship" to "actual_rel_id",
                             "table" to "user_follows",
-                            "from_node_identifier" to
-                                listOf(schemaMapOf("node_property" to "uid", "relationship_column" to "from_id")),
-                            "to_node_identifier" to
-                                listOf(schemaMapOf("node_property" to "uid", "relationship_column" to "to_id"))
+                            "from_node" to
+                                schemaMapOf(
+                                    "properties" to schemaMapOf("uid" to schemaMapOf("column" to "from_id"))
+                                ),
+                            "to_node" to
+                                schemaMapOf(
+                                    "properties" to schemaMapOf("uid" to schemaMapOf("column" to "to_id"))
+                                )
                         )
                     )
                 )
@@ -304,7 +305,9 @@ class GraphSpecDataModelV3MigrationTest {
                 "data_source_mappings" to schemaMapOf(
                     "m0" to listOf(
                         schemaMapOf(
-                            "relationship" to "NON_EXISTENT"
+                            "relationship" to "NON_EXISTENT",
+                            "from_node" to schemaMapOf(),
+                            "to_node" to schemaMapOf()
                         )
                     )
                 )
@@ -332,7 +335,7 @@ class GraphSpecDataModelV3MigrationTest {
                                 "p2" to schemaMapOf("field" to "field2"),
                                 "p3" to schemaMapOf("field" to "field3")
                             ),
-                            "identifying_properties" to schemaListOf("p1")
+                            "key" to schemaListOf("p1")
                         ),
                         schemaMapOf(
                             "relationship" to "relationship1",
@@ -342,7 +345,7 @@ class GraphSpecDataModelV3MigrationTest {
                                 "p2" to schemaMapOf("field" to "field2"),
                                 "p3" to schemaMapOf("field" to "field3")
                             ),
-                            "identifying_properties" to schemaListOf("p2", "p3")
+                            "key" to schemaListOf("p2", "p3")
                         )
                     )
                 )
@@ -876,8 +879,14 @@ class GraphSpecDataModelV3MigrationTest {
                 label.string("token") to label.listOfMaps("properties").map { it.string("\$id") }
             }
 
-            assertEquals(listOf("documentNumber", "vendorDescription"), propertyIds["VendorDocument"])
-            assertEquals(listOf("documentNumber", "documentTitle"), propertyIds["Document"])
+            assertEquals(
+                listOf("nodeLabel:VendorDocument/documentNumber", "vendorDescription"),
+                propertyIds["VendorDocument"]
+            )
+            assertEquals(
+                listOf("nodeLabel:Document/documentNumber", "documentTitle"),
+                propertyIds["Document"]
+            )
         }
     }
 
@@ -1000,41 +1009,5 @@ class GraphSpecDataModelV3MigrationTest {
         assertEquals(0, rel.map("to").int("minCount"))
         assertEquals(5, rel.map("to").int("maxCount"))
         assertNull(rel.map("to").literalOrNull("count"))
-    }
-
-    @Test
-    fun `1_2_0 documents with deprecated mapping fields migrate to the data model through the chain`() {
-        val input = """
-            {
-              "schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
-              "version": "1",
-              "id": "test",
-              "nodes": { "a": { "labels": { "identifier": "A" }, "properties": { "id": { "type": "STRING" } } } },
-              "relationships": { "r": { "type": "R", "from": { "node": "a" }, "to": { "node": "a" } } },
-              "extensions": {
-                "data_source_mappings": {
-                  "load": [
-                    { "type": "NODE", "node": "a", "table": "t", "properties": { "id": { "column": "id" } }, "key": ["id"] },
-                    {
-                      "type": "RELATIONSHIP", "relationship": "r", "table": "rt",
-                      "from_node": { "properties": { "id": { "column": "from_id" } } },
-                      "to_node": { "properties": { "id": { "column": "to_id" } } }
-                    }
-                  ]
-                }
-              }
-            }
-        """.trimIndent()
-        val path = MigrationPath(GraphSpec.Json.configuration.migrations)
-        val schema = GraphSpec.Json.configuration.format.decodeFromString(input) as SchemaMap
-
-        val result = path.migrate(schema, Type.GRAPH_SPEC, Version.DATA_MODEL_V3_0, Type.DATA_MODEL)
-
-        val mappings = result.map("graphMappingRepresentation")
-        val rel = mappings.listOfMaps("relationshipMappings").single()
-        assertEquals("from_id", rel.map("fromMappings").string("#id"))
-        assertEquals("to_id", rel.map("toMappings").string("#id"))
-        val keys = result.map("graphSchemaExtensionsRepresentation").listOfMaps("nodeKeyProperties").single()
-        assertEquals("#a", keys.map("node").string("\$ref"))
     }
 }

@@ -245,17 +245,15 @@ impl ValidationSet {
         }
     }
 
-    /// Property names are set and unique within their node or relationship, indexes and
-    /// constraints have properties, constraints aren't duplicated, composite constraints don't
-    /// overlap an existence constraint, and index and constraint names are unique.
+    /// Property names are set, indexes and constraints have properties, constraints aren't
+    /// duplicated, composite constraints don't overlap an existence constraint, and index and
+    /// constraint names are unique.
     #[must_use]
     pub fn consistent_schema() -> ValidationSet {
         ValidationSet {
             validators: vec![
                 Arc::new(node::NodePropertyEmptyName),
-                Arc::new(node::NodePropertyDuplicateName),
                 Arc::new(relationship::RelationshipPropertyEmptyName),
-                Arc::new(relationship::RelationshipPropertyDuplicateName),
                 Arc::new(node_index::NodeIndexProperties),
                 Arc::new(relationship_index::RelationshipIndexProperties),
                 Arc::new(node_constraint::NodeConstraintProperties),

@@ -38,8 +38,8 @@ property's range via its xref:format:reference/properties.adoc[type]. Types are 
 importing RDF maps them. | covered
 
 | `rdfs:label` | `aliases` on a xref:format:reference/nodes.adoc[node],
-xref:format:reference/relationships.adoc[relationship] or xref:format:reference/properties.adoc[property]. A property
-also has `name` (its name in the database when different from its id). A node has no name field. | covered
+xref:format:reference/relationships.adoc[relationship] or xref:format:reference/properties.adoc[property]. A property's
+key is its name in the database. A node has no name field. | covered
 
 | `rdfs:comment` | `description` on the model, a node, a relationship or a property: one string each, capped as the
 xref:format:rules.adoc[length rules] set out. | covered
@@ -98,9 +98,8 @@ the same type between other nodes is a separate entry. | covered
 ends. IRIs collapse into relationships and labels, literals into property types. Nothing distinguishes an IRI from a
 blank node: blank nodes have no carrier. | lossy
 
-| `sh:name`, `sh:description` | `description` on a node, relationship or property. The only `name` fields are a
-property's (its name in the database when different from its id) and the model's own. No display name for a node or
-relationship. | lossy
+| `sh:name`, `sh:description` | `description` on a node, relationship or property. The only `name` field is the
+model's own; a property's key is its name in the database. No display name for a node or relationship. | lossy
 
 | `sh:message`, `sh:severity` | No native field. Rides xref:format:reference/extensions.adoc[custom data]. The format
 has no severity concept. | lossy
@@ -175,7 +174,7 @@ classes, dosage ranges). No native field on a property. The route is an owner-de
 xref:format:reference/extensions.adoc[custom data].
 * String lengths: `sh:minLength` and `sh:maxLength`. Cheap to add on the same validation object. Nothing on a
 property today. Not the length caps on the xref:format:rules.adoc[rules] page: those bound the model's own `name` and
-`description`, not property values.
+`description` and a property's key, not property values.
 * Property-pair comparisons: `sh:equals`, `sh:disjoint`, `sh:lessThan`. Rare in practice. The same route through
 custom data.
 

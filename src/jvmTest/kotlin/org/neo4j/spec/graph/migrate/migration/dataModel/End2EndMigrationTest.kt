@@ -115,12 +115,12 @@ class End2EndMigrationTest {
     @Test
     fun `graph-spec 1_0_0 model migrates to latest`() {
         val input = """{"schema":"${Version.schemaUrl(Version.V1)}","version":"1","id":"test",
-            "nodes":{"n:0":{"labels":{"identifier":"Person"},"properties":{"p:0":{"type":"STRING","name":"name"}}}}}"""
+            "nodes":{"n:0":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING","name":"name"}}}}}"""
 
         val model = GraphSpec.Json.decodeFromString(input, Type.GRAPH_SPEC)
 
         assertEquals(Version.schemaUrl(Version.LATEST), model.schema)
-        assertEquals("name", model.nodes.getValue("n:0").properties.getValue("p:0").name)
-        assertTrue(model.nodes.getValue("n:0").properties.getValue("p:0").aliases.isEmpty())
+        assertTrue(model.nodes.getValue("n:0").properties.containsKey("name"))
+        assertTrue(model.nodes.getValue("n:0").properties.getValue("name").aliases.isEmpty())
     }
 }

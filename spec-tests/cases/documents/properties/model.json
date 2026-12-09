@@ -18,7 +18,6 @@
                             "sensitivity": "public"
                         }
                     },
-                    "name": "described_value",
                     "description": "A property with every descriptive field set.",
                     "aliases": [
                         "label",

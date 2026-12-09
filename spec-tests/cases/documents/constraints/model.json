@@ -17,8 +17,7 @@
                     "type": "STRING"
                 },
                 "emailAddress": {
-                    "type": "STRING",
-                    "name": "email_addr"
+                    "type": "STRING"
                 },
                 "age": {
                     "type": "INTEGER"
@@ -84,12 +83,12 @@
                     ],
                     "name": "name_Person_exists"
                 },
-                "unique_person_email_addr": {
+                "unique_person_emailAddress": {
                     "type": "UNIQUE",
                     "properties": [
                         "emailAddress"
                     ],
-                    "name": "email__addr_Person_uniq"
+                    "name": "emailAddress_Person_uniq"
                 },
                 "unique_person_code": {
                     "type": "UNIQUE",

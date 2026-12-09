@@ -1,42 +1,22 @@
 [
     {
-        "code": "duplicate_property_name",
-        "path": "/nodes/person/properties/fullName/name",
-        "details": {}
-    },
-    {
-        "code": "duplicate_property_name",
-        "path": "/nodes/person/properties/name/name",
-        "details": {}
-    },
-    {
-        "code": "duplicate_property_name",
-        "path": "/nodes/person/properties/nickName/name",
-        "details": {}
-    },
-    {
-        "code": "duplicate_property_name",
-        "path": "/relationships/knows/properties/from/name",
-        "details": {}
-    },
-    {
-        "code": "duplicate_property_name",
-        "path": "/relationships/knows/properties/since/name",
+        "code": "missing_property_name",
+        "path": "/nodes/person/properties/  ",
         "details": {}
     },
     {
         "code": "missing_property_name",
-        "path": "/nodes/person/properties/blank/name",
+        "path": "/nodes/person/properties/",
         "details": {}
     },
     {
         "code": "missing_property_name",
-        "path": "/nodes/person/properties/id/name",
+        "path": "/relationships/knows/properties/  ",
         "details": {}
     },
     {
         "code": "missing_property_name",
-        "path": "/relationships/knows/properties/note/name",
+        "path": "/relationships/knows/properties/",
         "details": {}
     }
 ]

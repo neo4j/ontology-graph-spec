@@ -26,7 +26,7 @@ use crate::model::GraphModel;
 
 use super::constraint::missing_property_issues;
 use super::duplicate::duplicate_entry_issues;
-use super::property::{duplicate_property_name, empty_property_name, pattern_one_of_conflict};
+use super::property::{empty_property_name, pattern_one_of_conflict};
 use super::{ptr, Issue, Validation};
 
 /// The parts of a relationship a validator can check, mirroring the reference implementation's
@@ -366,31 +366,6 @@ impl RelationshipValidation for RelationshipPropertyAliasDuplicate {
 
 relationship_walk!(RelationshipPropertyAliasDuplicate);
 
-pub(crate) struct RelationshipPropertyDuplicateName;
-
-impl RelationshipValidation for RelationshipPropertyDuplicateName {
-    fn validate_property(
-        &self,
-        _model: &GraphModel,
-        relationship_id: &str,
-        relationship: &Relationship,
-        property_id: &str,
-        property: &Property,
-        issues: &mut Vec<Issue>,
-    ) {
-        if let Some(issue) = duplicate_property_name(
-            &relationship.properties,
-            property_id,
-            property,
-            ["relationships", relationship_id],
-        ) {
-            issues.push(issue);
-        }
-    }
-}
-
-relationship_walk!(RelationshipPropertyDuplicateName);
-
 pub(crate) struct RelationshipPropertyEmptyName;
 
 impl RelationshipValidation for RelationshipPropertyEmptyName {
@@ -400,12 +375,10 @@ impl RelationshipValidation for RelationshipPropertyEmptyName {
         relationship_id: &str,
         _relationship: &Relationship,
         property_id: &str,
-        property: &Property,
+        _property: &Property,
         issues: &mut Vec<Issue>,
     ) {
-        if let Some(issue) =
-            empty_property_name(property_id, property, ["relationships", relationship_id])
-        {
+        if let Some(issue) = empty_property_name(property_id, ["relationships", relationship_id]) {
             issues.push(issue);
         }
     }

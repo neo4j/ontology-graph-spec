@@ -6,265 +6,265 @@ nodes:
     labels:
       identifier: "creditcard"
     properties:
-      "p:0_0": { type: "INTEGER", name: "creditcardid" }
-      "p:0_1": { type: "STRING", name: "cardtype" }
-      "p:0_2": { type: "STRING", name: "cardnumber" }
-      "p:0_3": { type: "INTEGER", name: "expmonth" }
-      "p:0_4": { type: "INTEGER", name: "expyear" }
-      "p:0_5": { type: "ZONED DATETIME", name: "modifieddate" }
+      creditcardid: { type: "INTEGER" }
+      cardtype: { type: "STRING" }
+      cardnumber: { type: "STRING" }
+      expmonth: { type: "INTEGER" }
+      expyear: { type: "INTEGER" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:0":
         type: "UNIQUE"
-        properties: ["p:0_0"]
+        properties: ["creditcardid"]
         name: "creditcard"
     extensions:
       indexes:
         "i:0":
           type: "TEXT"
           labels: ["creditcard"]
-          properties: ["p:0_0"]
+          properties: ["creditcardid"]
           name: "creditcard"
   "n:1":
     labels:
       identifier: "currency"
     properties:
-      "p:1_0": { type: "STRING", name: "currencycode" }
-      "p:1_2": { type: "ZONED DATETIME", name: "modifieddate" }
+      currencycode: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:1":
         type: "UNIQUE"
-        properties: ["p:1_0"]
+        properties: ["currencycode"]
         name: "currency"
     extensions:
       indexes:
         "i:1":
           type: "TEXT"
           labels: ["currency"]
-          properties: ["p:1_0"]
+          properties: ["currencycode"]
           name: "currency-text"
   "n:2":
     labels:
       identifier: "currencyrate"
     properties:
-      "p:2_0": { type: "INTEGER", name: "currencyrateid" }
-      "p:2_1": { type: "ZONED DATETIME", name: "currencyratedate" }
-      "p:2_4": { type: "FLOAT", name: "averagerate" }
-      "p:2_5": { type: "FLOAT", name: "endofdayrate" }
-      "p:2_6": { type: "ZONED DATETIME", name: "modifieddate" }
+      currencyrateid: { type: "INTEGER" }
+      currencyratedate: { type: "ZONED DATETIME" }
+      averagerate: { type: "FLOAT" }
+      endofdayrate: { type: "FLOAT" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:2":
         type: "UNIQUE"
-        properties: ["p:2_0"]
+        properties: ["currencyrateid"]
         name: "currencyrate"
     extensions:
       indexes:
         "i:2":
           type: "TEXT"
           labels: ["currencyrate"]
-          properties: ["p:2_0"]
+          properties: ["currencyrateid"]
           name: "currencyrate"
   "n:3":
     labels:
       identifier: "customer"
     properties:
-      "p:3_0": { type: "INTEGER", name: "customerid" }
-      "p:3_4": { type: "STRING", name: "rowguid" }
-      "p:3_5": { type: "ZONED DATETIME", name: "modifieddate" }
+      customerid: { type: "INTEGER" }
+      rowguid: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:3":
         type: "UNIQUE"
-        properties: ["p:3_0"]
+        properties: ["customerid"]
         name: "customer"
     extensions:
       indexes:
         "i:3":
           type: "TEXT"
           labels: ["customer"]
-          properties: ["p:3_0"]
+          properties: ["customerid"]
           name: "customer"
   "n:4":
     labels:
       identifier: "salesorderheader"
     properties:
-      "p:4_0": { type: "INTEGER", name: "salesorderid" }
-      "p:4_1": { type: "INTEGER", name: "revisionnumber" }
-      "p:4_2": { type: "ZONED DATETIME", name: "orderdate" }
-      "p:4_3": { type: "ZONED DATETIME", name: "duedate" }
-      "p:4_4": { type: "ZONED DATETIME", name: "shipdate" }
-      "p:4_5": { type: "INTEGER", name: "status" }
-      "p:4_16": { type: "STRING", name: "creditcardapprovalcode" }
-      "p:4_18": { type: "FLOAT", name: "subtotal" }
-      "p:4_19": { type: "FLOAT", name: "taxamt" }
-      "p:4_20": { type: "FLOAT", name: "freight" }
-      "p:4_21": { type: "FLOAT", name: "totaldue" }
-      "p:4_22": { type: "STRING", name: "comment" }
-      "p:4_23": { type: "STRING", name: "rowguid" }
-      "p:4_24": { type: "ZONED DATETIME", name: "modifieddate" }
+      salesorderid: { type: "INTEGER" }
+      revisionnumber: { type: "INTEGER" }
+      orderdate: { type: "ZONED DATETIME" }
+      duedate: { type: "ZONED DATETIME" }
+      shipdate: { type: "ZONED DATETIME" }
+      status: { type: "INTEGER" }
+      creditcardapprovalcode: { type: "STRING" }
+      subtotal: { type: "FLOAT" }
+      taxamt: { type: "FLOAT" }
+      freight: { type: "FLOAT" }
+      totaldue: { type: "FLOAT" }
+      comment: { type: "STRING" }
+      rowguid: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:4":
         type: "UNIQUE"
-        properties: ["p:4_0"]
+        properties: ["salesorderid"]
         name: "salesorderheader"
     extensions:
       indexes:
         "i:4":
           type: "TEXT"
           labels: ["salesorderheader"]
-          properties: ["p:4_0"]
+          properties: ["salesorderid"]
           name: "salesorderheader"
   "n:5":
     labels:
       identifier: "salesperson"
     properties:
-      "p:5_0": { type: "INTEGER", name: "businessentityid" }
-      "p:5_2": { type: "FLOAT", name: "salesquota" }
-      "p:5_3": { type: "FLOAT", name: "bonus" }
-      "p:5_4": { type: "FLOAT", name: "commissionpct" }
-      "p:5_5": { type: "FLOAT", name: "salesytd" }
-      "p:5_6": { type: "FLOAT", name: "saleslastyear" }
-      "p:5_7": { type: "STRING", name: "rowguid" }
-      "p:5_8": { type: "ZONED DATETIME", name: "modifieddate" }
+      businessentityid: { type: "INTEGER" }
+      salesquota: { type: "FLOAT" }
+      bonus: { type: "FLOAT" }
+      commissionpct: { type: "FLOAT" }
+      salesytd: { type: "FLOAT" }
+      saleslastyear: { type: "FLOAT" }
+      rowguid: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:5":
         type: "UNIQUE"
-        properties: ["p:5_0"]
+        properties: ["businessentityid"]
         name: "salesperson"
     extensions:
       indexes:
         "i:5":
           type: "TEXT"
           labels: ["salesperson"]
-          properties: ["p:5_0"]
+          properties: ["businessentityid"]
           name: "salesperson"
   "n:6":
     labels:
       identifier: "salesreason"
     properties:
-      "p:6_0": { type: "INTEGER", name: "salesreasonid" }
-      "p:6_3": { type: "ZONED DATETIME", name: "modifieddate" }
+      salesreasonid: { type: "INTEGER" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:6":
         type: "UNIQUE"
-        properties: ["p:6_0"]
+        properties: ["salesreasonid"]
         name: "salesreason"
     extensions:
       indexes:
         "i:6":
           type: "TEXT"
           labels: ["salesreason"]
-          properties: ["p:6_0"]
+          properties: ["salesreasonid"]
           name: "salesreason"
   "n:7":
     labels:
       identifier: "salestaxrate"
     properties:
-      "p:7_0": { type: "INTEGER", name: "salestaxrateid" }
-      "p:7_2": { type: "INTEGER", name: "taxtype" }
-      "p:7_3": { type: "FLOAT", name: "taxrate" }
-      "p:7_5": { type: "STRING", name: "rowguid" }
-      "p:7_6": { type: "ZONED DATETIME", name: "modifieddate" }
+      salestaxrateid: { type: "INTEGER" }
+      taxtype: { type: "INTEGER" }
+      taxrate: { type: "FLOAT" }
+      rowguid: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:7":
         type: "UNIQUE"
-        properties: ["p:7_0"]
+        properties: ["salestaxrateid"]
         name: "salestaxrate"
     extensions:
       indexes:
         "i:7":
           type: "TEXT"
           labels: ["salestaxrate"]
-          properties: ["p:7_0"]
+          properties: ["salestaxrateid"]
           name: "salestaxrate"
   "n:8":
     labels:
       identifier: "salesterritory"
     properties:
-      "p:8_0": { type: "INTEGER", name: "territoryid" }
-      "p:8_3": { type: "STRING", name: "group" }
-      "p:8_4": { type: "FLOAT", name: "salesytd" }
-      "p:8_5": { type: "FLOAT", name: "saleslastyear" }
-      "p:8_6": { type: "FLOAT", name: "costytd" }
-      "p:8_7": { type: "FLOAT", name: "costlastyear" }
-      "p:8_8": { type: "STRING", name: "rowguid" }
-      "p:8_9": { type: "ZONED DATETIME", name: "modifieddate" }
+      territoryid: { type: "INTEGER" }
+      group: { type: "STRING" }
+      salesytd: { type: "FLOAT" }
+      saleslastyear: { type: "FLOAT" }
+      costytd: { type: "FLOAT" }
+      costlastyear: { type: "FLOAT" }
+      rowguid: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:8":
         type: "UNIQUE"
-        properties: ["p:8_0"]
+        properties: ["territoryid"]
         name: "salesterritory"
     extensions:
       indexes:
         "i:8":
           type: "TEXT"
           labels: ["salesterritory"]
-          properties: ["p:8_0"]
+          properties: ["territoryid"]
           name: "salesterritory"
   "n:9":
     labels:
       identifier: "shoppingcartitem"
     properties:
-      "p:9_0": { type: "INTEGER", name: "shoppingcartitemid" }
-      "p:9_1": { type: "STRING", name: "shoppingcartid" }
-      "p:9_2": { type: "INTEGER", name: "quantity" }
-      "p:9_4": { type: "ZONED DATETIME", name: "datecreated" }
-      "p:9_5": { type: "ZONED DATETIME", name: "modifieddate" }
+      shoppingcartitemid: { type: "INTEGER" }
+      shoppingcartid: { type: "STRING" }
+      quantity: { type: "INTEGER" }
+      datecreated: { type: "ZONED DATETIME" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:9":
         type: "UNIQUE"
-        properties: ["p:9_0"]
+        properties: ["shoppingcartitemid"]
         name: "shoppingcartitem"
     extensions:
       indexes:
         "i:9":
           type: "TEXT"
           labels: ["shoppingcartitem"]
-          properties: ["p:9_0"]
+          properties: ["shoppingcartitemid"]
           name: "shoppingcartitem"
   "n:10":
     labels:
       identifier: "specialoffer"
     properties:
-      "p:10_0": { type: "INTEGER", name: "specialofferid" }
-      "p:10_1": { type: "STRING", name: "description" }
-      "p:10_2": { type: "FLOAT", name: "discountpct" }
-      "p:10_3": { type: "STRING", name: "type" }
-      "p:10_4": { type: "STRING", name: "category" }
-      "p:10_5": { type: "ZONED DATETIME", name: "startdate" }
-      "p:10_6": { type: "ZONED DATETIME", name: "enddate" }
-      "p:10_7": { type: "INTEGER", name: "minqty" }
-      "p:10_8": { type: "INTEGER", name: "maxqty" }
-      "p:10_9": { type: "STRING", name: "rowguid" }
-      "p:10_10": { type: "ZONED DATETIME", name: "modifieddate" }
+      specialofferid: { type: "INTEGER" }
+      description: { type: "STRING" }
+      discountpct: { type: "FLOAT" }
+      type: { type: "STRING" }
+      category: { type: "STRING" }
+      startdate: { type: "ZONED DATETIME" }
+      enddate: { type: "ZONED DATETIME" }
+      minqty: { type: "INTEGER" }
+      maxqty: { type: "INTEGER" }
+      rowguid: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:10":
         type: "UNIQUE"
-        properties: ["p:10_0"]
+        properties: ["specialofferid"]
         name: "specialoffer"
     extensions:
       indexes:
         "i:10":
           type: "TEXT"
           labels: ["specialoffer"]
-          properties: ["p:10_0"]
+          properties: ["specialofferid"]
           name: "specialoffer"
   "n:11":
     labels:
       identifier: "store"
     properties:
-      "p:11_0": { type: "INTEGER", name: "businessentityid" }
-      "p:11_4": { type: "STRING", name: "rowguid" }
-      "p:11_5": { type: "ZONED DATETIME", name: "modifieddate" }
+      businessentityid: { type: "INTEGER" }
+      rowguid: { type: "STRING" }
+      modifieddate: { type: "ZONED DATETIME" }
     constraints:
       "c:11":
         type: "UNIQUE"
-        properties: ["p:11_0"]
+        properties: ["businessentityid"]
         name: "store"
     extensions:
       indexes:
         "i:11":
           type: "TEXT"
           labels: ["store"]
-          properties: ["p:11_0"]
+          properties: ["businessentityid"]
           name: "store"
 relationships:
   "r:0":
@@ -300,7 +300,7 @@ relationships:
     from: { node: "n:4" }
     to: { node: "n:6" }
     properties:
-      "p:7_0": { type: "ZONED DATETIME", name: "modifieddate" }
+      modifieddate: { type: "ZONED DATETIME" }
   "r:8":
     type: "SALESTERRITORY"
     from: { node: "n:5" }
@@ -1439,203 +1439,203 @@ extensions:
         node: "n:0"
         table: "creditcard"
         properties:
-          "p:0_0": { column: "creditcardid" }
-          "p:0_1": { column: "cardtype" }
-          "p:0_2": { column: "cardnumber" }
-          "p:0_3": { column: "expmonth" }
-          "p:0_4": { column: "expyear" }
-          "p:0_5": { column: "modifieddate" }
-        identifying_properties: ["p:0_0"]
+          creditcardid: { column: "creditcardid" }
+          cardtype: { column: "cardtype" }
+          cardnumber: { column: "cardnumber" }
+          expmonth: { column: "expmonth" }
+          expyear: { column: "expyear" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["creditcardid"]
       - type: "NODE"
         node: "n:1"
         table: "currency"
         properties:
-          "p:1_0": { column: "currencycode" }
-          "p:1_2": { column: "modifieddate" }
-        identifying_properties: ["p:1_0"]
+          currencycode: { column: "currencycode" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["currencycode"]
       - type: "NODE"
         node: "n:2"
         table: "currencyrate"
         properties:
-          "p:2_0": { column: "currencyrateid" }
-          "p:2_1": { column: "currencyratedate" }
-          "p:2_4": { column: "averagerate" }
-          "p:2_5": { column: "endofdayrate" }
-          "p:2_6": { column: "modifieddate" }
-        identifying_properties: ["p:2_0"]
+          currencyrateid: { column: "currencyrateid" }
+          currencyratedate: { column: "currencyratedate" }
+          averagerate: { column: "averagerate" }
+          endofdayrate: { column: "endofdayrate" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["currencyrateid"]
       - type: "NODE"
         node: "n:3"
         table: "customer"
         properties:
-          "p:3_0": { column: "customerid" }
-          "p:3_4": { column: "rowguid" }
-          "p:3_5": { column: "modifieddate" }
-        identifying_properties: ["p:3_0"]
+          customerid: { column: "customerid" }
+          rowguid: { column: "rowguid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["customerid"]
       - type: "NODE"
         node: "n:4"
         table: "salesorderheader"
         properties:
-          "p:4_0": { column: "salesorderid" }
-          "p:4_1": { column: "revisionnumber" }
-          "p:4_2": { column: "orderdate" }
-          "p:4_3": { column: "duedate" }
-          "p:4_4": { column: "shipdate" }
-          "p:4_5": { column: "status" }
-          "p:4_16": { column: "creditcardapprovalcode" }
-          "p:4_18": { column: "subtotal" }
-          "p:4_19": { column: "taxamt" }
-          "p:4_20": { column: "freight" }
-          "p:4_21": { column: "totaldue" }
-          "p:4_22": { column: "comment" }
-          "p:4_23": { column: "rowguid" }
-          "p:4_24": { column: "modifieddate" }
-        identifying_properties: ["p:4_0"]
+          salesorderid: { column: "salesorderid" }
+          revisionnumber: { column: "revisionnumber" }
+          orderdate: { column: "orderdate" }
+          duedate: { column: "duedate" }
+          shipdate: { column: "shipdate" }
+          status: { column: "status" }
+          creditcardapprovalcode: { column: "creditcardapprovalcode" }
+          subtotal: { column: "subtotal" }
+          taxamt: { column: "taxamt" }
+          freight: { column: "freight" }
+          totaldue: { column: "totaldue" }
+          comment: { column: "comment" }
+          rowguid: { column: "rowguid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["salesorderid"]
       - type: "NODE"
         node: "n:5"
         table: "salesperson"
         properties:
-          "p:5_0": { column: "businessentityid" }
-          "p:5_2": { column: "salesquota" }
-          "p:5_3": { column: "bonus" }
-          "p:5_4": { column: "commissionpct" }
-          "p:5_5": { column: "salesytd" }
-          "p:5_6": { column: "saleslastyear" }
-          "p:5_7": { column: "rowguid" }
-          "p:5_8": { column: "modifieddate" }
-        identifying_properties: ["p:5_0"]
+          businessentityid: { column: "businessentityid" }
+          salesquota: { column: "salesquota" }
+          bonus: { column: "bonus" }
+          commissionpct: { column: "commissionpct" }
+          salesytd: { column: "salesytd" }
+          saleslastyear: { column: "saleslastyear" }
+          rowguid: { column: "rowguid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["businessentityid"]
       - type: "NODE"
         node: "n:6"
         table: "salesreason"
         properties:
-          "p:6_0": { column: "salesreasonid" }
-          "p:6_3": { column: "modifieddate" }
-        identifying_properties: ["p:6_0"]
+          salesreasonid: { column: "salesreasonid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["salesreasonid"]
       - type: "NODE"
         node: "n:7"
         table: "salestaxrate"
         properties:
-          "p:7_0": { column: "salestaxrateid" }
-          "p:7_2": { column: "taxtype" }
-          "p:7_3": { column: "taxrate" }
-          "p:7_5": { column: "rowguid" }
-          "p:7_6": { column: "modifieddate" }
-        identifying_properties: ["p:7_0"]
+          salestaxrateid: { column: "salestaxrateid" }
+          taxtype: { column: "taxtype" }
+          taxrate: { column: "taxrate" }
+          rowguid: { column: "rowguid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["salestaxrateid"]
       - type: "NODE"
         node: "n:8"
         table: "salesterritory"
         properties:
-          "p:8_0": { column: "territoryid" }
-          "p:8_3": { column: "group" }
-          "p:8_4": { column: "salesytd" }
-          "p:8_5": { column: "saleslastyear" }
-          "p:8_6": { column: "costytd" }
-          "p:8_7": { column: "costlastyear" }
-          "p:8_8": { column: "rowguid" }
-          "p:8_9": { column: "modifieddate" }
-        identifying_properties: ["p:8_0"]
+          territoryid: { column: "territoryid" }
+          group: { column: "group" }
+          salesytd: { column: "salesytd" }
+          saleslastyear: { column: "saleslastyear" }
+          costytd: { column: "costytd" }
+          costlastyear: { column: "costlastyear" }
+          rowguid: { column: "rowguid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["territoryid"]
       - type: "NODE"
         node: "n:9"
         table: "shoppingcartitem"
         properties:
-          "p:9_0": { column: "shoppingcartitemid" }
-          "p:9_1": { column: "shoppingcartid" }
-          "p:9_2": { column: "quantity" }
-          "p:9_4": { column: "datecreated" }
-          "p:9_5": { column: "modifieddate" }
-        identifying_properties: ["p:9_0"]
+          shoppingcartitemid: { column: "shoppingcartitemid" }
+          shoppingcartid: { column: "shoppingcartid" }
+          quantity: { column: "quantity" }
+          datecreated: { column: "datecreated" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["shoppingcartitemid"]
       - type: "NODE"
         node: "n:10"
         table: "specialoffer"
         properties:
-          "p:10_0": { column: "specialofferid" }
-          "p:10_1": { column: "description" }
-          "p:10_2": { column: "discountpct" }
-          "p:10_3": { column: "type" }
-          "p:10_4": { column: "category" }
-          "p:10_5": { column: "startdate" }
-          "p:10_6": { column: "enddate" }
-          "p:10_7": { column: "minqty" }
-          "p:10_8": { column: "maxqty" }
-          "p:10_9": { column: "rowguid" }
-          "p:10_10": { column: "modifieddate" }
-        identifying_properties: ["p:10_0"]
+          specialofferid: { column: "specialofferid" }
+          description: { column: "description" }
+          discountpct: { column: "discountpct" }
+          type: { column: "type" }
+          category: { column: "category" }
+          startdate: { column: "startdate" }
+          enddate: { column: "enddate" }
+          minqty: { column: "minqty" }
+          maxqty: { column: "maxqty" }
+          rowguid: { column: "rowguid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["specialofferid"]
       - type: "NODE"
         node: "n:11"
         table: "store"
         properties:
-          "p:11_0": { column: "businessentityid" }
-          "p:11_4": { column: "rowguid" }
-          "p:11_5": { column: "modifieddate" }
-        identifying_properties: ["p:11_0"]
+          businessentityid: { column: "businessentityid" }
+          rowguid: { column: "rowguid" }
+          modifieddate: { column: "modifieddate" }
+        identifying_properties: ["businessentityid"]
       - type: "RELATIONSHIP"
         relationship: "r:0"
         table: "customer"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "customerid" }
+          - { node_property: "customerid", relationship_column: "customerid" }
         to_node_identifier:
-          - { node_property: "p:8_0", relationship_column: "territoryid" }
+          - { node_property: "territoryid", relationship_column: "territoryid" }
       - type: "RELATIONSHIP"
         relationship: "r:1"
         table: "customer"
         from_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "customerid" }
+          - { node_property: "customerid", relationship_column: "customerid" }
         to_node_identifier:
-          - { node_property: "p:11_0", relationship_column: "storeid" }
+          - { node_property: "businessentityid", relationship_column: "storeid" }
       - type: "RELATIONSHIP"
         relationship: "r:2"
         table: "salesorderheader"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "salesorderid" }
+          - { node_property: "salesorderid", relationship_column: "salesorderid" }
         to_node_identifier:
-          - { node_property: "p:0_0", relationship_column: "creditcardid" }
+          - { node_property: "creditcardid", relationship_column: "creditcardid" }
       - type: "RELATIONSHIP"
         relationship: "r:3"
         table: "salesorderheader"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "salesorderid" }
+          - { node_property: "salesorderid", relationship_column: "salesorderid" }
         to_node_identifier:
-          - { node_property: "p:2_0", relationship_column: "currencyrateid" }
+          - { node_property: "currencyrateid", relationship_column: "currencyrateid" }
       - type: "RELATIONSHIP"
         relationship: "r:4"
         table: "salesorderheader"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "salesorderid" }
+          - { node_property: "salesorderid", relationship_column: "salesorderid" }
         to_node_identifier:
-          - { node_property: "p:3_0", relationship_column: "customerid" }
+          - { node_property: "customerid", relationship_column: "customerid" }
       - type: "RELATIONSHIP"
         relationship: "r:5"
         table: "salesorderheader"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "salesorderid" }
+          - { node_property: "salesorderid", relationship_column: "salesorderid" }
         to_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "salespersonid" }
+          - { node_property: "businessentityid", relationship_column: "salespersonid" }
       - type: "RELATIONSHIP"
         relationship: "r:6"
         table: "salesorderheader"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "salesorderid" }
+          - { node_property: "salesorderid", relationship_column: "salesorderid" }
         to_node_identifier:
-          - { node_property: "p:8_0", relationship_column: "territoryid" }
+          - { node_property: "territoryid", relationship_column: "territoryid" }
       - type: "RELATIONSHIP"
         relationship: "r:7"
         table: "salesorderheadersalesreason"
         from_node_identifier:
-          - { node_property: "p:4_0", relationship_column: "salesorderid" }
+          - { node_property: "salesorderid", relationship_column: "salesorderid" }
         to_node_identifier:
-          - { node_property: "p:6_0", relationship_column: "salesreasonid" }
+          - { node_property: "salesreasonid", relationship_column: "salesreasonid" }
         properties:
-          "p:7_0": { column: "modifieddate" }
+          modifieddate: { column: "modifieddate" }
       - type: "RELATIONSHIP"
         relationship: "r:8"
         table: "salesperson"
         from_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "businessentityid" }
+          - { node_property: "businessentityid", relationship_column: "businessentityid" }
         to_node_identifier:
-          - { node_property: "p:8_0", relationship_column: "territoryid" }
+          - { node_property: "territoryid", relationship_column: "territoryid" }
       - type: "RELATIONSHIP"
         relationship: "r:9"
         table: "store"
         from_node_identifier:
-          - { node_property: "p:11_0", relationship_column: "businessentityid" }
+          - { node_property: "businessentityid", relationship_column: "businessentityid" }
         to_node_identifier:
-          - { node_property: "p:5_0", relationship_column: "salespersonid" }
+          - { node_property: "businessentityid", relationship_column: "salespersonid" }

@@ -19,7 +19,6 @@ package org.neo4j.spec.graph.model.property
 import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.neo4j.spec.graph.model.property.extension.PropertyExtensions
-import org.neo4j.spec.graph.model.type.Named
 import org.neo4j.spec.graph.schema.Description
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
@@ -46,8 +45,6 @@ data class Property @JvmOverloads constructor(
     var key: Boolean? = null,
     @Description("Extensions for the property.")
     val extensions: PropertyExtensions = PropertyExtensions(),
-    @Description("Name of the property in the database, when different from its id.")
-    override var name: String? = null,
     @Description("Description of the property.")
     val description: String = "",
     @Description("Alternative names for the property.")
@@ -59,4 +56,4 @@ data class Property @JvmOverloads constructor(
     @SerialName("one_of")
     @Description("Values the property is restricted to.")
     val oneOf: MutableList<String> = mutableListOf()
-) : Named
+)

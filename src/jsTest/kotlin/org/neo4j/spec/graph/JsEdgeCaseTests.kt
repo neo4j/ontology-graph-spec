@@ -30,7 +30,7 @@ class JsEdgeCaseTests {
                 "n:1" to nodeJs(
                     labels = labelsJs("Movie"),
                     properties = recordOf(
-                        "p:n1:1" to propertyJs("LIST<STRING>", name = "genres", id = "p:n1:1"),
+                        "p:n1:1" to propertyJs("LIST<STRING>", id = "p:n1:1"),
                     ),
                     id = "n:1",
                     extensions = nodeExtensionsJs(display = nodeDisplayJs(0.0, 0.0))
@@ -75,7 +75,7 @@ class JsEdgeCaseTests {
         val decoded = GraphSpec.Json.decodeFromString(encoded, Type.DATA_MODEL)
         val node = decoded.nodes.values.single()
         assertEquals("Person", node.labels.identifier)
-        assertEquals("born", node.properties.values.single().name)
+        assertEquals("born", node.properties.keys.single())
     }
 
     @Test

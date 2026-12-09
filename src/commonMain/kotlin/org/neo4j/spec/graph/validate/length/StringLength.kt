@@ -74,7 +74,7 @@ object StringLength : Validation {
         check("description", description, MAX_DESCRIPTION_LENGTH, issues, *path.toTypedArray(), "description")
         for ((propertyId, property) in properties) {
             val propertyPath = (path + "properties" + propertyId).toTypedArray()
-            check("name", property.name, MAX_NAME_LENGTH, issues, *propertyPath, "name")
+            check("name", propertyId, MAX_NAME_LENGTH, issues, *propertyPath)
             check("description", property.description, MAX_DESCRIPTION_LENGTH, issues, *propertyPath, "description")
         }
         for ((constraintId, constraint) in constraints) {

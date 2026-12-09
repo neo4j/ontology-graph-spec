@@ -53,26 +53,24 @@ class RelationshipEditorTest {
         // Add Property
         val propId = RelationshipEditor.addProperty(model, relId)
         assertNotNull(rel.properties[propId])
-        assertNull(rel.properties[propId]?.name)
 
         // Update Property
         RelationshipEditor.setPropertyName(model, relId, propId, "NewName")
-        RelationshipEditor.setPropertyType(model, relId, propId, "VECTOR<FLOAT>")
-        RelationshipEditor.setPropertyDimension(model, relId, propId, 123)
-        RelationshipEditor.setPropertyMustExist(model, relId, propId, true)
+        RelationshipEditor.setPropertyType(model, relId, "NewName", "VECTOR<FLOAT>")
+        RelationshipEditor.setPropertyDimension(model, relId, "NewName", 123)
+        RelationshipEditor.setPropertyMustExist(model, relId, "NewName", true)
 
-        val prop = rel.properties[propId]!!
-        assertEquals("NewName", prop.name)
+        val prop = rel.properties["NewName"]!!
         assertEquals("VECTOR<FLOAT>", prop.type)
         assertEquals(123, prop.dimension)
         assertTrue(prop.mustExist!!)
 
-        RelationshipEditor.setPropertyDimension(model, relId, propId, null)
-        assertNull(rel.properties[propId]?.dimension)
+        RelationshipEditor.setPropertyDimension(model, relId, "NewName", null)
+        assertNull(rel.properties["NewName"]?.dimension)
 
         // Remove Property
-        RelationshipEditor.removeProperty(model, relId, propId)
-        assertNull(rel.properties[propId])
+        RelationshipEditor.removeProperty(model, relId, "NewName")
+        assertNull(rel.properties["NewName"])
     }
 
     @Test

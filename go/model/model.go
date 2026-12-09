@@ -529,8 +529,6 @@ type Property struct {
 	Key *bool `json:"key,omitempty"`
 	// Shorthand for an existence constraint. Expanded into constraints when the model is decoded.
 	MustExist *bool `json:"must_exist,omitempty"`
-	// Name of the property in the database, when different from its id.
-	Name *string `json:"name,omitempty"`
 	// Values the property is restricted to.
 	OneOf *[]string `json:"one_of,omitempty"`
 	// Pattern values of the property are expected to match.

@@ -32,8 +32,8 @@ A relationship of the graph.
 | `type` | string | Yes | Type of the relationship.
 | `from` | <<_relationship_end,relationship end>> | Yes | The node the relationship starts at.
 | `to` | <<_relationship_end,relationship end>> | Yes | The node the relationship ends at.
-| `properties` | map of xref:reference/properties.adoc#_property[property] | No | Properties of the relationship keyed
-by id.
+| `properties` | map of xref:reference/properties.adoc#_property[property] | No | Properties of the relationship
+keyed by their name in the database.
 | `constraints` | map of xref:reference/constraints-and-indexes.adoc#_relationship_constraint[relationship constraint] |
 No | Constraints on the relationship keyed by id.
 | `extensions` | xref:reference/extensions.adoc#_relationship_extensions[relationship extensions] | No | Extensions for

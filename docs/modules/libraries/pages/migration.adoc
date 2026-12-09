@@ -31,6 +31,12 @@ try {
 }
 ----
 
+== Data model versions
+
+The data model conversions are pinned at graph spec 1.2.0. A data model converts to 1.2.0, and the graph spec
+migrations carry it to newer versions from there. Converting a newer graph spec to a data model goes down to 1.2.0
+first. The data model adapter therefore doesn't need to track later graph spec versions.
+
 == Mapping identification
 
 Reading a `graph_spec` document written in 1.2.0 or earlier moves the `key` of each node and relationship mapping to
@@ -43,8 +49,9 @@ one property per identifier. These versions can only identify by properties, so 
 a node identifier with a `node_column` can't be written as them and is rejected. Pass the target version to
 `encodeToString` (Kotlin, Java and JavaScript), `FromGraphSpec` (Go) or `encode_to_version` (Rust).
 
-The data model only identifies nodes and relationships by properties, so a model whose mappings use
-`identifying_columns` can't be migrated to it until its mappings are converted to property identification.
+The data model only identifies nodes and relationships by properties. A model whose mappings use
+`identifying_columns` is rejected by the 2.0.0 to 1.2.0 migration, so convert those mappings to property
+identification first.
 
 Every library can convert a model's mappings between the two styles, returning a new model and leaving the original
 unchanged:
@@ -57,6 +64,19 @@ first property of the end node's mapping read from that column.
 A node identifier is resolved through the node mapping of the end node in the same mapping set, so the set must hold
 exactly one mapping for that node. The conversion fails when a property isn't mapped to a column, a column isn't mapped
 to a property, or an end node doesn't have exactly one node mapping.
+
+== Property names
+
+A property's key is its name in the database in 2.0.0. Reading a `graph_spec` document written in 1.2.0 or earlier
+re-keys each property by its `name` and rewrites every reference to it, including constraint and index properties and
+data source mappings. A `name` that is absent or blank keeps the property id. Two properties whose names collide in the
+same node or relationship are rejected. Writing a model as 1.2.0 or earlier writes each property's key as its `name`,
+so the original id is not preserved. References inside `custom` extension data are not rewritten.
+
+At 1.2.0 a property's key is its model id and `name` is its name in the database, so converting a data model to and
+from 1.2.0 preserves both. Converting a newer graph spec down to 1.2.0 writes the property key as `name` first, so the
+data model receives the graph spec key as both its `$id` and `token`. Property keys shared by more than one label or
+relationship type get owner-scoped `$id`s, so the references stay unambiguous.
 
 == Fields carried to and from the data model
 

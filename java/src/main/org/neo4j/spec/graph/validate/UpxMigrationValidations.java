@@ -25,7 +25,6 @@ import org.neo4j.spec.graph.validate.node.NodeLabelToken;
 import org.neo4j.spec.graph.validate.node.NodeMappingKey;
 import org.neo4j.spec.graph.validate.node.NodeMappingKeyType;
 import org.neo4j.spec.graph.validate.node.NodeProperties;
-import org.neo4j.spec.graph.validate.node.NodePropertyDuplicateName;
 import org.neo4j.spec.graph.validate.node.NodePropertyEmptyName;
 import org.neo4j.spec.graph.validate.node.constraint.NodeCompositeConstraintPropertyType;
 import org.neo4j.spec.graph.validate.node.constraint.NodeConstraintDuplicatePropertySet;
@@ -35,7 +34,6 @@ import org.neo4j.spec.graph.validate.node.constraint.NodeExistenceConstraint;
 import org.neo4j.spec.graph.validate.node.constraint.NodeKeyOverlap;
 import org.neo4j.spec.graph.validate.relationship.RelationshipIndexProperties;
 import org.neo4j.spec.graph.validate.relationship.RelationshipNodes;
-import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyDuplicateName;
 import org.neo4j.spec.graph.validate.relationship.RelationshipPropertyEmptyName;
 import org.neo4j.spec.graph.validate.relationship.RelationshipType;
 import org.neo4j.spec.graph.validate.relationship.RelationshipTypeToken;
@@ -71,9 +69,7 @@ public final class UpxMigrationValidations {
             TableColumnDuplicateName.INSTANCE,
             TableColumnType.INSTANCE,
             NodePropertyEmptyName.INSTANCE,
-            NodePropertyDuplicateName.INSTANCE,
             RelationshipPropertyEmptyName.INSTANCE,
-            RelationshipPropertyDuplicateName.INSTANCE,
             MappingDependencies.INSTANCE);
 
     private static final List<Validation> DRAFT = List.of(NodeLabel.INSTANCE, RelationshipType.INSTANCE);

@@ -62,7 +62,7 @@ class StringLengthTest {
         val node = Node(
             description = "a".repeat(MAX_DESCRIPTION_LENGTH),
             properties = mutableMapOf(
-                "p" to Property(name = "a".repeat(MAX_NAME_LENGTH), description = "a".repeat(MAX_DESCRIPTION_LENGTH))
+                "a".repeat(MAX_NAME_LENGTH) to Property(description = "a".repeat(MAX_DESCRIPTION_LENGTH))
             ),
             constraints = mutableMapOf(
                 "c" to NodeConstraint(
@@ -103,13 +103,12 @@ class StringLengthTest {
 
     @Test
     fun `fail when node fields are too long`() {
+        val longName = "a".repeat(MAX_NAME_LENGTH + 1)
         val node = Node(
             description = "a".repeat(MAX_DESCRIPTION_LENGTH + 1),
             properties = mutableMapOf(
-                "p" to Property(
-                    name = "a".repeat(MAX_NAME_LENGTH + 1),
-                    description = "a".repeat(MAX_DESCRIPTION_LENGTH + 1)
-                )
+                longName to Property(),
+                "p" to Property(description = "a".repeat(MAX_DESCRIPTION_LENGTH + 1))
             ),
             constraints = mutableMapOf(
                 "c" to NodeConstraint(
@@ -133,7 +132,7 @@ class StringLengthTest {
         assertEquals(
             listOf<String?>(
                 "/nodes/n/description",
-                "/nodes/n/properties/p/name",
+                "/nodes/n/properties/$longName",
                 "/nodes/n/properties/p/description",
                 "/nodes/n/constraints/c/name",
                 "/nodes/n/extensions/indexes/i/name"

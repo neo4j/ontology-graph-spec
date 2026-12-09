@@ -6,7 +6,7 @@ import kotlin.test.assertTrue
 
 class PropertyEditorTest {
 
-    private fun property() = propertyJs(name = "p", id = "p")
+    private fun property() = propertyJs(id = "p")
 
     @Test
     fun testOneOfDefaultsEmpty() {

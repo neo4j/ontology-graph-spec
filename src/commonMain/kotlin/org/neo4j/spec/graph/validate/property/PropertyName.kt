@@ -24,42 +24,18 @@ import org.neo4j.spec.graph.validate.jsonPointerOf
 import kotlin.jvm.JvmName
 
 /**
- * Shared logic for empty and duplicate property name checks.
+ * The property id is the property's name in the database, so it must not be blank.
  * Used by both node and relationship property validators.
- *
- * UPX: `getPropertyErrors` (errors.ts#L112-L124), same logic for nodes and relationships.
  */
-fun emptyPropertyName(propertyId: String, property: Property, vararg entityPath: Any): Issue? {
-    val name = property.name
-    if (name.isNullOrBlank()) {
-        return Issue(
-            code = "missing_property_name",
-            message = "Missing name for property '$propertyId'",
-            path = jsonPointerOf(*entityPath, "properties", propertyId, "name")
-        )
+fun emptyPropertyName(propertyId: String, vararg entityPath: Any): Issue? {
+    if (!propertyId.isBlank()) {
+        return null
     }
-    return null
-}
-
-fun duplicatePropertyName(
-    properties: Map<String, Property>,
-    propertyId: String,
-    property: Property,
-    vararg entityPath: Any
-): Issue? {
-    val name = property.name ?: return null
-    if (name.isBlank()) return null
-    val isDuplicate = properties.any { (otherId, other) ->
-        otherId != propertyId && other.name == name
-    }
-    if (isDuplicate) {
-        return Issue(
-            code = "duplicate_property_name",
-            message = "Duplicate property name '$name'",
-            path = jsonPointerOf(*entityPath, "properties", propertyId, "name")
-        )
-    }
-    return null
+    return Issue(
+        code = "missing_property_name",
+        message = "Missing name for property '$propertyId'",
+        path = jsonPointerOf(*entityPath, "properties", propertyId)
+    )
 }
 
 /**

@@ -66,6 +66,12 @@ class GraphSpecV20GraphSpecV12Test {
     }
 
     @Test
+    void propertyNamesAreWrittenAsThePropertyId() {
+        var encoded = encode(IDENTIFIED, Version.V1_2);
+        assertTrue(encoded.contains("\"name\": \"id\""));
+    }
+
+    @Test
     void a120DocumentRoundTrips() {
         var encoded = encode(IDENTIFIED, Version.V1_2);
         assertEquals(

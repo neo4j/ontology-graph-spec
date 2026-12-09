@@ -16,7 +16,6 @@ class PropertyJsTest : JsMappingTest<Property, PropertyJs>() {
         unique = true,
         key = true,
         extensions = PropertyExtensions(mutableMapOf("key1" to "val1")),
-        name = "propertyName",
         aliases = mutableListOf("alias1", "alias2"),
         reference = "ref",
         pattern = "^a.*",
@@ -35,7 +34,6 @@ class PropertyJsTest : JsMappingTest<Property, PropertyJs>() {
         assertTrue(jsObject.key!!)
         assertEquals<Any?>("val1", jsObject.extensions.custom["key1"])
         assertEquals("propertyId", jsObject.id)
-        assertEquals("propertyName", jsObject.name)
         assertEquals(listOf("alias1", "alias2"), jsObject.aliases.toList())
         assertEquals("ref", jsObject.reference)
         assertEquals("^a.*", jsObject.pattern)

@@ -30,6 +30,7 @@ import org.neo4j.spec.graph.model.node.extension.nodeIndexJs
 import org.neo4j.spec.graph.model.property.PropertyEditor
 import org.neo4j.spec.graph.model.property.PropertyJs
 import org.neo4j.spec.graph.model.property.propertyJs
+import org.neo4j.spec.graph.model.property.rekeyNodeProperty
 import org.neo4j.spec.graph.model.remove
 
 /**
@@ -113,8 +114,7 @@ class NodeEditor {
 
         @JsStatic
         fun setPropertyName(model: GraphModelJs, nodeId: String, propertyId: String, name: String) {
-            val property = getProperty(model, nodeId, propertyId)
-            PropertyEditor.setName(property, name)
+            rekeyNodeProperty(model, nodeId, propertyId, name)
         }
 
         @JsStatic

@@ -548,9 +548,9 @@ class DataModelV3GraphSpecMigrationTest {
         assertEquals("obj1", mapping.string("relationship"))
         assertEquals("WORKS_IN", mapping.string("table"))
 
-        val start = mapping.listOfMaps("from_node_identifier").single()
-        assertEquals("propA", start.string("node_property"))
-        assertEquals("COL_A", start.string("relationship_column"))
+        val startProps = mapping.map("from_node").map("properties")
+        assertTrue(startProps.containsKey("propA"))
+        assertEquals("COL_A", startProps.map("propA").string("column"))
     }
 
     @Test
