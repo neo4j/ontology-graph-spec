@@ -99,4 +99,41 @@ class GraphSpecV20GraphSpecV12Test {
         )
         assertFailsWith<IllegalArgumentException> { encode(json) }
     }
+
+    private fun withTools(extensions: String, node: String = "", relationship: String = "") = """
+        {
+          "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+          "version": "1",
+          "id": "test",
+          "nodes": { "a": { "properties": { "id": { "type": "STRING" } } $node } },
+          "relationships": { "r": { "type": "R", "from": { "node": "a" }, "to": { "node": "a" } $relationship } },
+          "extensions": { $extensions }
+        }
+    """.trimIndent()
+
+    private val tool = """{ "type": "CANONICAL_READ_QUERY", "name": "N", "description": "D", "query": "RETURN 1" }"""
+
+    @Test
+    fun `tools can't be migrated`() {
+        val root = assertFailsWith<IllegalArgumentException> {
+            encode(withTools(""""tools": { "t": $tool }"""))
+        }
+        assertTrue(root.message!!.contains("/extensions/tools/t"))
+        val node = assertFailsWith<IllegalArgumentException> {
+            encode(withTools("", node = """, "extensions": { "tools": { "t": $tool } }"""))
+        }
+        assertTrue(node.message!!.contains("/nodes/a/extensions/tools/t"))
+        val relationship = assertFailsWith<IllegalArgumentException> {
+            encode(withTools("", relationship = """, "extensions": { "tools": { "t": $tool } }"""))
+        }
+        assertTrue(relationship.message!!.contains("/relationships/r/extensions/tools/t"))
+    }
+
+    @Test
+    fun `empty tools migrate`() {
+        val encoded = encode(withTools(""""tools": {}""", node = """, "extensions": { "tools": {} }"""))
+        assertTrue(encoded.contains("/1.2.0/schema.json"))
+        assertTrue(!encoded.contains("tools"))
+        assertTrue(encode(identified).contains("/1.2.0/schema.json"))
+    }
 }

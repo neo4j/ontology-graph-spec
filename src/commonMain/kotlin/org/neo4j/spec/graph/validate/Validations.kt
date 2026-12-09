@@ -75,6 +75,8 @@ import org.neo4j.spec.graph.validate.table.TableColumnDuplicateName
 import org.neo4j.spec.graph.validate.table.TableColumnEmptyName
 import org.neo4j.spec.graph.validate.table.TableColumnSupportedDuplicate
 import org.neo4j.spec.graph.validate.table.TableColumnType
+import org.neo4j.spec.graph.validate.tool.ToolIdFormat
+import org.neo4j.spec.graph.validate.tool.ToolParameterType
 import kotlin.js.JsExport
 import kotlin.js.JsStatic
 import kotlin.jvm.JvmStatic
@@ -118,7 +120,9 @@ class Validations {
             RelationshipConstraintPropertyDuplicate,
             NodeMappingKeyDuplicate,
             RelationshipMappingKeyDuplicate,
-            TableColumnSupportedDuplicate
+            TableColumnSupportedDuplicate,
+            ToolIdFormat,
+            ToolParameterType
         )
 
         // Every node has an identifier label and every relationship a type and from and to nodes.

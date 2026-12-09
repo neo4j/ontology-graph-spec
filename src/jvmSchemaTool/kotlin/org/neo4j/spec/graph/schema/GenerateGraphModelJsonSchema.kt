@@ -53,8 +53,12 @@ fun main(args: Array<String>) {
         )
     val schema = json.parseToJsonElement(generator.generateSchema(GraphModel.serializer().descriptor).encodeToString(json)).jsonObject
     val deprecated = deprecatedProperties(GraphModel.serializer().descriptor)
+    val keyPatterns = keyPatterns(GraphModel.serializer().descriptor)
     out.writeText(
-        json.encodeToString(JsonElement.serializer(), withId(withDeprecated(schema, deprecated), Version.schemaUrl(Version.LATEST)))
+        json.encodeToString(
+            JsonElement.serializer(),
+            withId(withKeyPatterns(withDeprecated(schema, deprecated), keyPatterns), Version.schemaUrl(Version.LATEST))
+        )
     )
 }
 
@@ -76,6 +80,51 @@ private fun deprecatedProperties(root: SerialDescriptor): Map<String, Set<String
     }
     visit(root)
     return found
+}
+
+/**
+ * Definition name to its map properties marked [SchemaKeyPattern], by property name, found by walking the descriptor tree.
+ */
+@OptIn(ExperimentalSerializationApi::class)
+private fun keyPatterns(root: SerialDescriptor): Map<String, Map<String, String>> {
+    val found = mutableMapOf<String, MutableMap<String, String>>()
+    val seen = mutableSetOf<SerialDescriptor>()
+    fun visit(descriptor: SerialDescriptor) {
+        if (!seen.add(descriptor)) return
+        for (i in 0 until descriptor.elementsCount) {
+            descriptor.getElementAnnotations(i).filterIsInstance<SchemaKeyPattern>().firstOrNull()?.let {
+                found.getOrPut(descriptor.serialName.removeSuffix("?")) { mutableMapOf() }[descriptor.getElementName(i)] = it.pattern
+            }
+        }
+        descriptor.elementDescriptors.forEach(::visit)
+    }
+    visit(root)
+    return found
+}
+
+/**
+ * Adds `"propertyNames": {"pattern": ...}` to each map property marked [SchemaKeyPattern] in `$defs`.
+ */
+private fun withKeyPatterns(schema: JsonObject, patterns: Map<String, Map<String, String>>): JsonObject {
+    val defs = schema["\$defs"]?.jsonObject ?: return schema
+    val updated = JsonObject(
+        defs.mapValues { (name, def) ->
+            val byProperty = patterns[name] ?: return@mapValues def
+            val properties = def.jsonObject["properties"]?.jsonObject ?: return@mapValues def
+            JsonObject(
+                def.jsonObject + (
+                    "properties" to JsonObject(
+                        properties.mapValues { (property, value) ->
+                            val pattern = byProperty[property] ?: return@mapValues value
+                            val names = JsonObject(mapOf("pattern" to JsonPrimitive(pattern)))
+                            JsonObject(value.jsonObject + ("propertyNames" to names))
+                        }
+                    )
+                    )
+            )
+        }
+    )
+    return JsonObject(schema + ("\$defs" to updated))
 }
 
 /**
