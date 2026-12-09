@@ -28,6 +28,15 @@ func TestDocuments(t *testing.T) {
 			// round-trip to itself and validate clean, rather than encode to the canonical model.json
 			files, err := filepath.Glob(filepath.Join(dir, "*.json"))
 			require.NoError(t, err)
+			// `as-<version>.json` is what model.json is encoded as when targeting that older spec version
+			olderVersions, err := filepath.Glob(filepath.Join(dir, "as-*.json"))
+			require.NoError(t, err)
+			for _, file := range olderVersions {
+				version := strings.TrimSuffix(strings.TrimPrefix(filepath.Base(file), "as-"), ".json")
+				encoded, err := migration.FromGraphSpec(decode(t, filepath.Join(dir, "model.json")), migration.ModelTypeGraphSpec, migration.ModelVersion(version))
+				require.NoError(t, err)
+				require.JSONEq(t, read(t, file), encoded, "model.json encoded as %s", version)
+			}
 			for _, file := range files {
 				if !strings.Contains(read(t, file), "/"+string(migration.ModelVersionGraphSpecLatest)+"/schema.json") {
 					// Forms written in an older spec version are migrated, as they may use fields the Go model

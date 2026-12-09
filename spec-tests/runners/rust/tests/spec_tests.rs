@@ -24,6 +24,34 @@ fn documents() {
         let json = read(&dir.join("model.json"));
         let yaml = read(&dir.join("model.yaml"));
 
+        for file in older_version_files(&dir) {
+            let name = file.file_name().unwrap().to_str().unwrap();
+            let version = name
+                .strip_prefix("as-")
+                .and_then(|name| name.rsplit_once('.'))
+                .map(|(version, _)| version)
+                .unwrap();
+            let model = decode(&dir.join("model.json"));
+            let is_yaml = file.extension().and_then(|e| e.to_str()) == Some("yaml");
+            let spec = if is_yaml {
+                GraphSpec::Yaml
+            } else {
+                GraphSpec::Json
+            };
+            let encoded = spec
+                .encode_to_version(&model, version)
+                .unwrap_or_else(|error| panic!("{name} encoded as {version}: {error}"));
+            if is_yaml {
+                assert_eq!(read(&file), encoded, "model.json encoded as {version} YAML");
+            } else {
+                assert_eq!(
+                    json_value(&read(&file)),
+                    json_value(&encoded),
+                    "model.json encoded as {version} JSON"
+                );
+            }
+        }
+
         for file in document_files(&dir) {
             let model = decode(&file);
             let encoded_json = GraphSpec::Json.encode(&model).unwrap();
@@ -182,6 +210,22 @@ fn document_files(dir: &Path) -> Vec<PathBuf> {
         .collect();
     others.sort();
     files.extend(others);
+    files
+}
+
+/// The `as-<version>` files, which `model.json` is encoded as when targeting that older spec
+/// version.
+fn older_version_files(dir: &Path) -> Vec<PathBuf> {
+    let mut files: Vec<PathBuf> = fs::read_dir(dir)
+        .unwrap()
+        .filter_map(|entry| entry.ok().map(|entry| entry.path()))
+        .filter(|path| {
+            path.file_name()
+                .and_then(|name| name.to_str())
+                .is_some_and(|name| name.starts_with("as-"))
+        })
+        .collect();
+    files.sort();
     files
 }
 

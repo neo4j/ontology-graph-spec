@@ -40,6 +40,18 @@ class SpecTests {
         return caseDirs("documents").map(dir -> dynamicTest(dir.getFileName().toString(), () -> {
             Path json = dir.resolve("model.json");
             Path yaml = dir.resolve("model.yaml");
+            for (Path file : olderVersionFiles(dir)) {
+                String name = file.getFileName().toString();
+                String version = name.substring("as-".length(), name.lastIndexOf('.'));
+                GraphSpec spec = name.endsWith(".yaml") ? Api.yaml() : Api.json();
+                String encoded = spec.encodeToString(decode(json), "graph_spec", version);
+                if (name.endsWith(".yaml")) {
+                    assertEquals(read(file), encoded, "model.json encoded as " + version + " YAML");
+                } else {
+                    assertEquals(
+                        JSON.readTree(read(file)), JSON.readTree(encoded), "model.json encoded as " + version + " JSON");
+                }
+            }
             for (Path file : documentFiles(dir)) {
                 GraphModel model = decode(file);
                 assertEquals(
@@ -115,6 +127,15 @@ class SpecTests {
                 .forEach(files::add);
         }
         return files;
+    }
+
+    /** The {@code as-<version>} files, which {@code model.json} is encoded as when targeting that older spec version. */
+    private static List<Path> olderVersionFiles(Path dir) throws IOException {
+        try (Stream<Path> entries = Files.list(dir)) {
+            return entries.filter(f -> f.getFileName().toString().matches("as-.+\\.(json|yaml)"))
+                .sorted()
+                .toList();
+        }
     }
 
     private static GraphModel decode(Path file) throws IOException {

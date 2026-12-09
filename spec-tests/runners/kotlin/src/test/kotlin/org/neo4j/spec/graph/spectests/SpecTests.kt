@@ -70,7 +70,18 @@ class SpecTests {
                 val model = decode(documentFiles(dir).first { it.exists() })
                 json.writeText(prettyJson(GraphSpec.Json.encodeToString(model)))
                 yaml.writeText(GraphSpec.Yaml.encodeToString(model))
+                for ((file, version) in legacyFiles(dir)) {
+                    file.writeText(encodeLegacy(model, file, version))
+                }
                 return@dynamicTest
+            }
+            for ((file, version) in legacyFiles(dir)) {
+                val encoded = encodeLegacy(decode(json), file, version)
+                if (file.extension == "json") {
+                    assertJsonEquals(file.readText(), encoded, "model.json encoded as $version JSON")
+                } else {
+                    assertEquals(file.readText(), encoded, "model.json encoded as $version YAML")
+                }
             }
             for (file in documentFiles(dir)) {
                 val model = decode(file)
@@ -158,6 +169,20 @@ class SpecTests {
     private fun documentFiles(dir: File): List<File> =
         listOf(dir.resolve("model.json"), dir.resolve("model.yaml")) +
             dir.listFiles { file -> file.extension in setOf("json", "yaml") && !file.name.startsWith("model.") }!!.sorted()
+
+    /**
+     * The `as-<version>.json` and `.yaml` files of a documents case, which `model.json` is encoded as when
+     * targeting that older spec version.
+     */
+    private fun legacyFiles(dir: File): List<Pair<File, String>> =
+        dir.listFiles { file -> Regex("as-.+\\.(json|yaml)").matches(file.name) }!!
+            .sorted()
+            .map { it to it.name.removePrefix("as-").substringBeforeLast('.') }
+
+    private fun encodeLegacy(model: GraphModel, file: File, version: String): String {
+        if (file.extension == "yaml") return GraphSpec.Yaml.encodeToString(model, targetVersion = version)
+        return prettyJson(GraphSpec.Json.encodeToString(model, targetVersion = version))
+    }
 
     private fun decode(file: File): GraphModel =
         (if (file.extension == "yaml") GraphSpec.Yaml else GraphSpec.Json).decodeFromString(file.readText())

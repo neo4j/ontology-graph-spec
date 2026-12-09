@@ -34,6 +34,8 @@ const documentFiles = (dir) => [
 ];
 // JavaScript has a single number type, so it writes a whole float as `100` where the other libraries write `100.0`
 const withoutWholeFloatZero = (yaml) => yaml.replace(/(?<=(?:: |^\s*- |\[|\[[\d., -]*, ))(-?\d+)\.0(?=$|,|\]| \})/gm, "$1");
+const olderVersionFiles = (dir) =>
+  readdirSync(dir).filter((name) => /^as-.+\.(json|yaml)$/.test(name)).sort().map((name) => join(dir, name));
 const decode = (file) => (file.endsWith(".yaml") ? GraphSpec.Yaml : GraphSpec.Json).decodeFromString(read(file));
 const validate = (model, set) => GraphModel.validate(model, sets[set]).asJsReadonlyArrayView();
 
@@ -48,6 +50,17 @@ for (const dir of caseDirs("documents")) {
   test(`documents/${basename(dir)}`, () => {
     const json = join(dir, "model.json");
     const yaml = join(dir, "model.yaml");
+    for (const file of olderVersionFiles(dir)) {
+      // `as-<version>.json|yaml` is what model.json is encoded as when targeting that older spec version
+      const version = basename(file).replace(/^as-/, "").replace(/\.(json|yaml)$/, "");
+      const spec = file.endsWith(".yaml") ? GraphSpec.Yaml : GraphSpec.Json;
+      const encoded = spec.encodeToString(decode(json), "graph_spec", version);
+      if (file.endsWith(".yaml")) {
+        assert.equal(encoded, withoutWholeFloatZero(read(file)), `model.json encoded as ${version} YAML`);
+      } else {
+        assert.deepEqual(JSON.parse(encoded), JSON.parse(read(file)), `model.json encoded as ${version} JSON`);
+      }
+    }
     for (const file of documentFiles(dir)) {
       const model = decode(file);
       assert.deepEqual(JSON.parse(GraphSpec.Json.encodeToString(model)), JSON.parse(read(json)), `${basename(file)} encoded as JSON`);
