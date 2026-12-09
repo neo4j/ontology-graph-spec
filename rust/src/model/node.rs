@@ -25,6 +25,7 @@ use super::constraint::Constraint;
 use super::custom::{CustomExtensions, CustomValue};
 use super::index_option::IndexOption;
 use super::property::Property;
+use super::tool::Tool;
 use super::types::IndexType;
 use crate::model::{is_default, serialize_finite_f64};
 
@@ -91,6 +92,9 @@ pub struct NodeExtensions {
     /// Optional visual information of this node.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub display: Option<NodeDisplay>,
+    /// Tools keyed by id.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub tools: IndexMap<String, Tool>,
     /// User-defined arbitrary data.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub custom: IndexMap<String, CustomValue>,

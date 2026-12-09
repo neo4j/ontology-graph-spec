@@ -34,6 +34,7 @@ pub(crate) mod notation;
 pub mod property;
 pub mod relationship;
 pub mod source;
+pub mod tool;
 pub mod types;
 pub mod version;
 
@@ -48,6 +49,7 @@ use mapping_conversion::{MappingConversionError, MappingIdentification};
 use node::Node;
 use relationship::Relationship;
 use source::Table;
+use tool::Tool;
 
 /// A graph model: the whole ontology.
 #[derive(Clone, Debug, Default, PartialEq, Serialize, Deserialize)]
@@ -122,6 +124,9 @@ pub struct GraphModelExtensions {
     /// importing.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub data_source_mappings: IndexMap<String, Vec<Mapping>>,
+    /// Tools keyed by id.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub tools: IndexMap<String, Tool>,
     /// User-defined arbitrary data.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub custom: IndexMap<String, CustomValue>,

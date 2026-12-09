@@ -54,6 +54,7 @@ pub(crate) mod relationship_index;
 pub(crate) mod relationship_mapping;
 pub(crate) mod schema_url;
 pub(crate) mod table;
+pub(crate) mod tool;
 
 use std::collections::BTreeMap;
 use std::sync::Arc;
@@ -229,6 +230,8 @@ impl ValidationSet {
                 Arc::new(node_mapping::NodeMappingKeyDuplicate),
                 Arc::new(relationship_mapping::RelationshipMappingKeyDuplicate),
                 Arc::new(table::TableColumnSupportedDuplicate),
+                Arc::new(tool::ToolId),
+                Arc::new(tool::ToolParameterType),
             ],
         }
     }

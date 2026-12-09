@@ -99,6 +99,17 @@ impl ConstraintType {
 }
 
 string_enum! {
+    /// What a tool's query does.
+    pub enum ToolType {
+        /// A query which only reads the graph.
+        #[default]
+        CanonicalReadQuery => "CANONICAL_READ_QUERY",
+        /// A query which changes the graph.
+        CanonicalWriteQuery => "CANONICAL_WRITE_QUERY",
+    }
+}
+
+string_enum! {
     /// The type of an index.
     pub enum IndexType {
         /// A full-text index.
