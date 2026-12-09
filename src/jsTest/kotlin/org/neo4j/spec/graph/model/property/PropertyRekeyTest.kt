@@ -17,6 +17,7 @@ import org.neo4j.spec.graph.model.node.extension.nodeIndexJs
 import org.neo4j.spec.graph.model.node.labelsJs
 import org.neo4j.spec.graph.model.node.nodeConstraintJs
 import org.neo4j.spec.graph.model.node.nodeJs
+import org.neo4j.spec.graph.model.toMap
 import org.neo4j.spec.graph.model.relationship.RelationshipEditor
 import org.neo4j.spec.graph.model.relationship.relationshipConstraintJs
 import org.neo4j.spec.graph.model.relationship.relationshipJs
@@ -171,6 +172,98 @@ class PropertyRekeyTest {
         }
         assertFailsWith<IllegalStateException> {
             RelationshipEditor.setPropertyName(relationshipModel, "missing", "missing", "missing")
+        }
+    }
+
+    @Test
+    fun `renaming a node property keeps its position`() {
+        val model = graphModelJs(
+            version = "1",
+            id = "test",
+            nodes = recordOf(
+                "n:0" to nodeJs(
+                    properties = recordOf(
+                        "a" to propertyJs(id = "a"),
+                        "b" to propertyJs(id = "b"),
+                        "c" to propertyJs(id = "c")
+                    ),
+                    id = "n:0"
+                )
+            )
+        )
+
+        NodeEditor.setPropertyName(model, "n:0", "a", "renamed")
+
+        assertEquals(listOf("renamed", "b", "c"), model.nodes["n:0"]!!.properties.toMap().keys.toList())
+    }
+
+    @Test
+    fun `renaming a mapping property keeps its position`() {
+        val model = graphModelJs(
+            version = "1",
+            id = "test",
+            nodes = recordOf(
+                "n:0" to nodeJs(
+                    properties = recordOf("a" to propertyJs(id = "a"), "b" to propertyJs(id = "b")),
+                    id = "n:0"
+                )
+            ),
+            extensions = graphModelExtensionsJs(
+                dataSourceMappings = recordOf(
+                    "load" to arrayOf<MappingJs>(
+                        nodeMappingJs(
+                            node = "n:0",
+                            table = "t",
+                            properties = recordOf(
+                                "a" to propertyMappingJs("a_col"),
+                                "b" to propertyMappingJs("b_col")
+                            ),
+                            mode = "MERGE",
+                            matchLabel = null,
+                            identifyingProperties = arrayOf("a")
+                        )
+                    )
+                )
+            )
+        )
+
+        NodeEditor.setPropertyName(model, "n:0", "a", "renamed")
+
+        val mapping = model.extensions.dataSourceMappings["load"]!![0] as NodeMappingJs
+        assertEquals(listOf("renamed", "b"), mapping.properties.toMap().keys.toList())
+    }
+
+    @Test
+    fun `renaming to a blank name fails`() {
+        val nodeModel = graphModelJs(
+            version = "1",
+            id = "test",
+            nodes = recordOf("n:0" to nodeJs(properties = recordOf("old" to propertyJs(id = "old")), id = "n:0"))
+        )
+        assertFailsWith<IllegalArgumentException> {
+            NodeEditor.setPropertyName(nodeModel, "n:0", "old", "")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            NodeEditor.setPropertyName(nodeModel, "n:0", "old", "   ")
+        }
+        assertNotNull(nodeModel.nodes["n:0"]!!.properties["old"])
+
+        val relationshipModel = graphModelJs(
+            version = "1",
+            id = "test",
+            relationships = recordOf(
+                "r:0" to relationshipJs(
+                    type = "KNOWS",
+                    properties = recordOf("old" to propertyJs(id = "old")),
+                    id = "r:0"
+                )
+            )
+        )
+        assertFailsWith<IllegalArgumentException> {
+            RelationshipEditor.setPropertyName(relationshipModel, "r:0", "old", "")
+        }
+        assertFailsWith<IllegalArgumentException> {
+            RelationshipEditor.setPropertyName(relationshipModel, "r:0", "old", "   ")
         }
     }
 }

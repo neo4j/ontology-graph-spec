@@ -108,10 +108,10 @@ internal fun rekeyRelationshipProperty(model: GraphModelJs, relationshipId: Stri
 
 private fun rekeyProperty(properties: Record<String, PropertyJs>, propertyId: String, name: String, owner: String) {
     val property = properties.getOrThrow(propertyId, "Property")
+    require(name.isNotBlank()) { "Property name can't be blank" }
     if (properties[name] != null) error("Property '$name' already exists on $owner")
-    properties.remove(propertyId)
+    rekeyInOrder(properties, propertyId, name, "Property")
     property.id = name
-    properties[name] = property
 }
 
 private fun rekeyPropertyMapping(
@@ -120,10 +120,18 @@ private fun rekeyPropertyMapping(
     propertyId: String,
     name: String
 ): Array<String> {
-    val propertyMapping = properties[propertyId] ?: return identifyingProperties
-    properties.remove(propertyId)
-    properties[name] = propertyMapping
+    if (properties[propertyId] == null) return identifyingProperties
+    rekeyInOrder(properties, propertyId, name, "Property mapping")
     return renameInArray(identifyingProperties, propertyId, name)
+}
+
+/**
+ * Replaces a key without moving it to the end, as removing and re-adding a JS object property would.
+ */
+private fun <T> rekeyInOrder(values: Record<String, T>, propertyId: String, name: String, entity: String) {
+    val entries = Object.keys(values).map { key -> key to values.getOrThrow(key, entity) }
+    for ((key, _) in entries) values.remove(key)
+    for ((key, value) in entries) values[if (key == propertyId) name else key] = value
 }
 
 private fun renameInArray(values: Array<String>, propertyId: String, name: String): Array<String> =
