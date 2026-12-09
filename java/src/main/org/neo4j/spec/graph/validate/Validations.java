@@ -26,6 +26,9 @@ import org.neo4j.spec.graph.validate.mapping.MappingDependencies;
 import org.neo4j.spec.graph.validate.mapping.MappingIdentification;
 import org.neo4j.spec.graph.validate.mapping.MappingIdentifyingConsistency;
 import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier;
+import org.neo4j.spec.graph.validate.mapping.NodeMappingReferences;
+import org.neo4j.spec.graph.validate.mapping.QueryMappingReferences;
+import org.neo4j.spec.graph.validate.mapping.RelationshipMappingReferences;
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate;
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage;
 import org.neo4j.spec.graph.validate.node.NodeConstraints;
@@ -131,6 +134,9 @@ public final class Validations {
     private static final List<Validation> MAPPABLE = List.of(
             NodeMappingKey.INSTANCE,
             MappingDependencies.INSTANCE,
+            NodeMappingReferences.INSTANCE,
+            RelationshipMappingReferences.INSTANCE,
+            QueryMappingReferences.INSTANCE,
             RelationshipEndpointMapping.INSTANCE,
             RelationshipEndpointColumnType.INSTANCE,
             MappingColumns.INSTANCE,

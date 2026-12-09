@@ -387,3 +387,83 @@ fn validate_endpoint_column_types(
         ));
     }
 }
+
+pub(crate) struct RelationshipMappingReferences;
+
+impl Validation for RelationshipMappingReferences {
+    fn name(&self) -> &'static str {
+        "RelationshipMappingReferences"
+    }
+
+    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
+        for (list_id, mappings) in &model.extensions.data_source_mappings {
+            for (index, mapping) in mappings.iter().enumerate() {
+                let Mapping::Relationship(mapping) = mapping else {
+                    continue;
+                };
+                match model.relationships.get(&mapping.relationship) {
+                    None => issues.push(Issue::new(
+                        "missing_relationship_mapping_relationship",
+                        format!(
+                            "Missing relationship with id '{}' for relationship mapping",
+                            mapping.relationship
+                        ),
+                        ptr![
+                            "extensions",
+                            "data_source_mappings",
+                            list_id,
+                            index,
+                            "relationship"
+                        ],
+                    )),
+                    Some(relationship) => {
+                        for property_id in mapping.properties.keys() {
+                            if !relationship.properties.contains_key(property_id) {
+                                issues.push(Issue::with_details(
+                                    "invalid_relationship_mapping_property",
+                                    format!(
+                                        "Mapping property '{property_id}' is not a property of \
+                                         relationship '{}'",
+                                        mapping.relationship
+                                    ),
+                                    ptr![
+                                        "extensions",
+                                        "data_source_mappings",
+                                        list_id,
+                                        index,
+                                        "properties",
+                                        property_id
+                                    ],
+                                    [
+                                        ("relationship", mapping.relationship.clone()),
+                                        ("property", property_id.clone()),
+                                    ],
+                                ));
+                            }
+                        }
+                    }
+                }
+                if !model
+                    .extensions
+                    .data_source_tables
+                    .contains_key(&mapping.table)
+                {
+                    issues.push(Issue::new(
+                        "missing_relationship_mapping_table",
+                        format!(
+                            "Missing table with id '{}' for relationship mapping",
+                            mapping.table
+                        ),
+                        ptr![
+                            "extensions",
+                            "data_source_mappings",
+                            list_id,
+                            index,
+                            "table"
+                        ],
+                    ));
+                }
+            }
+        }
+    }
+}

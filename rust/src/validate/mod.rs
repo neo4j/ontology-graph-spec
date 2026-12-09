@@ -278,6 +278,9 @@ impl ValidationSet {
             validators: vec![
                 Arc::new(node_mapping::NodeMappingKey),
                 Arc::new(mapping::MappingDependencies),
+                Arc::new(node_mapping::NodeMappingReferences),
+                Arc::new(relationship_mapping::RelationshipMappingReferences),
+                Arc::new(mapping::QueryMappingReferences),
                 Arc::new(relationship_mapping::RelationshipEndpointMapping),
                 Arc::new(relationship_mapping::RelationshipEndpointColumnType),
                 Arc::new(mapping_columns::MappingColumns),

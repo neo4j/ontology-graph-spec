@@ -22,6 +22,9 @@ import org.neo4j.spec.graph.validate.mapping.MappingDependencies
 import org.neo4j.spec.graph.validate.mapping.MappingIdentification
 import org.neo4j.spec.graph.validate.mapping.MappingIdentifyingConsistency
 import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier
+import org.neo4j.spec.graph.validate.mapping.NodeMappingReferences
+import org.neo4j.spec.graph.validate.mapping.QueryMappingReferences
+import org.neo4j.spec.graph.validate.mapping.RelationshipMappingReferences
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage
 import org.neo4j.spec.graph.validate.node.NodeConstraints
@@ -155,6 +158,9 @@ class Validations {
         val mappable: List<Validation> = listOf(
             NodeMappingKey,
             MappingDependencies,
+            NodeMappingReferences,
+            RelationshipMappingReferences,
+            QueryMappingReferences,
             RelationshipEndpointMapping,
             RelationshipEndpointColumnType,
             MappingColumns,
