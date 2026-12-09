@@ -93,10 +93,21 @@ class DataModelV3GraphSpecMigrationTest {
     }
 
     @Test
-    fun `migrateNodes handles multiple labels with identifier and implied`() {
+    fun `migrateNodes ignores labels after the first in labels`() {
         val nodeLabels = listOf(
             schemaMapOf("\$id" to "L1", "token" to "Actor", "properties" to emptyList<Any>()),
-            schemaMapOf("\$id" to "L2", "token" to "Person", "properties" to emptyList<Any>()),
+            schemaMapOf(
+                "\$id" to "L2",
+                "token" to "Person",
+                "properties" to listOf(
+                    schemaMapOf(
+                        "\$id" to "p1",
+                        "token" to "name",
+                        "type" to schemaMapOf("type" to "string"),
+                        "nullable" to true
+                    )
+                )
+            ),
             schemaMapOf("\$id" to "L3", "token" to "Human", "properties" to emptyList<Any>())
         )
         val graphSchema = schemaMapOf(
@@ -115,7 +126,39 @@ class DataModelV3GraphSpecMigrationTest {
         assertNotNull(node)
         val labels = node.map("labels")
         assertEquals("Actor", labels.string("identifier"))
-        assertEquals(listOf("Person", "Human").toSchemaElement(), labels.list("implied"))
+        assertFalse(labels.containsKey("implied"))
+        assertFalse(node.containsKey("properties"))
+    }
+
+    @Test
+    fun `migrateNodes reads impliedLabels and optionalLabels`() {
+        val nodeLabels = listOf(
+            schemaMapOf("\$id" to "L1", "token" to "Actor", "properties" to emptyList<Any>()),
+            schemaMapOf("\$id" to "L2", "token" to "Person", "properties" to emptyList<Any>()),
+            schemaMapOf("\$id" to "L3", "token" to "Director", "properties" to emptyList<Any>())
+        )
+        val graphSchema = schemaMapOf(
+            "nodeLabels" to nodeLabels,
+            "nodeObjectTypes" to listOf(
+                schemaMapOf(
+                    "\$id" to "nodeObj",
+                    "labels" to listOf(mapOf("\$ref" to "#L1")),
+                    "impliedLabels" to listOf(mapOf("\$ref" to "#L2")),
+                    "optionalLabels" to listOf(mapOf("\$ref" to "#L3"))
+                ),
+                schemaMapOf("\$id" to "plain", "labels" to listOf(mapOf("\$ref" to "#L2")))
+            )
+        )
+
+        val nodes = migration.migrateNodes(graphSchema, emptyMap(), emptyMap())
+
+        val labels = assertNotNull(nodes["nodeObj"]).map("labels")
+        assertEquals("Actor", labels.string("identifier"))
+        assertEquals(listOf("Person").toSchemaElement(), labels.list("implied"))
+        assertEquals(listOf("Director").toSchemaElement(), labels.list("optional"))
+        val plainLabels = assertNotNull(nodes["plain"]).map("labels")
+        assertFalse(plainLabels.containsKey("implied"))
+        assertFalse(plainLabels.containsKey("optional"))
     }
 
     @Test
@@ -180,7 +223,13 @@ class DataModelV3GraphSpecMigrationTest {
             )
         )
 
-        val result = migration.convertIndexes(indexes, "label1", "Person", mapOf("p1" to "prop1", "p2" to "prop2"))
+        val result = migration.convertIndexes(
+            indexes,
+            "label1",
+            "Person",
+            mapOf("p1" to "prop1", "p2" to "prop2"),
+            ownerPrefix = ownerPrefix("node", "n:0")
+        )
         assertNotNull(result)
 
         // First index uses custom name
@@ -207,7 +256,13 @@ class DataModelV3GraphSpecMigrationTest {
         )
 
         assertFailsWith<IllegalStateException> {
-            migration.convertIndexes(mapOf("L1" to listOf(index)), "L1", "Label", emptyMap())
+            migration.convertIndexes(
+                mapOf("L1" to listOf(index)),
+                "L1",
+                "Label",
+                emptyMap(),
+                ownerPrefix = ownerPrefix("node", "n:0")
+            )
         }
     }
 
@@ -224,7 +279,7 @@ class DataModelV3GraphSpecMigrationTest {
         )
 
         val error = assertFailsWith<IllegalStateException> {
-            migration.convertConstraints(constraints, "L1", "Person", emptyMap())
+            migration.convertConstraints(constraints, "L1", "Person", emptyMap(), ownerPrefix("node", "n:0"))
         }
 
         assertEquals("Type constraints not supported on multiple properties.", error.message)
@@ -250,7 +305,8 @@ class DataModelV3GraphSpecMigrationTest {
             mapOf(
                 "p1" to "prop1",
                 "p2" to "prop2"
-            )
+            ),
+            ownerPrefix("node", "n:0")
         )
 
         assertNotNull(result)
@@ -281,7 +337,8 @@ class DataModelV3GraphSpecMigrationTest {
             mapOf(
                 "p1" to "prop1",
                 "p2" to "prop2"
-            )
+            ),
+            ownerPrefix("node", "n:0")
         )
 
         assertNotNull(result)

@@ -20,6 +20,9 @@ import js.objects.Record
 import js.objects.toRecord
 import kotlinx.js.JsPlainObject
 import org.neo4j.spec.graph.model.associateBy
+import org.neo4j.spec.graph.model.emptyRecord
+import org.neo4j.spec.graph.model.extension.custom.toCustomClass
+import org.neo4j.spec.graph.model.extension.custom.toCustomJs
 import org.neo4j.spec.graph.model.jso
 @JsExport
 @JsPlainObject
@@ -35,6 +38,7 @@ external interface RelationshipMappingJs : MappingJs {
     var key: Array<String>
     var dependsOn: String
     var id: String
+    val custom: Record<String, Any>
 }
 
 fun relationshipMappingJs(
@@ -47,7 +51,8 @@ fun relationshipMappingJs(
     matchLabel: String?,
     key: Array<String>,
     dependsOn: String = "",
-    id: String = ""
+    id: String = "",
+    custom: Record<String, Any> = emptyRecord()
 ): RelationshipMappingJs = jso {
     this.type = MappingType.RELATIONSHIP
     this.relationship = relationship
@@ -60,6 +65,7 @@ fun relationshipMappingJs(
     this.key = key
     this.dependsOn = dependsOn
     this.id = id
+    this.custom = custom
 }
 
 fun RelationshipMapping.toJs() = relationshipMappingJs(
@@ -72,7 +78,8 @@ fun RelationshipMapping.toJs() = relationshipMappingJs(
     matchLabel = matchLabel,
     key = key.toTypedArray(),
     dependsOn = dependsOn,
-    id = id
+    id = id,
+    custom = custom.toCustomJs()
 )
 
 fun RelationshipMappingJs.toClass() = RelationshipMapping(
@@ -85,5 +92,6 @@ fun RelationshipMappingJs.toClass() = RelationshipMapping(
     matchLabel = matchLabel,
     key = key.toMutableList(),
     dependsOn = dependsOn,
-    id = id
+    id = id,
+    custom = custom.toCustomClass()
 )

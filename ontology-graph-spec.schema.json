@@ -1,6 +1,6 @@
 {
     "$schema": "https://json-schema.org/draft/2020-12/schema",
-    "$id": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json",
+    "$id": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
     "title": "GraphModel",
     "type": "object",
     "properties": {
@@ -1080,6 +1080,11 @@
                 "id": {
                     "type": "string",
                     "description": "Optional id of this mapping, so other mappings in the same list can reference it in depends_on."
+                },
+                "custom": {
+                    "type": "object",
+                    "description": "User-defined arbitrary data.",
+                    "additionalProperties": {}
                 }
             },
             "required": [
@@ -1135,6 +1140,11 @@
                 "id": {
                     "type": "string",
                     "description": "Optional id of this mapping, so other mappings in the same list can reference it in depends_on."
+                },
+                "custom": {
+                    "type": "object",
+                    "description": "User-defined arbitrary data.",
+                    "additionalProperties": {}
                 }
             },
             "required": [
@@ -1200,6 +1210,11 @@
                 "id": {
                     "type": "string",
                     "description": "Optional id of this mapping, so other mappings in the same list can reference it in depends_on."
+                },
+                "custom": {
+                    "type": "object",
+                    "description": "User-defined arbitrary data.",
+                    "additionalProperties": {}
                 }
             },
             "required": [

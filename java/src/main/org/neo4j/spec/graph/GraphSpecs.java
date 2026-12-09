@@ -28,6 +28,7 @@ public final class GraphSpecs {
     public static GraphSpecConfig defaultConfig(Format format) {
         GraphSpecConfig.Builder builder = new GraphSpecConfig.Builder(format);
         builder.migrate(new GraphSpecNoOpMigration(Version.V1, Version.V1_1));
+        builder.migrate(new GraphSpecNoOpMigration(Version.V1_1, Version.V1_2));
         return builder.build();
     }
 

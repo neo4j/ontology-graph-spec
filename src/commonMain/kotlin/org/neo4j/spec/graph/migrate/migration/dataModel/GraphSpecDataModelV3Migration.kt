@@ -34,7 +34,7 @@ import kotlin.collections.iterator
 class GraphSpecDataModelV3Migration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V1_1,
+        from = Version.V1_2,
         toType = Type.DATA_MODEL,
         to = Version.DATA_MODEL_V3_0
     ) {
@@ -42,8 +42,9 @@ class GraphSpecDataModelV3Migration :
     override fun migrate(schema: SchemaMap): SchemaMap {
         val constraints = mutableListOf<SchemaMap>()
         val indexes = mutableListOf<SchemaMap>()
-        val nodeData = convertNodes(schema, constraints, indexes)
-        val relData = convertRelationships(schema, constraints, indexes)
+        val sharedIds = idsSharedAcrossOwners(schema)
+        val nodeData = convertNodes(schema, constraints, indexes, sharedIds)
+        val relData = convertRelationships(schema, constraints, indexes, sharedIds)
         return schemaMapOf(
             "version" to "3.0.0",
             "graphSchemaRepresentation" to schemaMapOf(
@@ -71,7 +72,8 @@ class GraphSpecDataModelV3Migration :
                 mapping.containsKey("node") -> "node" to schemaMapOf(
                     "node" to refOf(mapping.string("node")),
                     "tableName" to mapping.literal("table"),
-                    "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties"))
+                    "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties")),
+                    MAPPING_FILTER to fileFilter(mapping)
                 )
                 mapping.containsKey("relationship") -> {
                     val relId = findRelationshipId(relationships, mapping) ?: return@mapNotNull null
@@ -81,7 +83,8 @@ class GraphSpecDataModelV3Migration :
                         "fromMappings" toNotEmpty
                             convertEntityMap(mapping.map("from_node").mapOfMapsOrNull("properties")),
                         "toMappings" toNotEmpty convertEntityMap(mapping.map("to_node").mapOfMapsOrNull("properties")),
-                        "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties"))
+                        "propertyMappings" to convertPropertyMappings(mapping.mapOfMapsOrNull("properties")),
+                        MAPPING_FILTER to fileFilter(mapping)
                     )
                 }
                 else -> error("Invalid mapping type, must be node or relationship.")
@@ -94,6 +97,11 @@ class GraphSpecDataModelV3Migration :
             "relationshipMappings" to relationshipMappings.map { it.second }
         )
     }
+
+    /**
+     * The file filter kept as custom data on a mapping, if any.
+     */
+    private fun fileFilter(mapping: SchemaMap): SchemaMap? = mapping.mapOrNull("custom")?.mapOrNull(FILE_FILTER)
 
     internal fun convertExtensions(schema: SchemaMap): SchemaMap = schemaMapOf(
         "nodeKeyProperties" to convertMappingKeyProperties(schema, "node"),
@@ -136,7 +144,8 @@ class GraphSpecDataModelV3Migration :
     private fun convertRelationships(
         schema: SchemaMap,
         constraints: MutableList<SchemaMap>,
-        indexes: MutableList<SchemaMap>
+        indexes: MutableList<SchemaMap>,
+        sharedIds: Set<String>
     ): RelationshipData? {
         val relationships = schema.mapOfMapsOrNull("relationships") ?: return null
         val relationTypes = mutableListOf<SchemaMap>()
@@ -172,6 +181,8 @@ class GraphSpecDataModelV3Migration :
                     elements = rel.mapOfMapsOrNull("constraints"),
                     entityType = "relationship",
                     refId = typeId,
+                    ownerId = relId,
+                    sharedIds = sharedIds,
                     typeKey = "constraintType",
                     typeTransform = ::constraintType,
                     generatedName = { element, ids -> element.constraintName(ids, propertyTokens, typeToken) }
@@ -182,6 +193,8 @@ class GraphSpecDataModelV3Migration :
                     elements = rel.mapOrNull("extensions")?.mapOfMapsOrNull("indexes"),
                     entityType = "relationship",
                     refId = typeId,
+                    ownerId = relId,
+                    sharedIds = sharedIds,
                     typeKey = "indexType",
                     typeTransform = ::indexType,
                     generatedName = { element, ids -> element.indexName(ids, propertyTokens, typeToken) }
@@ -206,7 +219,8 @@ class GraphSpecDataModelV3Migration :
     private fun convertNodes(
         schema: SchemaMap,
         constraints: MutableList<SchemaMap>,
-        indexes: MutableList<SchemaMap>
+        indexes: MutableList<SchemaMap>,
+        sharedIds: Set<String>
     ): NodeData? {
         val nodes = schema.mapOfMapsOrNull("nodes") ?: return null
         val nodeLabelsMap = mutableMapOf<String, String>()
@@ -226,10 +240,11 @@ class GraphSpecDataModelV3Migration :
                 ?: error("Node at ${node.path} has no label, set label or labels.identifier")
             val impliedLabels = labelsInfo.listOrNull("implied")?.map { it.toString() } ?: emptyList()
             val optionalLabels = labelsInfo.listOrNull("optional")?.map { it.toString() } ?: emptyList()
-            val allLabels = listOf(primaryLabel) + impliedLabels + optionalLabels
 
             var primaryLabelId = "nl:null"
-            val labelRefs = allLabels.map { label ->
+
+            // Implied and optional labels are refs to the same label entries as identifier labels
+            fun labelRefFor(label: String): SchemaMap {
                 var labelId = nodeLabelsMap[label]
                 if (labelId == null) {
                     labelId = "nl:${nodeLabels.size}"
@@ -245,12 +260,17 @@ class GraphSpecDataModelV3Migration :
                 if (label == primaryLabel) {
                     primaryLabelId = labelId
                 }
-                refOf(labelId)
+                return refOf(labelId)
             }
+            val labelRefs = listOf(labelRefFor(primaryLabel))
+            val impliedLabelRefs = impliedLabels.map(::labelRefFor)
+            val optionalLabelRefs = optionalLabels.map(::labelRefFor)
             nodeObjectTypes.add(
                 schemaMapOf(
                     "\$id" to nodeId,
                     "labels" to labelRefs,
+                    "impliedLabels" toNotEmpty impliedLabelRefs,
+                    "optionalLabels" toNotEmpty optionalLabelRefs,
                     "description" to node.literalOrNull("description"),
                     "aliases" toNotEmpty node.listOrNull("aliases"),
                     "reference" to node.literalOrNull("reference")?.takeUnless { it.string.isEmpty() }
@@ -262,6 +282,8 @@ class GraphSpecDataModelV3Migration :
                     elements = node.mapOfMapsOrNull("constraints"),
                     entityType = "node",
                     refId = primaryLabelId,
+                    ownerId = nodeId,
+                    sharedIds = sharedIds,
                     typeKey = "constraintType",
                     typeTransform = ::constraintType,
                     generatedName = { element, ids -> element.constraintName(ids, propertyTokens, primaryLabel) }
@@ -272,6 +294,8 @@ class GraphSpecDataModelV3Migration :
                     elements = node.mapOrNull("extensions")?.mapOfMapsOrNull("indexes"),
                     entityType = "node",
                     refId = primaryLabelId,
+                    ownerId = nodeId,
+                    sharedIds = sharedIds,
                     typeKey = "indexType",
                     typeTransform = ::indexType,
                     generatedName = { element, ids -> element.indexName(ids, propertyTokens, primaryLabel) }
@@ -365,10 +389,23 @@ class GraphSpecDataModelV3Migration :
         }
     }
 
+    internal fun idsSharedAcrossOwners(schema: SchemaMap): Set<String> {
+        val owners = schema.mapOfMapsOrNull("nodes").orEmpty().values +
+            schema.mapOfMapsOrNull("relationships").orEmpty().values
+        return owners.flatMap { owner ->
+            (
+                owner.mapOfMapsOrNull("constraints").orEmpty().keys +
+                    owner.mapOrNull("extensions")?.mapOfMapsOrNull("indexes").orEmpty().keys
+                ).distinct()
+        }.groupingBy { it }.eachCount().filterValues { it > 1 }.keys
+    }
+
     internal fun convertElements(
         elements: Map<String, SchemaMap>?,
         entityType: String,
         refId: String,
+        ownerId: String,
+        sharedIds: Set<String>,
         typeKey: String,
         typeTransform: (String) -> String,
         generatedName: (element: SchemaMap, propertyIds: List<String>) -> String
@@ -382,7 +419,7 @@ class GraphSpecDataModelV3Migration :
             } ?: emptyList()
             val type = typeTransform(element.string("type"))
             schemaMapOf(
-                "\$id" to name,
+                "\$id" to if (name in sharedIds) ownerPrefix(entityType, ownerId) + name else name,
                 "name" to element.resolvedName(propertyIds) { generatedName(element, propertyIds) },
                 typeKey to type,
                 "entityType" to entityType,
@@ -493,6 +530,9 @@ class GraphSpecDataModelV3Migration :
     }
 
     companion object {
+        private const val FILE_FILTER = DataModelV3GraphSpecMigration.FILE_FILTER
+        private const val MAPPING_FILTER = DataModelV3GraphSpecMigration.MAPPING_FILTER
+
         private fun type(string: String?): String? = when (string?.uppercase()) {
             "LOCAL DATETIME" -> "localdatetime"
             "ZONED DATETIME" -> "datetime"
