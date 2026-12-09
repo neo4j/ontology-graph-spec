@@ -20,6 +20,7 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import org.neo4j.spec.graph.model.extension.CustomExtensions;
+import org.neo4j.spec.graph.model.tool.Tool;
 
 /** Extensions for a node. */
 public final class NodeExtensions implements CustomExtensions {
@@ -27,11 +28,14 @@ public final class NodeExtensions implements CustomExtensions {
 
     private final NodeDisplay display;
 
+    private final Map<String, Tool> tools;
+
     private final Map<String, Object> custom;
 
     private NodeExtensions(Builder builder) {
         this.indexes = builder.indexes;
         this.display = builder.display;
+        this.tools = builder.tools;
         this.custom = builder.custom;
     }
 
@@ -49,6 +53,11 @@ public final class NodeExtensions implements CustomExtensions {
         return this.display;
     }
 
+    /** Tools on this node keyed by id. */
+    public Map<String, Tool> getTools() {
+        return this.tools;
+    }
+
     /** User-defined arbitrary data. */
     @Override
     public Map<String, Object> getCustom() {
@@ -62,22 +71,25 @@ public final class NodeExtensions implements CustomExtensions {
         NodeExtensions that = (NodeExtensions) other;
         return Objects.equals(indexes, that.indexes)
                 && Objects.equals(display, that.display)
+                && Objects.equals(tools, that.tools)
                 && Objects.equals(custom, that.custom);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(indexes, display, custom);
+        return Objects.hash(indexes, display, tools, custom);
     }
 
     @Override
     public String toString() {
-        return "NodeExtensions(indexes=" + indexes + ", display=" + display + ", custom=" + custom + ")";
+        return "NodeExtensions(indexes=" + indexes + ", display=" + display + ", tools=" + tools + ", custom=" + custom
+                + ")";
     }
 
     public static final class Builder {
         private Map<String, NodeIndex> indexes = new LinkedHashMap<>();
         private NodeDisplay display = null;
+        private Map<String, Tool> tools = new LinkedHashMap<>();
         private Map<String, Object> custom = new LinkedHashMap<>();
 
         private Builder() {}
@@ -89,6 +101,11 @@ public final class NodeExtensions implements CustomExtensions {
 
         public Builder display(NodeDisplay display) {
             this.display = display;
+            return this;
+        }
+
+        public Builder tools(Map<String, Tool> tools) {
+            this.tools = tools;
             return this;
         }
 

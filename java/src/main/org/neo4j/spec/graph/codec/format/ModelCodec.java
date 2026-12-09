@@ -63,8 +63,11 @@ import org.neo4j.spec.graph.model.relationship.RelationshipTarget;
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipConstraintExtensions;
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipExtensions;
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipIndex;
+import org.neo4j.spec.graph.model.tool.Tool;
+import org.neo4j.spec.graph.model.tool.ToolParameter;
 import org.neo4j.spec.graph.model.type.ConstraintType;
 import org.neo4j.spec.graph.model.type.IndexType;
+import org.neo4j.spec.graph.model.type.ToolType;
 import tools.jackson.databind.JsonNode;
 import tools.jackson.databind.node.ArrayNode;
 import tools.jackson.databind.node.DecimalNode;
@@ -178,6 +181,7 @@ final class ModelCodec {
         ObjectNode node = FACTORY.objectNode();
         put(node, "indexes", value.getIndexes(), Map.of(), map(ModelCodec::encodeNodeIndex));
         put(node, "display", value.getDisplay(), null, ModelCodec::encodeNodeDisplay);
+        put(node, "tools", value.getTools(), Map.of(), map(ModelCodec::encodeTool));
         put(node, "custom", value.getCustom(), Map.of(), ModelCodec::custom);
         return node;
     }
@@ -190,6 +194,23 @@ final class ModelCodec {
         put(node, "options", value.getOptions(), null, ModelCodec::encodeIndexOption);
         put(node, "custom", value.getCustom(), Map.of(), ModelCodec::custom);
         put(node, "name", value.getName(), null, ModelCodec::text);
+        return node;
+    }
+
+    private static JsonNode encodeTool(Tool value) {
+        ObjectNode node = FACTORY.objectNode();
+        node.put("type", value.getType().name());
+        node.put("name", value.getName());
+        node.put("description", value.getDescription());
+        node.put("query", value.getQuery());
+        put(node, "parameters", value.getParameters(), Map.of(), map(ModelCodec::encodeToolParameter));
+        return node;
+    }
+
+    private static JsonNode encodeToolParameter(ToolParameter value) {
+        ObjectNode node = FACTORY.objectNode();
+        node.put("type", value.getType().value());
+        put(node, "description", value.getDescription(), "", ModelCodec::text);
         return node;
     }
 
@@ -364,6 +385,7 @@ final class ModelCodec {
     private static JsonNode encodeRelationshipExtensions(RelationshipExtensions value) {
         ObjectNode node = FACTORY.objectNode();
         put(node, "indexes", value.getIndexes(), Map.of(), map(ModelCodec::encodeRelationshipIndex));
+        put(node, "tools", value.getTools(), Map.of(), map(ModelCodec::encodeTool));
         put(node, "custom", value.getCustom(), Map.of(), ModelCodec::custom);
         return node;
     }
@@ -387,6 +409,7 @@ final class ModelCodec {
                 value.getDataSourceMappings(),
                 Map.of(),
                 map(mappings -> list(mappings, ModelCodec::encodeMapping)));
+        put(node, "tools", value.getTools(), Map.of(), map(ModelCodec::encodeTool));
         put(node, "custom", value.getCustom(), Map.of(), ModelCodec::custom);
         return node;
     }
@@ -695,6 +718,7 @@ final class ModelCodec {
             NodeExtensions.Builder builder = NodeExtensions.builder();
             fields.map("indexes", this::nodeIndex, builder::indexes);
             fields.object("display", this::nodeDisplay, builder::display);
+            fields.map("tools", this::tool, builder::tools);
             fields.custom(builder::custom);
             return builder.build();
         }
@@ -707,6 +731,22 @@ final class ModelCodec {
             fields.object("options", this::indexOption, builder::options);
             fields.custom(builder::custom);
             fields.string("name", builder::name);
+            return builder.build();
+        }
+
+        Tool tool(Fields fields) {
+            Tool.Builder builder = Tool.builder(
+                    fields.requiredEnum("type", ToolType.class),
+                    fields.requiredString("name"),
+                    fields.requiredString("description"),
+                    fields.requiredString("query"));
+            fields.map("parameters", this::toolParameter, builder::parameters);
+            return builder.build();
+        }
+
+        ToolParameter toolParameter(Fields fields) {
+            ToolParameter.Builder builder = ToolParameter.builder(fields.requiredNeo4jType("type"));
+            fields.string("description", builder::description);
             return builder.build();
         }
 
@@ -810,6 +850,7 @@ final class ModelCodec {
         RelationshipExtensions relationshipExtensions(Fields fields) {
             RelationshipExtensions.Builder builder = RelationshipExtensions.builder();
             fields.map("indexes", this::relationshipIndex, builder::indexes);
+            fields.map("tools", this::tool, builder::tools);
             fields.custom(builder::custom);
             return builder.build();
         }
@@ -830,6 +871,7 @@ final class ModelCodec {
                     "data_source_mappings",
                     (value, path) -> list(value, path, this::mapping),
                     builder::dataSourceMappings);
+            fields.map("tools", this::tool, builder::tools);
             fields.custom(builder::custom);
             return builder.build();
         }
@@ -1052,6 +1094,12 @@ final class ModelCodec {
 
             void neo4jType(String key, Consumer<Neo4jType> setter) {
                 scalar(key, Decoder::neo4jType, setter);
+            }
+
+            Neo4jType requiredNeo4jType(String key) {
+                JsonNode value = get(key);
+                if (value == null) throw missing(key);
+                return Decoder.neo4jType(value, path(key));
             }
 
             void neo4jTypes(String key, Consumer<List<Neo4jType>> setter) {
