@@ -40,6 +40,10 @@ first mapping, ignoring order.
 
 * The `type` of an index's `options` must match the `type` of the index.
 
+== Tools
+
+* A tool id must match `^[a-zA-Z0-9_-]{1,64}$`: letters, digits, `_` and `-`, up to 64 characters.
+
 == Properties
 
 * A property's key is its name in the database, so it must not be blank.
@@ -71,7 +75,13 @@ These lists must not repeat an entry:
 | The model's `name` | 256
 | The model's `description` | 65,536
 | The `description` of a node, relationship or property | 1,024
+<<<<<<< HEAD
 | The key of a property (its name in the database) | 256
+=======
+| The `name` of a property | 256
+| The `name` of a tool | 256
+| The `description` of a tool | 1,024
+>>>>>>> 2702e9e5 (IMP-1614 Document the tools extension)
 | The `name` of a constraint or index | 800
 |===
 

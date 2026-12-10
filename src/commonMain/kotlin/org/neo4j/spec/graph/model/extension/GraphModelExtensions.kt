@@ -22,7 +22,10 @@ import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.extension.custom.CustomMapSerializer
 import org.neo4j.spec.graph.model.extension.mapping.Mapping
 import org.neo4j.spec.graph.model.extension.source.Table
+import org.neo4j.spec.graph.model.extension.tool.Tool
+import org.neo4j.spec.graph.model.extension.tool.ToolId
 import org.neo4j.spec.graph.schema.Description
+import org.neo4j.spec.graph.schema.SchemaKeyPattern
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
 
@@ -40,6 +43,9 @@ data class GraphModelExtensions @JvmOverloads constructor(
     @Description("Sets of data source mappings from tables to nodes and relationships, often used for importing.")
     @SerialName("data_source_mappings")
     val dataSourceMappings: MutableMap<String, MutableList<Mapping>> = mutableMapOf(),
+    @Description("Tools that can be run against the graph, keyed by id.")
+    @SchemaKeyPattern(ToolId.PATTERN)
+    val tools: MutableMap<String, Tool> = mutableMapOf(),
     @Description("User-defined arbitrary data.")
     @Serializable(with = CustomMapSerializer::class)
     override val custom: MutableMap<String, Any> = mutableMapOf()

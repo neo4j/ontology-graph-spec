@@ -7,6 +7,9 @@ import org.neo4j.spec.graph.model.node.extension.nodeIndexJs
 import org.neo4j.spec.graph.model.node.extension.toClass
 import org.neo4j.spec.graph.model.node.extension.toJs
 import org.neo4j.spec.graph.model.extension.mapping.JsMappingTest
+import org.neo4j.spec.graph.model.extension.tool.Tool
+import org.neo4j.spec.graph.model.extension.tool.ToolType
+import org.neo4j.spec.graph.model.extension.tool.toolJs
 import org.neo4j.spec.graph.model.property.Neo4jType
 import org.neo4j.spec.graph.model.property.Property
 import org.neo4j.spec.graph.model.property.propertyJs
@@ -23,7 +26,8 @@ class NodeJsTest : JsMappingTest<Node, NodeJs>() {
         extensions = NodeExtensions(
             custom = mutableMapOf("key1" to "val1"),
             indexes = mutableMapOf("index" to NodeIndex(IndexType.RANGE, mutableListOf("label"), mutableListOf("prop"))),
-            display = NodeDisplay(1.0, 2.0, "#FF8800")
+            display = NodeDisplay(1.0, 2.0, "#FF8800"),
+            tools = mutableMapOf("count" to Tool(ToolType.CANONICAL_READ_QUERY, "Count", "Counts nodes", "MATCH (n:label) RETURN count(n)"))
         ),
         aliases = mutableListOf("alias1", "alias2"),
         reference = "node-ref"
@@ -42,6 +46,7 @@ class NodeJsTest : JsMappingTest<Node, NodeJs>() {
         assertEquals(1.0, jsObject.extensions.display?.x)
         assertEquals(2.0, jsObject.extensions.display?.y)
         assertEquals("#FF8800", jsObject.extensions.display?.colour)
+        assertJsEquals(toolJs("CANONICAL_READ_QUERY", "Count", "Counts nodes", "MATCH (n:label) RETURN count(n)"), jsObject.extensions.tools["count"])
         assertEquals("nodeId", jsObject.id)
         assertEquals(listOf("alias1", "alias2"), jsObject.aliases.toList())
         assertEquals("node-ref", jsObject.reference)

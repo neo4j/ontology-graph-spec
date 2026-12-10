@@ -5,6 +5,9 @@ import org.neo4j.spec.graph.model.relationship.extension.relationshipIndexJs
 import org.neo4j.spec.graph.model.relationship.extension.toClass
 import org.neo4j.spec.graph.model.relationship.extension.toJs
 import org.neo4j.spec.graph.model.extension.mapping.JsMappingTest
+import org.neo4j.spec.graph.model.extension.tool.Tool
+import org.neo4j.spec.graph.model.extension.tool.ToolType
+import org.neo4j.spec.graph.model.extension.tool.toolJs
 import org.neo4j.spec.graph.model.relationship.extension.RelationshipExtensions
 import org.neo4j.spec.graph.model.property.Neo4jType
 import org.neo4j.spec.graph.model.property.Property
@@ -23,7 +26,8 @@ class RelationshipJsTest : JsMappingTest<Relationship, RelationshipJs>() {
         constraints = mutableMapOf("constraint" to RelationshipConstraint(ConstraintType.KEY, mutableListOf("prop"))),
         extensions = RelationshipExtensions(
             custom = mutableMapOf("key1" to "val1"),
-            indexes = mutableMapOf("index" to RelationshipIndex(IndexType.POINT, mutableListOf("prop")))
+            indexes = mutableMapOf("index" to RelationshipIndex(IndexType.POINT, mutableListOf("prop"))),
+            tools = mutableMapOf("remove" to Tool(ToolType.CANONICAL_WRITE_QUERY, "Remove", "Removes it", "MATCH ()-[r:RELATIONSHIP_TYPE]->() DELETE r"))
         ),
         aliases = mutableListOf("alias1", "alias2"),
         reference = "rel-ref"
@@ -41,6 +45,7 @@ class RelationshipJsTest : JsMappingTest<Relationship, RelationshipJs>() {
         assertJsEquals(relationshipConstraintJs("KEY", arrayOf("prop")), jsObject.constraints["constraint"])
         assertJsEquals(relationshipIndexJs("POINT", arrayOf("prop")), jsObject.extensions.indexes["index"])
         assertEquals<Any?>("val1", jsObject.extensions.custom["key1"])
+        assertJsEquals(toolJs("CANONICAL_WRITE_QUERY", "Remove", "Removes it", "MATCH ()-[r:RELATIONSHIP_TYPE]->() DELETE r"), jsObject.extensions.tools["remove"])
         assertEquals("relationshipId", jsObject.id)
         assertEquals(listOf("alias1", "alias2"), jsObject.aliases.toList())
         assertEquals("rel-ref", jsObject.reference)

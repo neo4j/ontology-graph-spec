@@ -1,0 +1,46 @@
+[
+    {
+        "code": "description_too_long",
+        "path": "/extensions/tools/long_text/description",
+        "details": {
+            "length": "1025",
+            "max": "1024"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/extensions/tools/movies by actor",
+        "details": {
+            "value": "movies by actor"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/extensions/tools/ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt",
+        "details": {
+            "value": "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/nodes/person/extensions/tools/find person",
+        "details": {
+            "value": "find person"
+        }
+    },
+    {
+        "code": "invalid_tool_id",
+        "path": "/relationships/knows/extensions/tools/knows.since",
+        "details": {
+            "value": "knows.since"
+        }
+    },
+    {
+        "code": "name_too_long",
+        "path": "/extensions/tools/long_text/name",
+        "details": {
+            "length": "257",
+            "max": "256"
+        }
+    }
+]

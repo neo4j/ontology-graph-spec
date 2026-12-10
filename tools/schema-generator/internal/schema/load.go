@@ -74,6 +74,8 @@ func (d *Document) parse(raw json.RawMessage, path string, root bool) (*Element,
 			e.OneOf, err = d.parseOneOf(val, p)
 		case "minimum":
 			// minimum restricts values, not their type, so it has no effect on the generated code.
+		case "propertyNames":
+			// propertyNames restricts the keys of a map, not its type, so it has no effect on the generated code.
 		default:
 			return nil, Errorf(p, "keyword %q is not supported", key)
 		}

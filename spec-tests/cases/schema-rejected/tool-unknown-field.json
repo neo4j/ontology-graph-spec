@@ -1,0 +1,33 @@
+{
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+    "version": "1",
+    "id": "tool-unknown-field",
+    "nodes": {
+        "person": {
+            "labels": {
+                "identifier": "Person"
+            },
+            "properties": {
+                "name": {
+                    "type": "STRING"
+                }
+            }
+        }
+    },
+    "extensions": {
+        "tools": {
+            "find_person": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "Find person",
+                "description": "Look up a person by name.",
+                "query": "MATCH (p:Person {name: $name}) RETURN p",
+                "parameters": {
+                    "name": {
+                        "type": "STRING"
+                    }
+                },
+                "timeout": 30
+            }
+        }
+    }
+}

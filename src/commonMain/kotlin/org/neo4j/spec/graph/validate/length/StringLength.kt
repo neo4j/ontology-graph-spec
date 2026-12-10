@@ -22,6 +22,7 @@ import org.neo4j.spec.graph.model.type.Named
 import org.neo4j.spec.graph.validate.Issue
 import org.neo4j.spec.graph.validate.Validation
 import org.neo4j.spec.graph.validate.jsonPointerOf
+import org.neo4j.spec.graph.validate.tool.forEachTool
 
 /**
  * Restricts the length of names and descriptions throughout the model.
@@ -39,6 +40,11 @@ object StringLength : Validation {
     override fun validate(model: GraphModel, issues: MutableList<Issue>) {
         check("name", model.name, MAX_NAME_LENGTH, issues, "name")
         check("description", model.description, MAX_MODEL_DESCRIPTION_LENGTH, issues, "description")
+
+        forEachTool(model) { path, _, tool ->
+            check("name", tool.name, MAX_NAME_LENGTH, issues, *path, "name")
+            check("description", tool.description, MAX_DESCRIPTION_LENGTH, issues, *path, "description")
+        }
 
         for ((nodeId, node) in model.nodes) {
             checkEntity(

@@ -26,6 +26,7 @@ the right shape, validating consistency, and exchanging models between tools.
 ## What's in this repository?
 
 - **A format**: ontologies as YAML or JSON, described by a published [JSON Schema](ontology-graph-spec.schema.json).
+  A model can also declare tools: named, typed Cypher queries over it for agents and MCP servers to surface and run.
 - **Libraries**: one Kotlin codebase published for JVM, JS/TS and Go, and a native Rust implementation of the same
   format and validation, providing:
   - **Encoding and decoding** between YAML/JSON and a typed `GraphModel`
@@ -260,10 +261,10 @@ Construct counts by verdict:
 | partially covered | 1 | 1 |
 | lossy | 0 | 4 |
 | carried | 0 | 8 |
-| different mechanism | 0 | 1 |
+| different mechanism | 0 | 2 |
 | excluded | 2 | 3 |
 | n/a | 1 | 0 |
-| total | 10 | 22 |
+| total | 10 | 23 |
 
 ## Repository layout
 

@@ -1,0 +1,141 @@
+{
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+    "version": "1",
+    "id": "tools",
+    "name": "Tools",
+    "description": "Read and write query tools at the document root and on node and relationship types.",
+    "nodes": {
+        "person": {
+            "labels": {
+                "identifier": "Person"
+            },
+            "properties": {
+                "name": {
+                    "type": "STRING"
+                }
+            },
+            "extensions": {
+                "tools": {
+                    "person_count": {
+                        "type": "CANONICAL_READ_QUERY",
+                        "name": "Person count",
+                        "description": "Count the people in the graph.",
+                        "query": "MATCH (p:Person) RETURN count(p) AS count"
+                    }
+                }
+            }
+        },
+        "movie": {
+            "labels": {
+                "identifier": "Movie"
+            },
+            "properties": {
+                "title": {
+                    "type": "STRING"
+                }
+            }
+        }
+    },
+    "relationships": {
+        "acted_in": {
+            "type": "ACTED_IN",
+            "from": {
+                "node": "person"
+            },
+            "to": {
+                "node": "movie"
+            },
+            "extensions": {
+                "tools": {
+                    "remove_role": {
+                        "type": "CANONICAL_WRITE_QUERY",
+                        "name": "Remove role",
+                        "description": "Remove a person's role in a movie.",
+                        "query": "MATCH (:Person {name: $name})-[r:ACTED_IN]->(:Movie {title: $title}) DELETE r",
+                        "parameters": {
+                            "name": {
+                                "type": "STRING"
+                            },
+                            "title": {
+                                "type": "STRING"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "extensions": {
+        "tools": {
+            "find_person": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "Find person",
+                "description": "Look up a person by name.",
+                "query": "MATCH (p:Person {name: $name}) RETURN p",
+                "parameters": {
+                    "name": {
+                        "type": "STRING",
+                        "description": "Full name of the person."
+                    }
+                }
+            },
+            "movies_by_actor": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "Movies by actor",
+                "description": "List the movies an actor has appeared in.",
+                "query": "MATCH (a:Person {name: $name})-[:ACTED_IN]->(m:Movie) RETURN m",
+                "parameters": {
+                    "name": {
+                        "type": "STRING"
+                    }
+                }
+            },
+            "list_people": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "List people",
+                "description": "List every person.",
+                "query": "MATCH (p:Person) RETURN p.name AS name"
+            },
+            "Create-Movie_2": {
+                "type": "CANONICAL_WRITE_QUERY",
+                "name": "Create movie",
+                "description": "Create a movie with every supported parameter type.",
+                "query": "CREATE (m:Movie {title: $title, year: $year, rating: $rating, released: $released, tags: $tags, scores: $scores, weights: $weights, flags: $flags}) RETURN m",
+                "parameters": {
+                    "title": {
+                        "type": "STRING",
+                        "description": "Title of the movie."
+                    },
+                    "year": {
+                        "type": "INTEGER",
+                        "description": "Year of release."
+                    },
+                    "rating": {
+                        "type": "FLOAT"
+                    },
+                    "released": {
+                        "type": "BOOLEAN"
+                    },
+                    "tags": {
+                        "type": "LIST<STRING>"
+                    },
+                    "scores": {
+                        "type": "LIST<INTEGER>"
+                    },
+                    "weights": {
+                        "type": "LIST<FLOAT>"
+                    },
+                    "flags": {
+                        "type": "LIST<BOOLEAN>"
+                    }
+                }
+            },
+            "aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "Longest id",
+                "description": "A tool id of the maximum 64 characters.",
+                "query": "RETURN 1"
+            }
+        }
+    }
+}

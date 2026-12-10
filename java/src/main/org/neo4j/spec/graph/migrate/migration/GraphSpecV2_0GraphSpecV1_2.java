@@ -34,7 +34,8 @@ import org.neo4j.spec.graph.validate.Issue;
  * {@code identifying_properties} of node and relationship mappings back to {@code key}, and the
  * {@code from_node_identifier} and {@code to_node_identifier} of relationship mappings back to {@code from_node} and
  * {@code to_node}, one property per identifier. 1.2.0 can only identify by properties, so a mapping with
- * {@code identifying_columns} or an identifier with a {@code node_column} can't be migrated and is rejected.
+ * {@code identifying_columns} or an identifier with a {@code node_column} can't be migrated and is rejected, as is any
+ * tool, which 1.2.0 can't express.
  */
 public final class GraphSpecV2_0GraphSpecV1_2 extends Migration {
     public GraphSpecV2_0GraphSpecV1_2() {
@@ -44,6 +45,21 @@ public final class GraphSpecV2_0GraphSpecV1_2 extends Migration {
     @Override
     public SchemaMap migrate(SchemaMap schema) {
         restorePropertyNames(schema);
+        rejectTools(schema, "extensions", "");
+        for (String collection : List.of("nodes", "relationships")) {
+            SchemaMap entities = schema.mapOrNull(collection);
+            if (entities == null) {
+                continue;
+            }
+            for (Map.Entry<String, SchemaElement> entity : entities.entrySet()) {
+                if (entity.getValue() instanceof SchemaMap) {
+                    rejectTools(
+                            (SchemaMap) entity.getValue(),
+                            "extensions",
+                            Issue.jsonPointerOf(collection, entity.getKey()));
+                }
+            }
+        }
         SchemaMap extensions = schema.mapOrNull("extensions");
         SchemaMap sets = extensions == null ? null : extensions.mapOrNull("data_source_mappings");
         if (sets == null) {
@@ -89,6 +105,21 @@ public final class GraphSpecV2_0GraphSpecV1_2 extends Migration {
                     }
                 }
             }
+        }
+    }
+
+    /** 1.2.0 has no tools, so any in the extensions of {@code owner} can't be migrated. */
+    private static void rejectTools(SchemaMap owner, String key, String ownerPath) {
+        SchemaMap extensions = owner.mapOrNull(key);
+        SchemaMap tools = extensions == null ? null : extensions.mapOrNull("tools");
+        if (tools == null) {
+            return;
+        }
+        for (Map.Entry<String, SchemaElement> tool : tools.entrySet()) {
+            throw new IllegalArgumentException("Tool "
+                    + ownerPath
+                    + Issue.jsonPointerOf("extensions", "tools", tool.getKey())
+                    + " can't be expressed in 1.2.0");
         }
     }
 

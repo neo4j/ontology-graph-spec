@@ -746,6 +746,7 @@ pub fn model_to_json_value_as(
 /// express.
 fn downgrade_value(value: &mut serde_json::Value) -> Result<(), Error> {
     restore_property_names(value);
+    reject_tools(value)?;
     for (base, mapping) in mappings_mut(value) {
         let relationship = match mapping.get("type").and_then(serde_json::Value::as_str) {
             Some("NODE") => false,
@@ -809,6 +810,35 @@ fn restore_property_names(value: &mut serde_json::Value) {
                 }
             }
         }
+    }
+}
+
+/// An error when the document has a tool, at the root, on a node or on a relationship, which
+/// 1.2.0 can't express.
+fn reject_tools(value: &serde_json::Value) -> Result<(), Error> {
+    let first_tool = |owner: &serde_json::Value, base: &str| {
+        let tools = owner.pointer("/extensions/tools")?.as_object()?;
+        let id = tools.keys().next()?;
+        Some(format!("{base}/extensions/tools/{}", escape_pointer(id)))
+    };
+    let mut found = first_tool(value, "");
+    for collection in ["nodes", "relationships"] {
+        for (id, owner) in value
+            .get(collection)
+            .and_then(serde_json::Value::as_object)
+            .into_iter()
+            .flatten()
+        {
+            if found.is_none() {
+                found = first_tool(owner, &format!("/{collection}/{}", escape_pointer(id)));
+            }
+        }
+    }
+    match found {
+        Some(pointer) => Err(Error::Unsupported(format!(
+            "Tool {pointer} can't be expressed in 1.2.0"
+        ))),
+        None => Ok(()),
     }
 }
 

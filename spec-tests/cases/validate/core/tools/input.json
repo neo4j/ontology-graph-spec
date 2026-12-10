@@ -1,0 +1,76 @@
+{
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+    "version": "1",
+    "id": "tools",
+    "description": "Tool ids that don't match the MCP tool name pattern, unsupported parameter types and over-long names and descriptions.",
+    "nodes": {
+        "person": {
+            "labels": {
+                "identifier": "Person"
+            },
+            "extensions": {
+                "tools": {
+                    "find person": {
+                        "type": "CANONICAL_READ_QUERY",
+                        "name": "Find person",
+                        "description": "Find a person.",
+                        "query": "MATCH (p:Person {location: $location}) RETURN p",
+                        "parameters": {
+                            "location": {
+                                "type": "STRING"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "relationships": {
+        "knows": {
+            "type": "KNOWS",
+            "from": {
+                "node": "person"
+            },
+            "to": {
+                "node": "person"
+            },
+            "extensions": {
+                "tools": {
+                    "knows.since": {
+                        "type": "CANONICAL_WRITE_QUERY",
+                        "name": "Set since",
+                        "description": "Set when two people met.",
+                        "query": "MATCH ()-[k:KNOWS]->() SET k.since = $since",
+                        "parameters": {
+                            "since": {
+                                "type": "INTEGER"
+                            }
+                        }
+                    }
+                }
+            }
+        }
+    },
+    "extensions": {
+        "tools": {
+            "movies by actor": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "Movies by actor",
+                "description": "Has a space in its id.",
+                "query": "RETURN 1"
+            },
+            "ttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttttt": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "Too long",
+                "description": "Has an id of 65 characters.",
+                "query": "RETURN 1"
+            },
+            "long_text": {
+                "type": "CANONICAL_READ_QUERY",
+                "name": "nnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnnn",
+                "description": "ddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddddd",
+                "query": "RETURN 1"
+            }
+        }
+    }
+}

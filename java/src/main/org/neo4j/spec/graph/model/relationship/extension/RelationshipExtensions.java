@@ -20,15 +20,19 @@ import java.util.LinkedHashMap;
 import java.util.Map;
 import java.util.Objects;
 import org.neo4j.spec.graph.model.extension.CustomExtensions;
+import org.neo4j.spec.graph.model.tool.Tool;
 
 /** Extensions for a relationship. */
 public final class RelationshipExtensions implements CustomExtensions {
     private final Map<String, RelationshipIndex> indexes;
 
+    private final Map<String, Tool> tools;
+
     private final Map<String, Object> custom;
 
     private RelationshipExtensions(Builder builder) {
         this.indexes = builder.indexes;
+        this.tools = builder.tools;
         this.custom = builder.custom;
     }
 
@@ -39,6 +43,11 @@ public final class RelationshipExtensions implements CustomExtensions {
     /** Indexes on this relationship keyed by id. */
     public Map<String, RelationshipIndex> getIndexes() {
         return this.indexes;
+    }
+
+    /** Tools on this relationship keyed by id. */
+    public Map<String, Tool> getTools() {
+        return this.tools;
     }
 
     /** User-defined arbitrary data. */
@@ -52,27 +61,35 @@ public final class RelationshipExtensions implements CustomExtensions {
         if (this == other) return true;
         if (!(other instanceof RelationshipExtensions)) return false;
         RelationshipExtensions that = (RelationshipExtensions) other;
-        return Objects.equals(indexes, that.indexes) && Objects.equals(custom, that.custom);
+        return Objects.equals(indexes, that.indexes)
+                && Objects.equals(tools, that.tools)
+                && Objects.equals(custom, that.custom);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(indexes, custom);
+        return Objects.hash(indexes, tools, custom);
     }
 
     @Override
     public String toString() {
-        return "RelationshipExtensions(indexes=" + indexes + ", custom=" + custom + ")";
+        return "RelationshipExtensions(indexes=" + indexes + ", tools=" + tools + ", custom=" + custom + ")";
     }
 
     public static final class Builder {
         private Map<String, RelationshipIndex> indexes = new LinkedHashMap<>();
+        private Map<String, Tool> tools = new LinkedHashMap<>();
         private Map<String, Object> custom = new LinkedHashMap<>();
 
         private Builder() {}
 
         public Builder indexes(Map<String, RelationshipIndex> indexes) {
             this.indexes = indexes;
+            return this;
+        }
+
+        public Builder tools(Map<String, Tool> tools) {
+            this.tools = tools;
             return this;
         }
 

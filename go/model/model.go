@@ -11,7 +11,7 @@ import (
 type GraphModel struct {
 	// Description of the model.
 	Description *string `json:"description,omitempty"`
-	// Extensions to the model: data source tables, mappings and external custom data.
+	// Extensions to the model: data source tables, mappings, tools and external custom data.
 	Extensions *GraphModelExtensions `json:"extensions,omitempty"`
 	// Unique identifier of the model, typically a kebab-case version of the name, used for referencing.
 	ID string `json:"id"`
@@ -103,6 +103,8 @@ type GraphModelExtensions struct {
 	DataSourceMappings *map[string][]Mapping `json:"data_source_mappings,omitempty"`
 	// Data source table schemas keyed by table id.
 	DataSourceTables *map[string]Table `json:"data_source_tables,omitempty"`
+	// Tools that can be run against the graph, keyed by id.
+	Tools *map[string]Tool `json:"tools,omitempty"`
 }
 
 // Matches a node at one end of a mapped relationship, by one of its identifying properties or columns, to a column of the relationship's table. Exactly one of node_property and node_column is set.
@@ -465,6 +467,8 @@ type NodeExtensions struct {
 	Display *NodeDisplay `json:"display,omitempty"`
 	// Database indexes on this node keyed by id.
 	Indexes *map[string]NodeIndex `json:"indexes,omitempty"`
+	// Tools that can be run against the graph, keyed by id.
+	Tools *map[string]Tool `json:"tools,omitempty"`
 }
 
 // An index on a node.
@@ -665,6 +669,8 @@ type RelationshipExtensions struct {
 	Custom *map[string]any `json:"custom,omitempty"`
 	// Indexes on this relationship keyed by id.
 	Indexes *map[string]RelationshipIndex `json:"indexes,omitempty"`
+	// Tools that can be run against the graph, keyed by id.
+	Tools *map[string]Tool `json:"tools,omitempty"`
 }
 
 // An index on a relationship.
@@ -727,6 +733,68 @@ type TableColumn struct {
 	Supported *[]Neo4jType `json:"supported,omitempty"`
 	// Data type of the column in the source.
 	Type *string `json:"type,omitempty"`
+}
+
+// A named query that can be run against the graph. Descriptive only, nothing in the format executes it.
+type Tool struct {
+	// Description of what the tool does.
+	Description string `json:"description"`
+	// Display name of the tool.
+	Name string `json:"name"`
+	// Parameters of the query keyed by parameter name.
+	Parameters *map[string]ToolParameter `json:"parameters,omitempty"`
+	// The Cypher query the tool runs.
+	Query string `json:"query"`
+	// Type of the tool.
+	Type ToolType `json:"type"`
+}
+
+// A parameter of a tool's query.
+type ToolParameter struct {
+	// Description of the parameter.
+	Description *string `json:"description,omitempty"`
+	// Type of the parameter.
+	Type ToolParameterType `json:"type"`
+}
+
+// The type of a tool parameter, a subset of the Neo4j property types.
+type ToolParameterType string
+
+const (
+	ToolParameterTypeString      ToolParameterType = "STRING"
+	ToolParameterTypeInteger     ToolParameterType = "INTEGER"
+	ToolParameterTypeFloat       ToolParameterType = "FLOAT"
+	ToolParameterTypeBoolean     ToolParameterType = "BOOLEAN"
+	ToolParameterTypeListString  ToolParameterType = "LIST<STRING>"
+	ToolParameterTypeListInteger ToolParameterType = "LIST<INTEGER>"
+	ToolParameterTypeListFloat   ToolParameterType = "LIST<FLOAT>"
+	ToolParameterTypeListBoolean ToolParameterType = "LIST<BOOLEAN>"
+)
+
+// ToolParameterTypeValues lists every ToolParameterType value.
+var ToolParameterTypeValues = []ToolParameterType{
+	ToolParameterTypeString,
+	ToolParameterTypeInteger,
+	ToolParameterTypeFloat,
+	ToolParameterTypeBoolean,
+	ToolParameterTypeListString,
+	ToolParameterTypeListInteger,
+	ToolParameterTypeListFloat,
+	ToolParameterTypeListBoolean,
+}
+
+// The type of a tool.
+type ToolType string
+
+const (
+	ToolTypeCanonicalReadQuery  ToolType = "CANONICAL_READ_QUERY"
+	ToolTypeCanonicalWriteQuery ToolType = "CANONICAL_WRITE_QUERY"
+)
+
+// ToolTypeValues lists every ToolType value.
+var ToolTypeValues = []ToolType{
+	ToolTypeCanonicalReadQuery,
+	ToolTypeCanonicalWriteQuery,
 }
 
 // Configuration of a vector index.

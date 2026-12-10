@@ -113,6 +113,21 @@ class SpecTests {
             }
     }
 
+    /** Every document in `schema-rejected` fails JSON Schema validation. */
+    @TestFactory
+    fun schemaRejected(): List<DynamicTest> {
+        val schema = JsonSchemaFactory.getInstance(SpecVersion.VersionFlag.V202012)
+            .getSchema(File(System.getProperty("specTests.schema")).inputStream())
+        val mapper = ObjectMapper()
+        return cases.resolve("schema-rejected").listFiles { file -> file.extension == "json" }!!
+            .sortedBy { it.name }
+            .map { file ->
+                dynamicTest(file.name) {
+                    assertTrue(schema.validate(mapper.readTree(file)).isNotEmpty(), "expected schema errors")
+                }
+            }
+    }
+
     @TestFactory
     fun validate(): List<DynamicTest> = caseDirs("validate").flatMap { set ->
         caseDirs("validate/${set.name}")

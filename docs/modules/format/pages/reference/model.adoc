@@ -20,7 +20,7 @@ referencing.
 | `relationships` | map of xref:reference/relationships.adoc#_relationship[relationship] | No | Relationship definitions
 keyed by relationship id.
 | `extensions` | xref:reference/extensions.adoc#_model_extensions[model extensions] | No | Extensions to the model: data
-source tables, mappings and external custom data.
+source tables, mappings, xref:reference/extensions.adoc#_tools[tools] and external custom data.
 |===
 
 See xref:versioning.adoc[] for how `schema` and `version` relate.

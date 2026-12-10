@@ -78,6 +78,11 @@ from 1.2.0 preserves both. Converting a newer graph spec down to 1.2.0 writes th
 data model receives the graph spec key as both its `$id` and `token`. Property keys shared by more than one label or
 relationship type get owner-scoped `$id`s, so the references stay unambiguous.
 
+== Tools
+
+1.2.0 and earlier have no `tools`, so a model with tools in its model, node or relationship extensions can't be written
+as them and is rejected. Remove the tools, or move them to custom data, first.
+
 == Fields carried to and from the data model
 
 Data model `3.0.0` carries these fields, and they are preserved in both directions:

@@ -1,9 +1,9 @@
 = Extensions
-:description: Data source tables, mappings, display information and custom data in a Neo4j Ontology Graph Specification model document.
+:description: Data source tables, mappings, display information, tools and custom data in a Neo4j Ontology Graph Specification model document.
 // The tables mirror ontology-graph-spec.schema.json, until they are generated from it
 
 Extensions hold information tools need alongside the ontology, such as data sources and mappings for importing data,
-diagram layout, and custom data.
+diagram layout, the <<_tools,tools>> that act on the model, and custom data.
 
 == Custom data
 
@@ -35,6 +35,7 @@ Extensions for a graph model.
 | `data_source_tables` | map of <<_table,table>> | No | Data source table schemas keyed by table id.
 | `data_source_mappings` | map of list of <<_mapping,mapping>> | No | Sets of data source mappings from tables to nodes and
 relationships, often used for importing.
+| `tools` | map of <<_tool,tool>> | No | Tools that act on the whole model, keyed by tool id.
 | `custom` | map | No | User-defined arbitrary data.
 |===
 
@@ -49,6 +50,7 @@ Extensions for a node.
 | `indexes` | map of xref:reference/constraints-and-indexes.adoc#_node_index[node index] | No | Database indexes on this
 node keyed by id.
 | `display` | <<_node_display,node display>> | No | Optional visual information of this node.
+| `tools` | map of <<_tool,tool>> | No | Tools that act on this node, keyed by tool id.
 | `custom` | map | No | User-defined arbitrary data.
 |===
 
@@ -76,7 +78,131 @@ Extensions for a relationship.
 
 | `indexes` | map of xref:reference/constraints-and-indexes.adoc#_relationship_index[relationship index] | No | Indexes
 on this relationship keyed by id.
+| `tools` | map of <<_tool,tool>> | No | Tools that act on this relationship, keyed by tool id.
 | `custom` | map | No | User-defined arbitrary data.
+|===
+
+== Tools
+
+A tool is a named, typed action over the model, such as a query answering a question about it, declared next to the
+model so that every consumer reads the same definition instead of rebuilding it in prompts or code. Tools live under
+`tools` in the <<_model_extensions,model extensions>>, and in the <<_node_extensions,node>> and
+<<_relationship_extensions,relationship>> extensions for tools about one node or relationship. Nowhere else.
+
+A tool is a definition, not behaviour: the specification and its libraries never execute one. Database clients and MCP
+servers reading the model surface tools, and agents, Text2Cypher, agent frameworks and the like execute them, typically
+by running the query against the database.
+
+Tool ids are stable identifiers: consumers treat them as foreign keys, like the ids of nodes and relationships. An id
+must match `^[a-zA-Z0-9_-]{1,64}$`, the MCP tool name pattern, so that it can be used as is.
+
+[source,yaml]
+----
+extensions:
+  tools:
+    find_person:
+      type: CANONICAL_READ_QUERY
+      name: Find person
+      description: Look up a person by name.
+      query: "MATCH (p:Person {name: $name}) RETURN p"
+      parameters:
+        name:
+          type: STRING
+          description: Full name of the person.
+    movies_by_actor:
+      type: CANONICAL_READ_QUERY
+      name: Movies by actor
+      description: List the movies an actor has appeared in.
+      query: "MATCH (a:Actor {id: $actorId})-[:ACTED_IN]->(m:Movie) RETURN m"
+      parameters:
+        actorId:
+          type: STRING
+----
+
+The fields are enough to surface a tool with no other configuration. For example, as an MCP tool definition the id
+becomes the `name`, `name` the `title`, `description` the `description`, `parameters` the `inputSchema`, with every
+parameter required, and the type the `readOnlyHint` annotation. `movies_by_actor` becomes:
+
+[source,json]
+----
+{
+  "name": "movies_by_actor",
+  "title": "Movies by actor",
+  "description": "List the movies an actor has appeared in.",
+  "inputSchema": {
+    "type": "object",
+    "properties": { "actorId": { "type": "string" } },
+    "required": ["actorId"]
+  },
+  "annotations": { "readOnlyHint": true }
+}
+----
+
+Tools kept in custom data before this extension existed keep working, but consumers should prefer `tools` when both
+are present.
+
+== Tool
+
+A tool over the model.
+
+[cols="2,2,1,5"]
+|===
+| Field | Type | Required | Description
+
+| `type` | <<_tool_type,tool type>> | Yes | What kind of tool this is.
+| `name` | string | Yes | Human-readable name of the tool.
+| `description` | string | Yes | What the tool does, for people and agents choosing a tool.
+| `query` | string | Yes | The Cypher query the tool runs.
+| `parameters` | map of <<_tool_parameter,tool parameter>> | No | Inputs of the query keyed by parameter name, referred
+to in the query as `$name`. Every parameter is required.
+|===
+
+== Tool type
+
+What kind of tool a tool is, and so how to read its other fields. Further types may be added in later versions of the
+specification.
+
+[cols="2,5"]
+|===
+| Type | Description
+
+| `CANONICAL_READ_QUERY` | A Cypher query that only reads from the database.
+| `CANONICAL_WRITE_QUERY` | A Cypher query that may write to the database.
+|===
+
+The type is a signal, not a check: the specification doesn't parse the query. Consumers may sandbox or reject a read
+query that writes.
+
+== Tool parameter
+
+An input of a tool.
+
+[cols="2,2,1,5"]
+|===
+| Field | Type | Required | Description
+
+| `type` | <<_tool_parameter_type,tool parameter type>> | Yes | Type of the value.
+| `description` | string | No | What the parameter is.
+|===
+
+== Tool parameter type
+
+The type of a tool parameter. It's a subset of the xref:reference/properties.adoc#_types[property types]: the types
+every tool consumer can take as input, and which map onto JSON Schema types. Any other property type, such as `DATE` or
+`POINT`, doesn't match the JSON Schema.
+
+[cols="2,2,5"]
+|===
+| Type | JSON Schema type | Description
+
+| `STRING` | `string` | A string.
+| `INTEGER` | `integer` | A 64-bit signed integer.
+| `FLOAT` | `number` | A 64-bit floating point number.
+| `BOOLEAN` | `boolean` | `true` or `false`.
+| `LIST<STRING>` | `array` of `string` | A list of strings.
+| `LIST<INTEGER>` | `array` of `integer` | A list of integers.
+| `LIST<FLOAT>` | `array` of `number` | A list of floats.
+| `LIST<BOOLEAN>` | `array` of `boolean` | A list of booleans.
 |===
 
 == Table
