@@ -17,7 +17,7 @@
 
 //! A mapping's `depends_on` must reference the `id` of another mapping in the same list. Ids must
 //! be unique within their list and the dependencies free of cycles so an import order can be
-//! derived.
+//! derived. A query mapping must map a table that exists.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
