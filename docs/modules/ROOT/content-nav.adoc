@@ -1,4 +1,5 @@
 * xref:index.adoc[Overview]
+* xref:upgrading-to-2.adoc[]
 
 * Format
 ** xref:format:getting-started.adoc[]
@@ -20,5 +21,6 @@
 ** xref:libraries:jvm.adoc[]
 ** xref:libraries:javascript.adoc[]
 ** xref:libraries:go.adoc[]
+** xref:libraries:rust.adoc[]
 ** xref:libraries:validation.adoc[]
 ** xref:libraries:migration.adoc[]

@@ -1,0 +1,301 @@
+= Upgrading to 2.0
+:description: What changes between version 1.2.0 and 2.0.0 of the Neo4j Ontology Graph Specification, and how to upgrade your documents and code.
+
+Version 2.0.0 of the specification and version 2.0.0 of the libraries are released together. This page covers what
+changed since specification 1.2.0 (libraries 1.0.0), and what to do about it.
+
+Documents written in 1.2.0 or earlier keep working: every library migrates them to 2.0.0 when it reads them, so
+upgrading a document is a matter of reading it and writing it back. Code that uses the libraries needs more care, because
+the model types change with the format.
+
+== Summary
+
+[cols="2,3,2"]
+|===
+| Change | What to do | Breaking
+
+| <<_property_names,Property `name` is removed>>: a property's key is its name in the database.
+| Re-key properties by their `name`, and update every reference to them.
+| Yes
+
+| <<_mapping_identification,Mapping `key`, `from_node` and `to_node` are replaced>> by `identifying_properties`,
+`from_node_identifier` and `to_node_identifier`.
+| Rename the fields, and rewrite `from_node` and `to_node` as lists of identifier mappings.
+| Yes
+
+| <<_identifying_by_columns,Mappings can identify rows by columns>> with `identifying_columns` and `node_column`.
+| Nothing, unless you want to use them.
+| No
+
+| <<_tools,Tools>> in the model, node and relationship extensions.
+| Nothing, unless you want to use them.
+| No
+
+| <<_go_module_path,The Go module path ends in `/v2`>>.
+| Update `go get` and every import.
+| Yes (Go)
+
+| <<_validation,New validation issues>>, mostly in the `Mappable` set.
+| Re-validate your models, and handle any new issue codes you match on.
+| Possibly
+|===
+
+== Upgrading documents
+
+The quickest upgrade is to let a library do it: read the document, then write it back. The result is a 2.0.0 document
+with the same meaning.
+
+[source,kotlin]
+----
+val model = GraphSpec.Yaml.decodeFromString(oldYaml) // 1.2.0 or earlier, migrated on read
+val newYaml = GraphSpec.Yaml.encodeToString(model)    // 2.0.0
+----
+
+In Go, `json.Unmarshal` doesn't migrate: read an older document with `migration.ToGraphSpec` instead.
+
+[source,go]
+----
+import "github.com/neo4j/ontology-graph-spec/go/v2/migration"
+
+graph, err := migration.ToGraphSpec(oldJSON, migration.ModelTypeGraphSpec)
+----
+
+To upgrade a document by hand:
+
+. Change the `schema` URL to `https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json`.
+. Re-key properties as described in <<_property_names>>.
+. Rename the mapping fields as described in <<_mapping_identification>>.
+
+The JSON Schema rejects the removed fields, so validating against it catches anything you missed.
+
+== Property names
+
+In 1.2.0 a property's key was an id within its node or relationship, and the optional `name` was its name in the
+database, falling back to the key. In 2.0.0 the key is the name in the database, and `name` is gone.
+
+[cols="1,1"]
+|===
+| 1.2.0 | 2.0.0
+
+a|
+[source,yaml]
+----
+nodes:
+  person:
+    labels:
+      identifier: Person
+    properties:
+      p0:
+        type: STRING
+        name: email
+    constraints:
+      person_email_unique:
+        type: UNIQUE
+        properties: [p0]
+----
+a|
+[source,yaml]
+----
+nodes:
+  person:
+    labels:
+      identifier: Person
+    properties:
+      email:
+        type: STRING
+    constraints:
+      person_email_unique:
+        type: UNIQUE
+        properties: [email]
+----
+|===
+
+Migrating a 1.2.0 document re-keys each property by its `name`, and rewrites every reference to it: constraint and index
+properties, and the properties of data source mappings. A property without a `name`, or with a blank one, keeps its key.
+Two properties of the same node or relationship whose names collide are rejected, so rename one of them first.
+
+References inside `custom` data aren't rewritten, so update any property keys you keep there yourself.
+
+== Mapping identification
+
+Node and relationship mappings no longer use `key`, and relationship mappings no longer use `from_node` and `to_node`.
+
+* `key` becomes `identifying_properties`.
+* `from_node` and `to_node` become `from_node_identifier` and `to_node_identifier`: a list with one
+xref:format:reference/extensions.adoc#_identifier_mapping[identifier mapping] for each property that identifies the end
+node. Each entry names the end node's property in `node_property`, and the column of the relationship's table that holds
+its value in `relationship_column`.
+* The `label` of `from_node` and `to_node` was never used, and is dropped.
+
+[cols="1,1"]
+|===
+| 1.2.0 | 2.0.0
+
+a|
+[source,yaml]
+----
+- type: NODE
+  node: account
+  table: accounts
+  properties:
+    a_id: { column: id }
+  key: [a_id]
+- type: RELATIONSHIP
+  relationship: transaction
+  table: transactions
+  from_node:
+    label: Account
+    properties:
+      a_id: { column: from_id }
+  to_node:
+    label: Account
+    properties:
+      a_id: { column: to_id }
+  properties:
+    tx_id: { column: id }
+  key: [tx_id]
+----
+a|
+[source,yaml]
+----
+- type: NODE
+  node: account
+  table: accounts
+  properties:
+    a_id: { column: id }
+  identifying_properties: [a_id]
+- type: RELATIONSHIP
+  relationship: transaction
+  table: transactions
+  from_node_identifier:
+    - node_property: a_id
+      relationship_column: from_id
+  to_node_identifier:
+    - node_property: a_id
+      relationship_column: to_id
+  properties:
+    tx_id: { column: id }
+  identifying_properties: [tx_id]
+----
+|===
+
+=== Identifying by columns
+
+2.0.0 can also identify the rows of a mapping by columns, which suits a virtual graph where the columns need not be
+mapped to properties:
+
+* `identifying_columns` names the columns of the mapping's table that identify a node or relationship.
+* An identifier mapping can match the end node by `node_column`, a column of the end node's mapping, in place of
+`node_property`.
+
+A model identifies all of its mappings one way or the other, and every mapping of the same node or relationship must have
+the same identification. See xref:format:reference/extensions.adoc#_mapping[Mapping] for the rules.
+
+Every library can convert a model's mappings between the two styles. See
+xref:libraries:migration.adoc#_mapping_identification[Mapping identification].
+
+== Tools
+
+The model, node and relationship extensions can hold `tools`: named, typed Cypher queries over the model for agents and
+MCP servers to surface and run. This is a new, optional field. See xref:format:reference/extensions.adoc#_tools[Tools].
+
+== Writing for 1.2.0 readers
+
+If something you exchange documents with only reads 1.2.0, every library can still write a model as 1.2.0 (see
+xref:libraries:migration.adoc[]). The conversion reverses the changes above, but:
+
+* A property's key is written as its `name`, so the key it had in the original 1.2.0 document isn't restored.
+* A model with `identifying_columns` or a `node_column` is rejected, because 1.2.0 can only identify by properties.
+Convert its mappings to property identification first.
+* A model with `tools` is rejected. Remove the tools, or move them to custom data, first.
+
+The Aura Data Importer conversions are pinned at 1.2.0, so these limits apply when converting to a data model too.
+
+== Library changes
+
+The model types follow the format, so code that reads or builds models needs updating in every language.
+
+[cols="1,1,1"]
+|===
+| Type | 1.0.0 | 2.0.0
+
+| Property
+| `name`
+| Removed. The key in the node's or relationship's `properties` map is the name.
+
+| Node mapping
+| `key`
+| `identifyingProperties`, `identifyingColumns`
+
+| Relationship mapping
+| `key`, `fromNode`, `toNode` (`TargetMapping`)
+| `identifyingProperties`, `identifyingColumns`, `fromNodeIdentifier`, `toNodeIdentifier` (lists of
+`IdentifierMapping`)
+
+| Model, node and relationship extensions
+|
+| `tools`
+|===
+
+The names above are the Kotlin, Java and JavaScript ones. Go uses the same names with an initial capital, and Rust uses
+`snake_case`.
+
+=== Go module path
+
+Go requires the module path to include the major version from 2 onwards, so the module is now
+`github.com/neo4j/ontology-graph-spec/go/v2`.
+
+[source,shell,subs="attributes+"]
+----
+go get github.com/neo4j/ontology-graph-spec/go/v2@v{library-version}
+----
+
+Update every import, for example `github.com/neo4j/ontology-graph-spec/go/model` to
+`github.com/neo4j/ontology-graph-spec/go/v2/model`.
+
+=== JavaScript editors
+
+`PropertyEditor.setName` is removed, as properties no longer have a name. `NodeEditor.setPropertyName` and
+`RelationshipEditor.setPropertyName` now rename a property by re-keying it, and update the constraints, indexes and
+mappings that refer to it. They fail when the property doesn't exist, or when the new name is blank.
+
+=== Mapping conversion
+
+Each library gains a function to convert a model's mappings between property and column identification:
+`convertMappingIdentification` (Kotlin, Java and JavaScript), `mapping.ConvertIdentification` (Go) and
+`convert_mapping_identification` (Rust). See the page for your language under xref:libraries:index.adoc[Libraries].
+
+=== Validation
+
+Validation reads the new fields, and checks more of a model's mappings. Re-validate your models after upgrading, as one
+that passed before may not now.
+
+* The `Mappable` set checks that every mapping refers to a node, relationship and table that exist and to properties of
+the mapped node or relationship, that a model doesn't mix property and column identification, that every mapping of a
+node or relationship identifies it the same way, that relationship mappings identify both end nodes with compatible
+column types, and that the columns a mapping identifies by are columns of its tables.
+* The `Core` set checks that each identifier mapping sets exactly one of `node_property` and `node_column`, and that
+tool ids are valid.
+* `duplicate_property_name` is gone, as two property keys can no longer share a name.
+
+New issue codes:
+
+* `incompatible_relationship_endpoint_column_type`
+* `inconsistent_node_mapping_key`
+* `inconsistent_relationship_mapping_key`
+* `invalid_mapping_node_identifier`
+* `invalid_node_mapping_property`
+* `invalid_relationship_mapping_property`
+* `invalid_tool_id`
+* `missing_node_mapping_node`
+* `missing_node_mapping_table`
+* `missing_query_mapping_table`
+* `missing_relationship_mapping_relationship`
+* `missing_relationship_mapping_table`
+* `missing_relationship_source_mapping`
+* `missing_relationship_target_mapping`
+* `mixed_mapping_identification`
+* `unknown_mapping_column`
+* `unknown_mapping_node_identifier_property`
+
+See xref:libraries:validation.adoc[] for the validator sets.

@@ -5,8 +5,8 @@ import (
 	"fmt"
 	"strings"
 
-	"github.com/neo4j/ontology-graph-spec/go/internal/bridge"
-	"github.com/neo4j/ontology-graph-spec/go/model"
+	"github.com/neo4j/ontology-graph-spec/go/v2/internal/bridge"
+	"github.com/neo4j/ontology-graph-spec/go/v2/model"
 )
 
 type Issue struct {

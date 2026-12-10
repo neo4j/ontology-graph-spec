@@ -16,6 +16,8 @@ information | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
 The version of a document is read from the document: from the `schema` URL for this specification, and from the data
 model's `version` field for the Aura Data Importer formats.
 
+To upgrade from 1.2.0 to 2.0.0, see xref:ROOT:upgrading-to-2.adoc[].
+
 == Version errors
 
 When a document's version is missing, can't be parsed, or has no migration path to the requested version, the JVM
