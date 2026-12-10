@@ -275,7 +275,7 @@ jobs:
           package-manager-cache: false
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Build JS/TS Artifacts
         run: ./gradlew assemble -Pversion=${{ needs.determine-version.outputs.version }} --no-daemon
@@ -324,7 +324,7 @@ jobs:
           echo "org.gradle.java.installations.fromEnv=JAVA_HOME_21_X64" >> ~/.gradle/gradle.properties
 
       - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@9c971963bec38e04b3d30dcc455b5382be2fdbfb # v6.3.0
+        uses: gradle/actions/setup-gradle@8da46b539cd8fe6ab27ca75128919a18d757604c # v6.4.1
 
       - name: Publish to Maven Central
         run: ./gradlew publishAndReleaseToMavenCentral -Pversion=${{ needs.determine-version.outputs.version }} --no-daemon
