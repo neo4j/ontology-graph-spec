@@ -23,6 +23,9 @@ import org.neo4j.spec.graph.model.associateBy
 import org.neo4j.spec.graph.model.emptyRecord
 import org.neo4j.spec.graph.model.extension.custom.toCustomClass
 import org.neo4j.spec.graph.model.extension.custom.toCustomJs
+import org.neo4j.spec.graph.model.extension.tool.ToolJs
+import org.neo4j.spec.graph.model.extension.tool.toClass
+import org.neo4j.spec.graph.model.extension.tool.toJs
 import org.neo4j.spec.graph.model.jso
 import org.neo4j.spec.graph.model.node.toClass
 import org.neo4j.spec.graph.model.node.toJs
@@ -33,26 +36,31 @@ external interface NodeExtensionsJs {
     val custom: Record<String, Any>
     val indexes: Record<String, NodeIndexJs>
     var display: NodeDisplayJs?
+    val tools: Record<String, ToolJs>
 }
 
 fun nodeExtensionsJs(
     custom: Record<String, Any> = emptyRecord(),
     indexes: Record<String, NodeIndexJs> = emptyRecord(),
-    display: NodeDisplayJs? = null
+    display: NodeDisplayJs? = null,
+    tools: Record<String, ToolJs> = emptyRecord()
 ): NodeExtensionsJs = jso {
     this.custom = custom
     this.indexes = indexes
     this.display = display
+    this.tools = tools
 }
 
 fun NodeExtensions.toJs() = nodeExtensionsJs(
     custom = custom.toCustomJs(),
     indexes = indexes.mapValues { (_, index) -> index.toJs() }.toRecord(),
-    display = display?.toJs()
+    display = display?.toJs(),
+    tools = tools.mapValues { (_, tool) -> tool.toJs() }.toRecord()
 )
 
 fun NodeExtensionsJs.toClass(): NodeExtensions = NodeExtensions(
     custom = custom.toCustomClass(),
     indexes = indexes.associateBy { _, value -> value.toClass() },
-    display = display?.toClass()
+    display = display?.toClass(),
+    tools = tools.associateBy { _, tool -> tool.toClass() }
 )

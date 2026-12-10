@@ -23,6 +23,9 @@ import org.neo4j.spec.graph.model.associateBy
 import org.neo4j.spec.graph.model.emptyRecord
 import org.neo4j.spec.graph.model.extension.custom.toCustomClass
 import org.neo4j.spec.graph.model.extension.custom.toCustomJs
+import org.neo4j.spec.graph.model.extension.tool.ToolJs
+import org.neo4j.spec.graph.model.extension.tool.toClass
+import org.neo4j.spec.graph.model.extension.tool.toJs
 import org.neo4j.spec.graph.model.jso
 import org.neo4j.spec.graph.model.relationship.toClass
 import org.neo4j.spec.graph.model.relationship.toJs
@@ -32,22 +35,27 @@ import org.neo4j.spec.graph.model.relationship.toJs
 external interface RelationshipExtensionsJs {
     val custom: Record<String, Any>
     val indexes: Record<String, RelationshipIndexJs>
+    val tools: Record<String, ToolJs>
 }
 
 fun relationshipExtensionsJs(
     custom: Record<String, Any> = emptyRecord(),
-    indexes: Record<String, RelationshipIndexJs> = emptyRecord()
+    indexes: Record<String, RelationshipIndexJs> = emptyRecord(),
+    tools: Record<String, ToolJs> = emptyRecord()
 ): RelationshipExtensionsJs = jso {
     this.custom = custom
     this.indexes = indexes
+    this.tools = tools
 }
 
 fun RelationshipExtensions.toJs() = relationshipExtensionsJs(
     custom = custom.toCustomJs(),
-    indexes = indexes.mapValues { (_, index) -> index.toJs() }.toRecord()
+    indexes = indexes.mapValues { (_, index) -> index.toJs() }.toRecord(),
+    tools = tools.mapValues { (_, tool) -> tool.toJs() }.toRecord()
 )
 
 fun RelationshipExtensionsJs.toClass(): RelationshipExtensions = RelationshipExtensions(
     custom = custom.toCustomClass(),
-    indexes = indexes.associateBy { _, value -> value.toClass() }
+    indexes = indexes.associateBy { _, value -> value.toClass() },
+    tools = tools.associateBy { _, tool -> tool.toClass() }
 )

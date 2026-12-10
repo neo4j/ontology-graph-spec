@@ -21,6 +21,7 @@ import java.util.List;
 import java.util.Map;
 import org.neo4j.spec.graph.model.GraphModel;
 import org.neo4j.spec.graph.model.property.Property;
+import org.neo4j.spec.graph.model.tool.Tool;
 import org.neo4j.spec.graph.model.type.Named;
 import org.neo4j.spec.graph.validate.Issue;
 import org.neo4j.spec.graph.validate.Validation;
@@ -55,6 +56,10 @@ public final class StringLength implements Validation {
                 this.MAX_MODEL_DESCRIPTION_LENGTH,
                 Issue.jsonPointerOf("description"),
                 issues);
+        checkTools(
+                Issue.jsonPointerOf("extensions", "tools"),
+                model.getExtensions().getTools(),
+                issues);
         for (var entry : model.getNodes().entrySet()) {
             var nodeId = entry.getKey();
             var node = entry.getValue();
@@ -64,6 +69,10 @@ public final class StringLength implements Validation {
                     node.getProperties(),
                     node.getConstraints(),
                     node.getExtensions().getIndexes(),
+                    issues);
+            checkTools(
+                    Issue.jsonPointerOf("nodes", nodeId, "extensions", "tools"),
+                    node.getExtensions().getTools(),
                     issues);
         }
         for (var entry : model.getRelationships().entrySet()) {
@@ -75,6 +84,24 @@ public final class StringLength implements Validation {
                     relationship.getProperties(),
                     relationship.getConstraints(),
                     relationship.getExtensions().getIndexes(),
+                    issues);
+            checkTools(
+                    Issue.jsonPointerOf("relationships", relationshipId, "extensions", "tools"),
+                    relationship.getExtensions().getTools(),
+                    issues);
+        }
+    }
+
+    private void checkTools(String path, Map<String, Tool> tools, List<Issue> issues) {
+        for (var entry : tools.entrySet()) {
+            String toolPath = path + Issue.jsonPointerOf(entry.getKey());
+            Tool tool = entry.getValue();
+            check("name", tool.getName(), this.MAX_NAME_LENGTH, toolPath + Issue.jsonPointerOf("name"), issues);
+            check(
+                    "description",
+                    tool.getDescription(),
+                    this.MAX_DESCRIPTION_LENGTH,
+                    toolPath + Issue.jsonPointerOf("description"),
                     issues);
         }
     }

@@ -25,6 +25,7 @@ use super::constraint::Constraint;
 use super::custom::CustomValue;
 use super::index_option::IndexOption;
 use super::property::Property;
+use super::tool::Tool;
 use super::types::IndexType;
 use crate::model::is_default;
 
@@ -94,6 +95,9 @@ pub struct RelationshipExtensions {
     /// Indexes on this relationship keyed by id.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub indexes: IndexMap<String, RelationshipIndex>,
+    /// Tools keyed by id.
+    #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
+    pub tools: IndexMap<String, Tool>,
     /// User-defined arbitrary data.
     #[serde(default, skip_serializing_if = "IndexMap::is_empty")]
     pub custom: IndexMap<String, CustomValue>,

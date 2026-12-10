@@ -78,6 +78,25 @@ impl Validation for StringLength {
                 ["relationships", relationship_id],
             );
         }
+
+        for (map, tools) in super::tool::tool_maps(model) {
+            for (tool_id, tool) in tools {
+                check(
+                    "name",
+                    Some(&tool.name),
+                    Self::MAX_NAME_LENGTH,
+                    issues,
+                    &super::tool::tool_path(&map, tool_id, &["name"]),
+                );
+                check(
+                    "description",
+                    Some(&tool.description),
+                    Self::MAX_DESCRIPTION_LENGTH,
+                    issues,
+                    &super::tool::tool_path(&map, tool_id, &["description"]),
+                );
+            }
+        }
     }
 }
 

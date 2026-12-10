@@ -22,6 +22,7 @@ import java.util.Map;
 import java.util.Objects;
 import org.neo4j.spec.graph.model.extension.mapping.Mapping;
 import org.neo4j.spec.graph.model.extension.source.Table;
+import org.neo4j.spec.graph.model.tool.Tool;
 
 /**
  * Extensions for a {@code GraphModel}.
@@ -32,11 +33,14 @@ public final class GraphModelExtensions implements CustomExtensions {
 
     private final Map<String, List<Mapping>> dataSourceMappings;
 
+    private final Map<String, Tool> tools;
+
     private final Map<String, Object> custom;
 
     private GraphModelExtensions(Builder builder) {
         this.dataSourceTables = builder.dataSourceTables;
         this.dataSourceMappings = builder.dataSourceMappings;
+        this.tools = builder.tools;
         this.custom = builder.custom;
     }
 
@@ -54,6 +58,11 @@ public final class GraphModelExtensions implements CustomExtensions {
         return this.dataSourceMappings;
     }
 
+    /** Tools of the model keyed by id. */
+    public Map<String, Tool> getTools() {
+        return this.tools;
+    }
+
     /** User-defined arbitrary data. */
     @Override
     public Map<String, Object> getCustom() {
@@ -67,23 +76,25 @@ public final class GraphModelExtensions implements CustomExtensions {
         GraphModelExtensions that = (GraphModelExtensions) other;
         return Objects.equals(dataSourceTables, that.dataSourceTables)
                 && Objects.equals(dataSourceMappings, that.dataSourceMappings)
+                && Objects.equals(tools, that.tools)
                 && Objects.equals(custom, that.custom);
     }
 
     @Override
     public int hashCode() {
-        return Objects.hash(dataSourceTables, dataSourceMappings, custom);
+        return Objects.hash(dataSourceTables, dataSourceMappings, tools, custom);
     }
 
     @Override
     public String toString() {
         return "GraphModelExtensions(dataSourceTables=" + dataSourceTables + ", dataSourceMappings="
-                + dataSourceMappings + ", custom=" + custom + ")";
+                + dataSourceMappings + ", tools=" + tools + ", custom=" + custom + ")";
     }
 
     public static final class Builder {
         private Map<String, Table> dataSourceTables = new LinkedHashMap<>();
         private Map<String, List<Mapping>> dataSourceMappings = new LinkedHashMap<>();
+        private Map<String, Tool> tools = new LinkedHashMap<>();
         private Map<String, Object> custom = new LinkedHashMap<>();
 
         private Builder() {}
@@ -95,6 +106,11 @@ public final class GraphModelExtensions implements CustomExtensions {
 
         public Builder dataSourceMappings(Map<String, List<Mapping>> dataSourceMappings) {
             this.dataSourceMappings = dataSourceMappings;
+            return this;
+        }
+
+        public Builder tools(Map<String, Tool> tools) {
+            this.tools = tools;
             return this;
         }
 

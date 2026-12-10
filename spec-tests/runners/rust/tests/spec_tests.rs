@@ -108,6 +108,28 @@ fn schema() {
 }
 
 #[test]
+fn schema_rejected() {
+    // Every document under schema-rejected fails JSON Schema validation.
+    let dir = Path::new(CASES).join("schema-rejected");
+    let mut count = 0;
+    for entry in fs::read_dir(&dir).unwrap_or_else(|error| panic!("{}: {error}", dir.display())) {
+        let file = entry.unwrap().path();
+        if file.extension().and_then(|e| e.to_str()) != Some("json") {
+            continue;
+        }
+        let value: serde_json::Value = serde_json::from_str(&read(&file))
+            .unwrap_or_else(|error| panic!("parsing {}: {error}", file.display()));
+        assert!(
+            ontology_graph_spec::codec::validate_document_schema(&value).is_err(),
+            "{} passed schema validation",
+            file.display()
+        );
+        count += 1;
+    }
+    assert!(count > 0, "found schema-rejected cases");
+}
+
+#[test]
 fn validate() {
     for set in case_dirs("validate") {
         for dir in case_dirs(&format!("validate/{}", set.display())) {

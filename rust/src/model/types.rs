@@ -99,6 +99,40 @@ impl ConstraintType {
 }
 
 string_enum! {
+    /// What a tool's query does.
+    pub enum ToolType {
+        /// A query which only reads the graph.
+        #[default]
+        CanonicalReadQuery => "CANONICAL_READ_QUERY",
+        /// A query which changes the graph.
+        CanonicalWriteQuery => "CANONICAL_WRITE_QUERY",
+    }
+}
+
+string_enum! {
+    /// The type of a tool parameter, a subset of the Neo4j property types.
+    pub enum ToolParameterType {
+        /// A string.
+        #[default]
+        String => "STRING",
+        /// An integer.
+        Integer => "INTEGER",
+        /// A float.
+        Float => "FLOAT",
+        /// A boolean.
+        Boolean => "BOOLEAN",
+        /// A list of strings.
+        ListString => "LIST<STRING>",
+        /// A list of integers.
+        ListInteger => "LIST<INTEGER>",
+        /// A list of floats.
+        ListFloat => "LIST<FLOAT>",
+        /// A list of booleans.
+        ListBoolean => "LIST<BOOLEAN>",
+    }
+}
+
+string_enum! {
     /// The type of an index.
     pub enum IndexType {
         /// A full-text index.

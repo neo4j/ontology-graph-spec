@@ -29,6 +29,9 @@ import org.neo4j.spec.graph.model.extension.mapping.toJs
 import org.neo4j.spec.graph.model.extension.source.TableJs
 import org.neo4j.spec.graph.model.extension.source.toClass
 import org.neo4j.spec.graph.model.extension.source.toJs
+import org.neo4j.spec.graph.model.extension.tool.ToolJs
+import org.neo4j.spec.graph.model.extension.tool.toClass
+import org.neo4j.spec.graph.model.extension.tool.toJs
 import org.neo4j.spec.graph.model.jso
 
 @JsExport
@@ -37,16 +40,19 @@ external interface GraphModelExtensionsJs {
     val custom: Record<String, Any>
     val dataSourceTables: Record<String, TableJs>
     val dataSourceMappings: Record<String, Array<MappingJs>>
+    val tools: Record<String, ToolJs>
 }
 
 fun graphModelExtensionsJs(
     custom: Record<String, Any> = emptyRecord(),
     dataSourceTables: Record<String, TableJs> = emptyRecord(),
-    dataSourceMappings: Record<String, Array<MappingJs>> = emptyRecord()
+    dataSourceMappings: Record<String, Array<MappingJs>> = emptyRecord(),
+    tools: Record<String, ToolJs> = emptyRecord()
 ): GraphModelExtensionsJs = jso {
     this.custom = custom
     this.dataSourceTables = dataSourceTables
     this.dataSourceMappings = dataSourceMappings
+    this.tools = tools
 }
 
 fun GraphModelExtensions.toJs() = graphModelExtensionsJs(
@@ -54,11 +60,13 @@ fun GraphModelExtensions.toJs() = graphModelExtensionsJs(
     dataSourceTables = dataSourceTables.mapValues { (_, table) -> table.toJs() }.toRecord(),
     dataSourceMappings = dataSourceMappings.mapValues { (_, group) ->
         group.map { it.toJs() }.toTypedArray()
-    }.toRecord()
+    }.toRecord(),
+    tools = tools.mapValues { (_, tool) -> tool.toJs() }.toRecord()
 )
 
 fun GraphModelExtensionsJs.toClass(): GraphModelExtensions = GraphModelExtensions(
     custom = custom.toCustomClass(),
     dataSourceTables = dataSourceTables.associateBy { _, js -> js.toClass() },
-    dataSourceMappings = dataSourceMappings.associateBy { _, group -> group.map { it.toClass() }.toMutableList() }
+    dataSourceMappings = dataSourceMappings.associateBy { _, group -> group.map { it.toClass() }.toMutableList() },
+    tools = tools.associateBy { _, tool -> tool.toClass() }
 )

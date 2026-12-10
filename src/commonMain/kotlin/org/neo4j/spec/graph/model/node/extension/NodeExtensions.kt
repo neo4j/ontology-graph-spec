@@ -20,7 +20,10 @@ import kotlinx.serialization.SerialName
 import kotlinx.serialization.Serializable
 import org.neo4j.spec.graph.model.extension.CustomExtensions
 import org.neo4j.spec.graph.model.extension.custom.CustomMapSerializer
+import org.neo4j.spec.graph.model.extension.tool.Tool
+import org.neo4j.spec.graph.model.extension.tool.ToolId
 import org.neo4j.spec.graph.schema.Description
+import org.neo4j.spec.graph.schema.SchemaKeyPattern
 import kotlin.js.JsExport
 import kotlin.jvm.JvmOverloads
 
@@ -33,6 +36,9 @@ data class NodeExtensions @JvmOverloads constructor(
     val indexes: MutableMap<String, NodeIndex> = mutableMapOf(),
     @Description("Optional visual information of this node.")
     val display: NodeDisplay? = null,
+    @Description("Tools that can be run against the graph, keyed by id.")
+    @SchemaKeyPattern(ToolId.PATTERN)
+    val tools: MutableMap<String, Tool> = mutableMapOf(),
     @Description("User-defined arbitrary data.")
     @Serializable(with = CustomMapSerializer::class)
     override val custom: MutableMap<String, Any> = mutableMapOf()

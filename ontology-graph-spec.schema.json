@@ -40,7 +40,7 @@
         },
         "extensions": {
             "$ref": "#/$defs/GraphModelExtensions",
-            "description": "Extensions to the model: data source tables, mappings and external custom data."
+            "description": "Extensions to the model: data source tables, mappings, tools and external custom data."
         }
     },
     "additionalProperties": false,
@@ -354,6 +354,16 @@
                     ],
                     "description": "Optional visual information of this node."
                 },
+                "tools": {
+                    "type": "object",
+                    "description": "Tools that can be run against the graph, keyed by id.",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Tool"
+                    },
+                    "propertyNames": {
+                        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                    }
+                },
                 "custom": {
                     "type": "object",
                     "description": "User-defined arbitrary data.",
@@ -636,6 +646,82 @@
             ],
             "additionalProperties": false
         },
+        "Tool": {
+            "type": "object",
+            "description": "A named query that can be run against the graph. Descriptive only, nothing in the format executes it.",
+            "properties": {
+                "type": {
+                    "$ref": "#/$defs/ToolType",
+                    "description": "Type of the tool."
+                },
+                "name": {
+                    "type": "string",
+                    "description": "Display name of the tool."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "Description of what the tool does."
+                },
+                "query": {
+                    "type": "string",
+                    "description": "The Cypher query the tool runs."
+                },
+                "parameters": {
+                    "type": "object",
+                    "description": "Parameters of the query keyed by parameter name.",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/ToolParameter"
+                    }
+                }
+            },
+            "required": [
+                "type",
+                "name",
+                "description",
+                "query"
+            ],
+            "additionalProperties": false
+        },
+        "ToolType": {
+            "type": "string",
+            "description": "The type of a tool.",
+            "enum": [
+                "CANONICAL_READ_QUERY",
+                "CANONICAL_WRITE_QUERY"
+            ]
+        },
+        "ToolParameter": {
+            "type": "object",
+            "description": "A parameter of a tool's query.",
+            "properties": {
+                "type": {
+                    "$ref": "#/$defs/ToolParameterType",
+                    "description": "Type of the parameter."
+                },
+                "description": {
+                    "type": "string",
+                    "description": "Description of the parameter."
+                }
+            },
+            "required": [
+                "type"
+            ],
+            "additionalProperties": false
+        },
+        "ToolParameterType": {
+            "type": "string",
+            "description": "The type of a tool parameter, a subset of the Neo4j property types.",
+            "enum": [
+                "STRING",
+                "INTEGER",
+                "FLOAT",
+                "BOOLEAN",
+                "LIST<STRING>",
+                "LIST<INTEGER>",
+                "LIST<FLOAT>",
+                "LIST<BOOLEAN>"
+            ]
+        },
         "Relationship": {
             "type": "object",
             "description": "A relationship of the graph.",
@@ -787,6 +873,16 @@
                         "$ref": "#/$defs/RelationshipIndex"
                     }
                 },
+                "tools": {
+                    "type": "object",
+                    "description": "Tools that can be run against the graph, keyed by id.",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Tool"
+                    },
+                    "propertyNames": {
+                        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
+                    }
+                },
                 "custom": {
                     "type": "object",
                     "description": "User-defined arbitrary data.",
@@ -860,6 +956,16 @@
                         "items": {
                             "$ref": "#/$defs/Mapping"
                         }
+                    }
+                },
+                "tools": {
+                    "type": "object",
+                    "description": "Tools that can be run against the graph, keyed by id.",
+                    "additionalProperties": {
+                        "$ref": "#/$defs/Tool"
+                    },
+                    "propertyNames": {
+                        "pattern": "^[a-zA-Z0-9_-]{1,64}$"
                     }
                 },
                 "custom": {

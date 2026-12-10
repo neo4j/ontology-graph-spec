@@ -28,13 +28,21 @@ import org.neo4j.spec.graph.validate.jsonPointerOf
  * The reverse of [GraphSpecV12GraphSpecV20]: writes each property's id as its `name`, moves `identifying_properties` of
  * node and relationship mappings back to `key`, and the `from_node_identifier` and `to_node_identifier` of relationship
  * mappings back to `from_node` and `to_node`, one property per identifier. 1.2.0 can only identify by properties, so a
- * mapping with `identifying_columns` or an identifier with a `node_column` can't be migrated and is rejected.
+ * mapping with `identifying_columns` or an identifier with a `node_column` can't be migrated and is rejected. 1.2.0 has
+ * no tools, so a document with any tools is rejected too.
  */
 class GraphSpecV20GraphSpecV12 :
     Migration(fromType = Type.GRAPH_SPEC, from = Version.V2_0, toType = Type.GRAPH_SPEC, to = Version.V1_2) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {
         restorePropertyNames(schema)
+        rejectTools(schema.mapOrNull("extensions"), "extensions")
+        for ((nodeId, node) in schema.mapOfMapsOrNull("nodes").orEmpty()) {
+            rejectTools(node.mapOrNull("extensions"), "nodes", nodeId, "extensions")
+        }
+        for ((relationshipId, relationship) in schema.mapOfMapsOrNull("relationships").orEmpty()) {
+            rejectTools(relationship.mapOrNull("extensions"), "relationships", relationshipId, "extensions")
+        }
         val sets = schema.mapOrNull("extensions")?.mapOrNull("data_source_mappings") ?: return schema
         for ((setId, set) in sets.content) {
             val mappings = set as? SchemaList ?: continue
@@ -64,6 +72,14 @@ class GraphSpecV20GraphSpecV12 :
                 }
             }
         }
+    }
+
+    private fun rejectTools(extensions: SchemaMap?, vararg path: Any) {
+        val tools = extensions?.mapOrNull("tools") ?: return
+        val id = tools.content.keys.firstOrNull() ?: return
+        throw IllegalArgumentException(
+            "Tool ${jsonPointerOf(*path, "tools", id)} can't be expressed in 1.2.0, which has no tools"
+        )
     }
 
     private fun migrateMapping(mapping: SchemaMap, path: String) {

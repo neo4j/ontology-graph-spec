@@ -50,21 +50,33 @@ abstract class TypeScriptModifierTask : DefaultTask() {
         unions.create("MappingMode", "MappingModeJs")
         types.replace("NodeMappingJs", "mode", "string", "MappingModeJs")
 
+        // ToolType
+        unions.create("ToolType", "ToolTypeJs")
+        types.replace("ToolJs", "type", "string", "ToolTypeJs")
+
+        // ToolParameterType
+        unions.create("ToolParameterType", "ToolParameterTypeJs")
+        types.replace("ToolParameterJs", "type", "string", "ToolParameterTypeJs")
+        unions.rename("ToolParameterTypeJs", ::listTypeName)
+
         // Neo4jType
         unions.create("Neo4jType", "Neo4jTypeJs")
         types.replace("PropertyJs", "type", "string", "Neo4jTypeJs")
         types.replace("TableColumnJs", "suggested", "string", "Neo4jTypeJs")
         types.replace("TableColumnJs", "supported", "Array<string>", "array<Neo4jTypeJs>")
-        unions.rename("Neo4jTypeJs") { name ->
-            if (name.startsWith("LIST_")) {
-                "${name.replace("LIST_", "LIST<")}>"
-            } else {
-                name
-            }.replace("_", " ")
-        }
+        unions.rename("Neo4jTypeJs", ::listTypeName)
         val input = typescriptFile.readText()
         var result = unions.run(input)
         result = types.run(result)
         typescriptFile.writeText(result)
     }
 }
+
+/**
+ * Turns an enum entry name into its serialized form, e.g. `LIST_ZONED_TIME` into `LIST<ZONED TIME>`.
+ */
+private fun listTypeName(name: String): String = if (name.startsWith("LIST_")) {
+    "${name.replace("LIST_", "LIST<")}>"
+} else {
+    name
+}.replace("_", " ")

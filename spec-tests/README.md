@@ -10,6 +10,7 @@ spec-tests/
     documents/<name>/              model.json, model.yaml and alternative forms such as shorthand.yaml
     validate/<set>/<name>/         input.json, input.yaml and expected issues.json
     convert/<name>/                properties.json and columns.json, the same mappings identified both ways
+    schema-rejected/<name>.json    documents the JSON Schema rejects
   runners/
     kotlin/                        the reference, built against this project, regenerates expected files
     go/ java/ js/ rust/            each consuming a local build or a published version
@@ -65,6 +66,17 @@ columns (`columns.json`).
 
 Conversion failures (an identifying property or column with no mapping, or an end node without exactly one node
 mapping in the set) are covered by each library's unit tests.
+
+### Schema rejection
+
+Each case is a JSON document in the latest spec version that breaks the JSON Schema in one way, such as a missing
+required field, an unknown field or an extension in the wrong place.
+
+**Tests assert:**
+* Validating the document against the JSON Schema reports at least one error
+
+Only the runners with a JSON Schema validator check these (Kotlin and Rust). The libraries ignore unknown fields when
+decoding, and fail to decode a document missing a required field, so neither shows up as a validation issue.
 
 ## Running
 
