@@ -24,3 +24,4 @@ https://neo4j.com/docs/ontology-graph-spec/<version>/schema.json
 mappings be identified by `identifying_properties` or `identifying_columns`, and matches the ends
 of a relationship mapping with `from_node_identifier` and `to_node_identifier`, replacing and removing the mapping fields `key`, `from_node` and `to_node`. It also removes the `name` of properties: a property's
 key is now its name in the database. It also adds `tools` to the model, node and relationship extensions.
+See xref:ROOT:upgrading-to-2.adoc[] for how to upgrade documents and code from 1.2.0.
