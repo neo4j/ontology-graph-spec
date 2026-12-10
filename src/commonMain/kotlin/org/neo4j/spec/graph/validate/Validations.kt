@@ -22,6 +22,9 @@ import org.neo4j.spec.graph.validate.mapping.MappingDependencies
 import org.neo4j.spec.graph.validate.mapping.MappingIdentification
 import org.neo4j.spec.graph.validate.mapping.MappingIdentifyingConsistency
 import org.neo4j.spec.graph.validate.mapping.MappingNodeIdentifier
+import org.neo4j.spec.graph.validate.mapping.NodeMappingReferences
+import org.neo4j.spec.graph.validate.mapping.QueryMappingReferences
+import org.neo4j.spec.graph.validate.mapping.RelationshipMappingReferences
 import org.neo4j.spec.graph.validate.node.NodeAliasDuplicate
 import org.neo4j.spec.graph.validate.node.NodeConstraintCoverage
 import org.neo4j.spec.graph.validate.node.NodeConstraints
@@ -149,14 +152,19 @@ class Validations {
         )
 
         // Node mappings have identifying properties or columns, all mappings use only one of the two, every mapping of
-        // a node or relationship has the same ones, relationship mappings identify both end nodes by one of their keys
-        // with compatible column types, identifying and node identifier columns are in their tables, mapping ids are unique and dependencies resolve
-        // without cycles, and data source table columns have a unique name and, outside local tables, a type.
+        // a node or relationship has the same ones, every mapping refers to a node, relationship and table that exist
+        // and to properties of the mapped node or relationship, relationship mappings identify both end nodes by one of
+        // their keys with compatible column types, identifying and node identifier columns are in their tables, mapping
+        // ids are unique and dependencies resolve without cycles, and data source table columns have a unique name and,
+        // outside local tables, a type.
         @JsStatic
         @JvmStatic
         val mappable: List<Validation> = listOf(
             NodeMappingKey,
             MappingDependencies,
+            NodeMappingReferences,
+            RelationshipMappingReferences,
+            QueryMappingReferences,
             RelationshipEndpointMapping,
             RelationshipEndpointColumnType,
             MappingColumns,

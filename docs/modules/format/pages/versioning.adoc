@@ -22,9 +22,5 @@ https://neo4j.com/docs/ontology-graph-spec/<version>/schema.json
 
 1.0.0 is the first version of the specification. 1.1.0 adds the optional `aliases` property to properties. 1.2.0 adds optional `custom` data to node, relationship and query mappings. 2.0.0 lets node and relationship
 mappings be identified by `identifying_properties` or `identifying_columns`, and matches the ends
-<<<<<<< HEAD
 of a relationship mapping with `from_node_identifier` and `to_node_identifier`, replacing and removing the mapping fields `key`, `from_node` and `to_node`. It also removes the `name` of properties: a property's
-key is now its name in the database.
-=======
-of a relationship mapping with `from_node_identifier` and `to_node_identifier`, replacing and removing the mapping fields `key`, `from_node` and `to_node`. It also adds `tools` to the model, node and relationship extensions.
->>>>>>> 2702e9e5 (IMP-1614 Document the tools extension)
+key is now its name in the database. It also adds `tools` to the model, node and relationship extensions.

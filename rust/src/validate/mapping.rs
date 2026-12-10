@@ -17,10 +17,11 @@
 
 //! A mapping's `depends_on` must reference the `id` of another mapping in the same list. Ids must
 //! be unique within their list and the dependencies free of cycles so an import order can be
-//! derived.
+//! derived. A query mapping must map a table that exists.
 
 use std::collections::{BTreeMap, HashMap, HashSet};
 
+use crate::model::mapping::Mapping;
 use crate::model::GraphModel;
 
 use super::{ptr, Issue, Validation};
@@ -164,5 +165,43 @@ fn report_cycles(list_id: &str, next: &BTreeMap<usize, usize>, issues: &mut Vec<
             }
         }
         done.extend(path);
+    }
+}
+
+pub(crate) struct QueryMappingReferences;
+
+impl Validation for QueryMappingReferences {
+    fn name(&self) -> &'static str {
+        "QueryMappingReferences"
+    }
+
+    fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
+        for (list_id, mappings) in &model.extensions.data_source_mappings {
+            for (index, mapping) in mappings.iter().enumerate() {
+                let Mapping::Query(mapping) = mapping else {
+                    continue;
+                };
+                if !model
+                    .extensions
+                    .data_source_tables
+                    .contains_key(&mapping.table)
+                {
+                    issues.push(Issue::new(
+                        "missing_query_mapping_table",
+                        format!(
+                            "Missing table with id '{}' for query mapping",
+                            mapping.table
+                        ),
+                        ptr![
+                            "extensions",
+                            "data_source_mappings",
+                            list_id,
+                            index,
+                            "table"
+                        ],
+                    ));
+                }
+            }
+        }
     }
 }

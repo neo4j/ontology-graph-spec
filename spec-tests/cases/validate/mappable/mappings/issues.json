@@ -28,5 +28,45 @@
         "code": "missing_node_mapping_key",
         "path": "/extensions/data_source_mappings/load/0/identifying_properties",
         "details": {}
+    },
+    {
+        "code": "missing_node_mapping_table",
+        "path": "/extensions/data_source_mappings/load/0/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/1/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/2/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/3/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/4/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/5/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/load/6/table",
+        "details": {}
+    },
+    {
+        "code": "missing_query_mapping_table",
+        "path": "/extensions/data_source_mappings/reload/0/table",
+        "details": {}
     }
 ]
