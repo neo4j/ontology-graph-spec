@@ -7,8 +7,8 @@ import (
 	"os"
 	"testing"
 
-	"github.com/neo4j/ontology-graph-spec/go/migration"
-	"github.com/neo4j/ontology-graph-spec/go/model"
+	"github.com/neo4j/ontology-graph-spec/go/v2/migration"
+	"github.com/neo4j/ontology-graph-spec/go/v2/model"
 	"github.com/stretchr/testify/require"
 )
 
