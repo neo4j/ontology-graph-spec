@@ -31,8 +31,6 @@ string_enum! {
         /// Any type, the default when a property doesn't say.
         #[default]
         Any => "ANY",
-        /// A list of any type.
-        ListAny => "LIST<ANY>",
         /// A boolean.
         Boolean => "BOOLEAN",
         /// A list of booleans.
@@ -45,26 +43,10 @@ string_enum! {
         Duration => "DURATION",
         /// A list of durations.
         ListDuration => "LIST<DURATION>",
-        /// A 32-bit float.
-        Float32 => "FLOAT32",
-        /// A list of 32-bit floats.
-        ListFloat32 => "LIST<FLOAT32>",
         /// A 64-bit float.
         Float => "FLOAT",
         /// A list of 64-bit floats.
         ListFloat => "LIST<FLOAT>",
-        /// An 8-bit integer.
-        Integer8 => "INTEGER8",
-        /// A list of 8-bit integers.
-        ListInteger8 => "LIST<INTEGER8>",
-        /// A 16-bit integer.
-        Integer16 => "INTEGER16",
-        /// A list of 16-bit integers.
-        ListInteger16 => "LIST<INTEGER16>",
-        /// A 32-bit integer.
-        Integer32 => "INTEGER32",
-        /// A list of 32-bit integers.
-        ListInteger32 => "LIST<INTEGER32>",
         /// A 64-bit integer.
         Integer => "INTEGER",
         /// A list of 64-bit integers.

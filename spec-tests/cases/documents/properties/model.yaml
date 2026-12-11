@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
 version: "1"
 id: "properties"
 name: "Properties"
@@ -16,23 +16,14 @@ nodes:
     labels:
       identifier: "Types"
     properties:
-      list_any: { type: "LIST<ANY>" }
       boolean: { type: "BOOLEAN" }
       list_boolean: { type: "LIST<BOOLEAN>" }
       date: { type: "DATE" }
       list_date: { type: "LIST<DATE>" }
       duration: { type: "DURATION" }
       list_duration: { type: "LIST<DURATION>" }
-      float32: { type: "FLOAT32" }
-      list_float32: { type: "LIST<FLOAT32>" }
       float: { type: "FLOAT" }
       list_float: { type: "LIST<FLOAT>" }
-      integer8: { type: "INTEGER8" }
-      list_integer8: { type: "LIST<INTEGER8>" }
-      integer16: { type: "INTEGER16" }
-      list_integer16: { type: "LIST<INTEGER16>" }
-      integer32: { type: "INTEGER32" }
-      list_integer32: { type: "LIST<INTEGER32>" }
       integer: { type: "INTEGER" }
       list_integer: { type: "LIST<INTEGER>" }
       local_datetime: { type: "LOCAL DATETIME" }

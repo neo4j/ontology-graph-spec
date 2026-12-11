@@ -34,6 +34,23 @@ class GraphSpecVersionsTest {
     }
 
     @Test
+    fun `latest is 3_0_0 and includes every earlier release`() {
+        assertEquals("3.0.0", Version.LATEST)
+        assertEquals(listOf("1.0.0", "1.1.0", "1.2.0", "2.0.0", "3.0.0"), Version.GRAPH_SPEC_VERSIONS)
+    }
+
+    @Test
+    fun `latest spec migrates to every released spec version`() {
+        val path = MigrationPath(GraphSpec.Json.configuration.migrations)
+        for (version in Version.GRAPH_SPEC_VERSIONS) {
+            assertNotNull(
+                path.findPath("${Type.GRAPH_SPEC}:${Version.LATEST}", "${Type.GRAPH_SPEC}:$version"),
+                "No migration from graph spec ${Version.LATEST} to $version"
+            )
+        }
+    }
+
+    @Test
     fun `every released spec version migrates to latest`() {
         val path = MigrationPath(GraphSpec.Json.configuration.migrations)
         for (version in Version.GRAPH_SPEC_VERSIONS) {

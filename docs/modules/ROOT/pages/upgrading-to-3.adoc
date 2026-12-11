@@ -1,0 +1,154 @@
+= Upgrading to 3.0
+:description: What changes between version 2.0.0 and 3.0.0 of the Neo4j Ontology Graph Specification, and how to upgrade your documents and code.
+
+Version 3.0.0 of the specification and version 3.0.0 of the libraries are released together. This page covers what
+changed since specification 2.0.0 (libraries 2.0.0), and what to do about it.
+
+Documents written in 2.0.0 or earlier keep working: every library migrates them to 3.0.0 when it reads them. Code that
+uses the libraries needs more care, because the enum members for the removed types are gone.
+
+== Summary
+
+[cols="2,3,2"]
+|===
+| Change | What to do | Breaking
+
+| <<_removed_types,`FLOAT32`, `INTEGER8`, `INTEGER16`, `INTEGER32`, their list forms and `LIST<ANY>` are removed>> from
+the property types.
+| Nothing for documents, as they are migrated on read. Replace uses of the removed enum members in code.
+| Yes (code)
+
+| <<_go_module_path,The Go module path ends in `/v3`>>.
+| Update `go get` and every import.
+| Yes (Go)
+|===
+
+== Removed types
+
+`FLOAT32`, `INTEGER8`, `INTEGER16` and `INTEGER32` are the coordinate types of a Neo4j vector. They only make sense
+inside `VECTOR<...>`, and aren't types a property can have. `LIST<ANY>` says nothing that `ANY` doesn't. 3.0.0 removes
+them, and their list forms, from the property types. All six `VECTOR<...>` types stay, so
+`VECTOR<FLOAT32>`, `VECTOR<INTEGER8>` and the rest are still valid.
+
+Reading an older document maps each removed type to the nearest remaining one:
+
+[cols="1,1"]
+|===
+| 2.0.0 | 3.0.0
+
+| `FLOAT32` | `FLOAT`
+| `LIST<FLOAT32>` | `LIST<FLOAT>`
+| `INTEGER8`, `INTEGER16`, `INTEGER32` | `INTEGER`
+| `LIST<INTEGER8>`, `LIST<INTEGER16>`, `LIST<INTEGER32>` | `LIST<INTEGER>`
+| `LIST<ANY>` | `ANY`
+|===
+
+The types appear in a property's `type`, and in a data source table column's `suggested` and `supported`. The
+`supported` list is deduplicated after mapping, keeping the first occurrence, so `[FLOAT32, FLOAT]` becomes `[FLOAT]`.
+
+[cols="1,1"]
+|===
+| 2.0.0 | 3.0.0
+
+a|
+[source,yaml]
+----
+nodes:
+  reading:
+    labels:
+      identifier: Reading
+    properties:
+      level:
+        type: INTEGER8
+      samples:
+        type: LIST<FLOAT32>
+      extra:
+        type: LIST<ANY>
+----
+a|
+[source,yaml]
+----
+nodes:
+  reading:
+    labels:
+      identifier: Reading
+    properties:
+      level:
+        type: INTEGER
+      samples:
+        type: LIST<FLOAT>
+      extra: {}
+----
+
+a|
+[source,yaml]
+----
+columns:
+  - name: score
+    suggested: FLOAT32
+    supported: [FLOAT32, FLOAT]
+----
+a|
+[source,yaml]
+----
+columns:
+  - name: score
+    suggested: FLOAT
+    supported: [FLOAT]
+----
+|===
+
+An `ANY` property has the same meaning as one with no `type`, so its `type` is omitted when a model is encoded.
+
+== Upgrading documents
+
+The quickest upgrade is to read the document with a library and write it back. The result is a 3.0.0 document.
+
+[source,kotlin]
+----
+val model = GraphSpec.Yaml.decodeFromString(oldYaml) // 2.0.0 or earlier, migrated on read
+val newYaml = GraphSpec.Yaml.encodeToString(model)    // 3.0.0
+----
+
+To upgrade a document by hand, change the `schema` URL to `https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json`
+and replace the removed types as in the table above. The JSON Schema rejects the removed types, so validating against it
+catches anything you missed.
+
+== Writing for 2.0.0 readers
+
+Every 3.0.0 type is also a 2.0.0 type, so every library can write a 3.0.0 model as 2.0.0 without losing anything: only
+the `schema` URL changes. See xref:libraries:migration.adoc[].
+
+The reverse isn't true. A document migrated from 2.0.0 keeps `FLOAT` where it had `FLOAT32`, so writing it back as 2.0.0
+doesn't restore the original type.
+
+== Library changes
+
+The removed types are gone from the model types in every language.
+
+[cols="1,2"]
+|===
+| Library | Removed
+
+| Kotlin and Java | `Neo4jType.FLOAT32`, `INTEGER8`, `INTEGER16`, `INTEGER32`, their `LIST_` forms and `LIST_ANY`
+| Rust | `Neo4jType::Float32`, `Integer8`, `Integer16`, `Integer32`, their `List` forms and `ListAny`
+| Go | The generated `Neo4jType` constants for the same types
+| TypeScript | The same members of the `Neo4jType` union
+|===
+
+Use `Neo4jType.FLOAT` or `Neo4jType.INTEGER` in their place, and `Neo4jType.ANY` for `LIST_ANY`. The vector types
+are unchanged. The TypeScript `Neo4jType` union also now spells the vector types correctly, as `"VECTOR<FLOAT>"`: it
+used to emit `"VECTOR FLOAT"`.
+
+=== Go module path
+
+Go requires the module path to include the major version from 2 onwards, so the module is now
+`github.com/neo4j/ontology-graph-spec/go/v3`.
+
+[source,shell,subs="attributes+"]
+----
+go get github.com/neo4j/ontology-graph-spec/go/v3@v{library-version}
+----
+
+Update every import, for example `github.com/neo4j/ontology-graph-spec/go/v2/model` to
+`github.com/neo4j/ontology-graph-spec/go/v3/model`.

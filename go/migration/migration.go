@@ -24,7 +24,8 @@ const (
 	ModelTypeImportSpec       ModelType = "import_spec"
 	ModelTypeGraphSpec        ModelType = "graph_spec"
 
-	ModelVersionGraphSpecLatest ModelVersion = "2.0.0"
+	ModelVersionGraphSpecLatest ModelVersion = "3.0.0"
+	ModelVersionGraphSpecV20    ModelVersion = "2.0.0"
 	ModelVersionGraphSpecV12    ModelVersion = "1.2.0"
 	ModelVersionGraphSpecV1     ModelVersion = "1.0.0"
 	ModelVersionDataModelV23    ModelVersion = "2.3.0"

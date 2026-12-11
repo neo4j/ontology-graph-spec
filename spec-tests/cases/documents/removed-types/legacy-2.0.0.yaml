@@ -1,0 +1,63 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+version: "1"
+id: "removed-types"
+name: "Removed Types"
+description: "Types removed in spec 3.0.0, migrated when decoded."
+nodes:
+  thing:
+    labels: { identifier: "Thing" }
+    properties:
+      p_float32: { type: "FLOAT32" }
+      p_list_float32: { type: "LIST<FLOAT32>" }
+      p_integer8: { type: "INTEGER8" }
+      p_list_integer8: { type: "LIST<INTEGER8>" }
+      p_integer16: { type: "INTEGER16" }
+      p_list_integer16: { type: "LIST<INTEGER16>" }
+      p_integer32: { type: "INTEGER32" }
+      p_list_integer32: { type: "LIST<INTEGER32>" }
+      p_list_any: { type: "LIST<ANY>" }
+relationships:
+  linked:
+    type: "LINKED"
+    from: { node: "thing" }
+    to: { node: "thing" }
+    properties:
+      weight: { type: "FLOAT32" }
+      scores: { type: "LIST<INTEGER8>" }
+extensions:
+  data_source_tables:
+    things:
+      source: "sql/postgres"
+      columns:
+        - name: "f"
+          type: "float4"
+          suggested: "FLOAT32"
+          supported:
+            - "FLOAT32"
+            - "FLOAT"
+            - "STRING"
+        - name: "i"
+          type: "int2"
+          suggested: "INTEGER16"
+          supported:
+            - "INTEGER8"
+            - "INTEGER16"
+            - "INTEGER32"
+            - "INTEGER"
+            - "STRING"
+        - name: "l"
+          type: "array"
+          suggested: "LIST<INTEGER32>"
+          supported:
+            - "LIST<FLOAT32>"
+            - "LIST<INTEGER8>"
+            - "LIST<INTEGER16>"
+            - "LIST<INTEGER32>"
+            - "LIST<ANY>"
+            - "LIST<STRING>"
+        - name: "a"
+          type: "array"
+          suggested: "LIST<ANY>"
+          supported:
+            - "LIST<ANY>"
+            - "ANY"

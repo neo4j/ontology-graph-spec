@@ -76,8 +76,20 @@ public final class GraphSpec {
 
     private GraphModel decodeModel(String content, String type) {
         if (Objects.equals(type, Type.GRAPH_SPEC)) {
-            GraphModel model = getConfiguration().getFormat().decodeModelFromString(content);
-            if (!this.path.requiresMigration(GraphSpecs.specVersion(model), type, Version.LATEST, Type.GRAPH_SPEC)) {
+            GraphModel model;
+            try {
+                model = getConfiguration().getFormat().decodeModelFromString(content);
+            } catch (RuntimeException e) {
+                if (!isOlderVersion(content)) {
+                    throw e;
+                }
+                // An older document can hold values the current model rejects, such as types removed since, so it
+                // is migrated before it is decoded.
+                model = null;
+            }
+            if (model != null
+                    && !this.path.requiresMigration(
+                            GraphSpecs.specVersion(model), type, Version.LATEST, Type.GRAPH_SPEC)) {
                 return model;
             }
         }
@@ -88,6 +100,16 @@ public final class GraphSpec {
         }
         map = this.path.migrate(map, type, Version.LATEST, Type.GRAPH_SPEC);
         return getConfiguration().getFormat().decodeFromSchema(map);
+    }
+
+    private boolean isOlderVersion(String content) {
+        try {
+            SchemaElement schema = getConfiguration().getFormat().decodeFromString(content);
+            String url = schema instanceof SchemaMap ? ((SchemaMap) schema).stringOrNull("schema") : null;
+            return url != null && !Version.LATEST.equals(Version.parseSchemaVersion(url));
+        } catch (RuntimeException e) {
+            return false;
+        }
     }
 
     private static final GraphSpec JSON = new GraphSpec(GraphSpecs.defaultConfig(JsonFormat.getDefault()));

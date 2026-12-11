@@ -1,4 +1,4 @@
-schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
 version: "1"
 id: "key-overlap-variants"
 description: "An existence constraint and a reordered composite unique constraint overlapping node keys, a unique constraint overlapping a relationship key, and a type constraint on a key property, which isn't redundant."

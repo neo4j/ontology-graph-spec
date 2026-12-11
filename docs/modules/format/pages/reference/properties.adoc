@@ -42,14 +42,14 @@ decoded.
 
 == Types
 
-Each type except `UUID` and the `VECTOR` types also has a list form, such as `LIST<STRING>`.
+Each type except `UUID`, `ANY` and the `VECTOR` types also has a list form, such as `LIST<STRING>`. There is no `LIST<ANY>`: use `ANY`.
 
 [cols="1,3"]
 |===
 | Kind | Types
 
 | Text | `STRING`
-| Numbers | `INTEGER`, `INTEGER32`, `INTEGER16`, `INTEGER8`, `FLOAT`, `FLOAT32`
+| Numbers | `INTEGER`, `FLOAT`
 | Boolean | `BOOLEAN`
 | Temporal | `DATE`, `LOCAL TIME`, `ZONED TIME`, `LOCAL DATETIME`, `ZONED DATETIME`, `DURATION`
 | Spatial | `POINT`
@@ -57,3 +57,7 @@ Each type except `UUID` and the `VECTOR` types also has a list form, such as `LI
 `VECTOR<INTEGER8>`
 | Other | `UUID`, `ANY`
 |===
+
+NOTE: `FLOAT32`, `INTEGER32`, `INTEGER16` and `INTEGER8` are vector coordinate types. They are only valid inside
+`VECTOR<...>`, and aren't property types of their own. Before 3.0.0 they were also accepted as property types: see
+xref:ROOT:upgrading-to-3.adoc[].

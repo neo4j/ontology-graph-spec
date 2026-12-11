@@ -1,5 +1,5 @@
 # The same document as explicit.yaml with every null written as ~.
-schema: "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+schema: "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
 version: "1"
 id: nulls-and-empties
 name: Nulls and empties

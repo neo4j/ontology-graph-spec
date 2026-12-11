@@ -55,7 +55,7 @@ fn the_model_encodes_as_a_json_value_of_its_document() {
     assert_eq!(
         value,
         serde_json::json!({
-            "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+            "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
             "version": "1",
             "id": "t",
             "nodes": {"person": {"labels": {"identifier": "Person"}, "properties": {"name": {"type": "STRING"}}}}
@@ -78,7 +78,7 @@ fn compact_json_is_the_pretty_json_without_the_layout() {
     assert!(!compact.contains('\n'));
     assert_eq!(
         compact,
-        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
+        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
     );
 }
 
@@ -439,7 +439,7 @@ fn mapping_key_migrates_to_identifying_properties_before_2_0_0() {
         let model = GraphSpec::decode(&json).unwrap();
         assert_eq!(
             model.schema,
-            "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json"
+            "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
         );
         // YAML documents are migrated the same way.
         let yaml = GraphSpec::Yaml.encode(&model).unwrap();
@@ -650,7 +650,7 @@ fn encodes_to_older_and_latest_versions() {
     let old = GraphSpec::Json.encode_to_version(&model, "1.0.0").unwrap();
     assert!(old.contains("/1.0.0/schema.json"), "{old}");
     assert_eq!(
-        GraphSpec::Json.encode_to_version(&model, "2.0.0").unwrap(),
+        GraphSpec::Json.encode_to_version(&model, "3.0.0").unwrap(),
         GraphSpec::Json.encode(&model).unwrap()
     );
     assert!(GraphSpec::Json.encode_to_version(&model, "1.3.0").is_err());
@@ -668,4 +668,77 @@ fn mappings_unsupported_by_1_2_0_cant_be_migrated() {
             "{mapping}"
         );
     }
+}
+
+const REMOVED_TYPES: &str = r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/%V%/schema.json","version":"1","id":"t","nodes":{"n":{"labels":{"identifier":"N"},"properties":{"a":{"type":"FLOAT32"},"b":{"type":"LIST<FLOAT32>"},"c":{"type":"INTEGER8"},"d":{"type":"INTEGER16"},"e":{"type":"INTEGER32"},"f":{"type":"LIST<INTEGER8>"},"g":{"type":"LIST<INTEGER16>"},"h":{"type":"LIST<INTEGER32>"},"i":{"type":"LIST<ANY>"},"j":{"type":"VECTOR<FLOAT32>","dimension":4},"k":{"type":"STRING"}}}},"extensions":{"data_source_tables":{"t":{"source":"local","columns":[{"name":"x","suggested":"INTEGER16","supported":["INTEGER8","INTEGER","FLOAT32","STRING","FLOAT","INTEGER32"]},{"name":"y","suggested":"LIST<FLOAT32>","supported":["LIST<ANY>","ANY"]}]}}}}"#;
+
+fn removed_types_document(version: &str) -> String {
+    REMOVED_TYPES.replace("%V%", version)
+}
+
+fn removed_types_expected(value: &serde_json::Value) {
+    let properties = &value["nodes"]["n"]["properties"];
+    let types: Vec<&str> = "abcdefghijk"
+        .chars()
+        .map(|key| {
+            properties[key.to_string()]["type"]
+                .as_str()
+                .unwrap_or("ANY")
+        })
+        .collect();
+    assert_eq!(
+        types,
+        [
+            "FLOAT",
+            "LIST<FLOAT>",
+            "INTEGER",
+            "INTEGER",
+            "INTEGER",
+            "LIST<INTEGER>",
+            "LIST<INTEGER>",
+            "LIST<INTEGER>",
+            "ANY",
+            "VECTOR<FLOAT32>",
+            "STRING"
+        ]
+    );
+    let columns = &value["extensions"]["data_source_tables"]["t"]["columns"];
+    assert_eq!(columns[0]["suggested"], "INTEGER");
+    assert_eq!(
+        columns[0]["supported"],
+        serde_json::json!(["INTEGER", "FLOAT", "STRING"])
+    );
+    assert_eq!(columns[1]["suggested"], "LIST<FLOAT>");
+    assert_eq!(columns[1]["supported"], serde_json::json!(["ANY"]));
+}
+
+#[test]
+fn removed_types_are_replaced_when_upgrading_from_2_0_0_and_1_2_0() {
+    for version in ["2.0.0", "1.2.0"] {
+        let model = GraphSpec::decode(&removed_types_document(version)).unwrap();
+        assert_eq!(
+            model.schema, "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+            "{version}"
+        );
+        removed_types_expected(&model_to_json_value(&model).unwrap());
+        // YAML documents migrate the same way.
+        let yaml = GraphSpec::Yaml
+            .encode_to_version(&model, version)
+            .unwrap_or_else(|error| panic!("{version}: {error}"));
+        assert_eq!(GraphSpec::decode(&yaml).unwrap(), model, "{version}");
+    }
+}
+
+#[test]
+fn encodes_to_2_0_0_and_1_2_0_with_the_replaced_types() {
+    let model = GraphSpec::decode(&removed_types_document("2.0.0")).unwrap();
+    let as_2_0 = GraphSpec::Json.encode_to_version(&model, "2.0.0").unwrap();
+    assert!(as_2_0.contains("/2.0.0/schema.json"), "{as_2_0}");
+    assert!(!as_2_0.contains("\"name\": \"a\""), "{as_2_0}");
+    removed_types_expected(&serde_json::from_str(&as_2_0).unwrap());
+    let as_1_2 = GraphSpec::Json.encode_to_version(&model, "1.2.0").unwrap();
+    assert!(as_1_2.contains("/1.2.0/schema.json"), "{as_1_2}");
+    assert!(as_1_2.contains("\"name\": \"a\""), "{as_1_2}");
+    assert_eq!(GraphSpec::decode(&as_1_2).unwrap(), model);
+    assert_eq!(GraphSpec::decode(&as_2_0).unwrap(), model);
 }

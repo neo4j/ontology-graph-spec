@@ -1,5 +1,5 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
   "version": "1",
   "id": "mapping-dependency-graphs",
   "description": "A three-mapping cycle with a mapping depending on it, a cycle between node and relationship mappings, and a list id that needs escaping in paths with a mapping missing its key after the first entry.",

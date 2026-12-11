@@ -72,7 +72,7 @@ The library version needs no bump in the repo: it is derived from the `release/v
 
 To release a new spec version, bump all of these in the same PR:
 
-- `Version.LATEST` and `Version.GRAPH_SPEC_VERSIONS` (append the new version) in `Version.kt`
+- `Version.LATEST` and `Version.GRAPH_SPEC_VERSIONS` (append the new version) in `Version.kt`, and the same in `Version.java` (`java/`) and `rust/src/model/version.rs`
 - the schema and Go models, regenerated with `./go/scripts/generate-go-models.sh`, which sets the `$id` in `ontology-graph-spec.schema.json` from `Version.LATEST`
 - `ModelVersionGraphSpecLatest` in `go/migration/migration.go`
 - a migration from the previous spec version, registered in `defaultConfig` in `GraphSpec.kt`.

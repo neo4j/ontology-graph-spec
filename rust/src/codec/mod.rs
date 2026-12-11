@@ -41,7 +41,7 @@ pub(crate) mod schema;
 pub(crate) mod yaml_quotes;
 pub(crate) mod yaml_writer;
 
-use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2};
+use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2, V2_0};
 use crate::model::GraphModel;
 use std::collections::HashMap;
 
@@ -257,7 +257,101 @@ fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), ser
             migrate_target_mapping(mapping, "to_node", "to_node_identifier", &base)?;
         }
     }
+    if version != LATEST {
+        // 2.0.0 -> 3.0.0: the types removed in 3.0.0 become their closest remaining type.
+        migrate_removed_types(value);
+    }
     Ok(())
+}
+
+/// The closest remaining type for a type removed in 3.0.0, or the type itself.
+fn replace_removed_type(type_name: &str) -> &str {
+    match type_name {
+        "FLOAT32" => "FLOAT",
+        "LIST<FLOAT32>" => "LIST<FLOAT>",
+        "INTEGER8" | "INTEGER16" | "INTEGER32" => "INTEGER",
+        "LIST<INTEGER8>" | "LIST<INTEGER16>" | "LIST<INTEGER32>" => "LIST<INTEGER>",
+        "LIST<ANY>" => "ANY",
+        other => other,
+    }
+}
+
+fn migrate_type_field(map: &mut serde_json::Map<String, serde_json::Value>, key: &str) {
+    let Some(serde_json::Value::String(type_name)) = map.get(key) else {
+        return;
+    };
+    let replacement = replace_removed_type(type_name);
+    if replacement != type_name {
+        let replacement = serde_json::Value::String(replacement.to_owned());
+        map.insert(key.to_owned(), replacement);
+    }
+}
+
+/// Replaces the removed types in property `type` and in the `suggested` and `supported` types of
+/// data source table columns. After mapping, `supported` is deduplicated keeping the first
+/// occurrence.
+fn migrate_removed_types(value: &mut serde_json::Value) {
+    for entity_type in ["nodes", "relationships"] {
+        let Some(entities) = value
+            .get_mut(entity_type)
+            .and_then(serde_json::Value::as_object_mut)
+        else {
+            continue;
+        };
+        for entity in entities.values_mut() {
+            let Some(properties) = entity
+                .get_mut("properties")
+                .and_then(serde_json::Value::as_object_mut)
+            else {
+                continue;
+            };
+            for property in properties.values_mut() {
+                if let Some(property) = property.as_object_mut() {
+                    migrate_type_field(property, "type");
+                }
+            }
+        }
+    }
+    let Some(tables) = value
+        .get_mut("extensions")
+        .and_then(|extensions| extensions.get_mut("data_source_tables"))
+        .and_then(serde_json::Value::as_object_mut)
+    else {
+        return;
+    };
+    for table in tables.values_mut() {
+        let Some(columns) = table
+            .get_mut("columns")
+            .and_then(serde_json::Value::as_array_mut)
+        else {
+            continue;
+        };
+        for column in columns
+            .iter_mut()
+            .filter_map(serde_json::Value::as_object_mut)
+        {
+            migrate_type_field(column, "suggested");
+            let Some(supported) = column
+                .get_mut("supported")
+                .and_then(serde_json::Value::as_array_mut)
+            else {
+                continue;
+            };
+            let mut seen = std::collections::HashSet::new();
+            let old = std::mem::take(supported);
+            for entry in old {
+                match entry.as_str() {
+                    Some(type_name) => {
+                        let replacement = replace_removed_type(type_name).to_owned();
+                        if seen.insert(replacement.clone()) {
+                            supported.push(serde_json::Value::String(replacement));
+                        }
+                    }
+                    None => supported.push(entry),
+                }
+            }
+        }
+    }
 }
 
 /// Property id renames for every node and relationship, keyed by entity id.
@@ -734,7 +828,10 @@ pub fn model_to_json_value_as(
     }
     let mut value = model_to_json_value(model)?;
     if target != LATEST {
-        downgrade_value(&mut value)?;
+        // 3.0.0 -> 2.0.0 changes nothing but the schema url; older versions also need 1.2.0.
+        if target != V2_0 {
+            downgrade_value(&mut value)?;
+        }
         value["schema"] = serde_json::Value::String(version::schema_url(&target));
     }
     Ok(value)

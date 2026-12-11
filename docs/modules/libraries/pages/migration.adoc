@@ -7,7 +7,7 @@ Migration converts models between this specification and the Aura Data Importer 
 |===
 | Type | Format | Read | Write
 
-| `graph_spec` | This specification | 1.0.0, 1.1.0, 1.2.0, 2.0.0 | 1.0.0, 1.1.0, 1.2.0, 2.0.0
+| `graph_spec` | This specification | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 3.0.0 | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 3.0.0
 | `data_model` | Aura Data Importer graph data model | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
 | `data_model_wrapped` | Aura Data Importer model file, which wraps the data model with user interface
 information | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
@@ -16,7 +16,8 @@ information | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
 The version of a document is read from the document: from the `schema` URL for this specification, and from the data
 model's `version` field for the Aura Data Importer formats.
 
-To upgrade from 1.2.0 to 2.0.0, see xref:ROOT:upgrading-to-2.adoc[].
+To upgrade from 1.2.0 to 2.0.0, see xref:ROOT:upgrading-to-2.adoc[]. To upgrade from 2.0.0 to 3.0.0, see
+xref:ROOT:upgrading-to-3.adoc[].
 
 == Version errors
 
@@ -66,6 +67,28 @@ first property of the end node's mapping read from that column.
 A node identifier is resolved through the node mapping of the end node in the same mapping set, so the set must hold
 exactly one mapping for that node. The conversion fails when a property isn't mapped to a column, a column isn't mapped
 to a property, or an end node doesn't have exactly one node mapping.
+
+== Vector-only types
+
+Reading a `graph_spec` document written in 2.0.0 or earlier maps the types 3.0.0 removed onto the ones that remain, in
+a property's `type` and in a table column's `suggested` and `supported`:
+
+[cols="1,1"]
+|===
+| Before 3.0.0 | 3.0.0
+
+| `FLOAT32` | `FLOAT`
+| `INTEGER8`, `INTEGER16`, `INTEGER32` | `INTEGER`
+| `LIST<FLOAT32>` | `LIST<FLOAT>`
+| `LIST<INTEGER8>`, `LIST<INTEGER16>`, `LIST<INTEGER32>` | `LIST<INTEGER>`
+| `LIST<ANY>` | `ANY`
+|===
+
+The `VECTOR<...>` types are unchanged. A column's `supported` list is deduplicated after mapping, keeping the first
+occurrence. An `ANY` property's `type` is omitted when it is encoded.
+
+Writing a model as 2.0.0 only changes the `schema` URL, as every 3.0.0 type is also a 2.0.0 type. Pass the target
+version to `encodeToString` (Kotlin, Java and JavaScript), `FromGraphSpec` (Go) or `encode_to_version` (Rust).
 
 == Property names
 

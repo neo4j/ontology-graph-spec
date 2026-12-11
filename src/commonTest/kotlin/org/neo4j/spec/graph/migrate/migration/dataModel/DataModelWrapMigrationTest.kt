@@ -19,6 +19,7 @@ package org.neo4j.spec.graph.migrate.migration.dataModel
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
 import org.neo4j.spec.graph.migrate.MigrationPath
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecNoOpMigration
 import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV20GraphSpecV12
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
@@ -37,7 +38,11 @@ class DataModelWrapMigrationTest {
         )
 
         assertEquals(
-            listOf(GraphSpecV20GraphSpecV12::class, GraphSpecDataModelWrappedMigration::class),
+            listOf(
+                GraphSpecNoOpMigration::class,
+                GraphSpecV20GraphSpecV12::class,
+                GraphSpecDataModelWrappedMigration::class
+            ),
             path?.map { it::class }
         )
     }

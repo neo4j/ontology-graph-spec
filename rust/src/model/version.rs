@@ -18,7 +18,7 @@
 //! Released versions of the format and the schema urls that identify them.
 
 /// Every released graph spec version, oldest first, ending with [LATEST].
-pub const GRAPH_SPEC_VERSIONS: [&str; 4] = [V1, V1_1, V1_2, LATEST];
+pub const GRAPH_SPEC_VERSIONS: [&str; 5] = [V1, V1_1, V1_2, V2_0, LATEST];
 
 /// Graph spec version 1.0.0.
 pub const V1: &str = "1.0.0";
@@ -32,8 +32,11 @@ pub const V1_2: &str = "1.2.0";
 /// Graph spec version 2.0.0.
 pub const V2_0: &str = "2.0.0";
 
+/// Graph spec version 3.0.0.
+pub const V3_0: &str = "3.0.0";
+
 /// The latest released graph spec version.
-pub const LATEST: &str = V2_0;
+pub const LATEST: &str = V3_0;
 
 /// The base of every schema url; the spec version is always the path segment before schema.json.
 pub const SCHEMA_BASE: &str = "https://neo4j.com/docs/ontology-graph-spec/";
