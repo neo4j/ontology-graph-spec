@@ -450,7 +450,7 @@ class GraphSpecDataModelV3Migration :
             schemaMapOf(
                 "\$id" to propertyId(propertyOwnerPrefix, propId, sharedPropertyKeys),
                 "token" to (prop.stringOrNull("name") ?: propId),
-                "type" to propertyType(prop.string("type"), prop.intOrNull("dimension")),
+                "type" to entityPropertyType(prop.stringOrNull("type"), prop.intOrNull("dimension")),
                 "nullable" to false,
                 "description" to prop.literalOrNull("description"),
                 "aliases" toNotEmpty prop.listOrNull("aliases"),
@@ -673,6 +673,16 @@ class GraphSpecDataModelV3Migration :
                 "items" to schemaMapOf("type" to scalarType(propertyType.removePrefix("LIST<").removeSuffix(">")))
             )
             else -> schemaMapOf("type" to scalarType(propertyType))
+        }
+
+        /**
+         * Node and relationship properties keep `ANY` (also an omitted type) and `UUID`, which the data model has as
+         * standalone types. Table columns still use [propertyType], as Data Importer can't use them.
+         */
+        private fun entityPropertyType(propertyType: String?, dimension: Int?) = when (propertyType) {
+            null, "ANY" -> schemaMapOf("type" to "any")
+            "UUID" -> schemaMapOf("type" to "uuid")
+            else -> propertyType(propertyType, dimension)
         }
 
         /**

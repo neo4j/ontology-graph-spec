@@ -2,12 +2,17 @@ package org.neo4j.spec.graph.migrate.migration.dataModel
 
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.codec.schema.SchemaMap
+import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
 import org.junit.jupiter.api.DynamicTest.dynamicTest
 import org.junit.jupiter.api.Test
 import org.junit.jupiter.api.TestFactory
 import org.neo4j.spec.graph.model.VersionException
+import org.neo4j.spec.graph.model.node.Labels
+import org.neo4j.spec.graph.model.node.Node
+import org.neo4j.spec.graph.model.property.Neo4jType
+import org.neo4j.spec.graph.model.property.Property
 import org.neo4j.spec.graph.resourceAsString
 import kotlin.test.assertEquals
 import kotlin.test.assertFalse
@@ -110,6 +115,36 @@ class End2EndMigrationTest {
 
         val decoded = GraphSpec.Json.decodeFromString(wrapped, Type.DATA_MODEL_WRAPPED)
         assertEquals(GraphSpec.Json.encodeToString(model), GraphSpec.Json.encodeToString(decoded))
+    }
+
+    @Test
+    fun `ANY and UUID properties survive a data model round trip`() {
+        val graphSpec = GraphModel(
+            version = "1",
+            id = "test",
+            nodes = mutableMapOf(
+                "Person" to Node(
+                    labels = Labels("Person"),
+                    properties = mutableMapOf(
+                        "anything" to Property(Neo4jType.ANY),
+                        "id" to Property(Neo4jType.UUID),
+                        "name" to Property(Neo4jType.STRING)
+                    )
+                )
+            )
+        )
+
+        val encoded = GraphSpec.Json.encodeToString(graphSpec, Type.DATA_MODEL, Version.DATA_MODEL_V3_0)
+
+        val dataModel = GraphSpec.Json.configuration.format.decodeFromString(encoded) as SchemaMap
+        val types = dataModel.map("graphSchemaRepresentation").map("graphSchema").listOfMaps("nodeLabels").single()
+            .listOfMaps("properties").associate { it.string("token") to it.map("type").string("type") }
+        assertEquals(mapOf("anything" to "any", "id" to "uuid", "name" to "string"), types)
+
+        val properties = GraphSpec.Json.decodeFromString(encoded, Type.DATA_MODEL).nodes.values.single().properties
+        assertEquals(Neo4jType.ANY, properties.getValue("anything").type)
+        assertEquals(Neo4jType.UUID, properties.getValue("id").type)
+        assertEquals(Neo4jType.STRING, properties.getValue("name").type)
     }
 
     @Test
