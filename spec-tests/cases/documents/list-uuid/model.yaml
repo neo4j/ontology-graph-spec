@@ -1,0 +1,30 @@
+schema: "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
+version: "1"
+id: "list-uuid"
+name: "List of UUIDs"
+description: "The LIST<UUID> property type on node and relationship properties and on data source table columns."
+nodes:
+  person:
+    labels:
+      identifier: "Person"
+    properties:
+      id: { type: "STRING" }
+      aliases: { type: "LIST<UUID>" }
+relationships:
+  knows:
+    type: "KNOWS"
+    from: { node: "person" }
+    to: { node: "person" }
+    properties:
+      introducedBy: { type: "LIST<UUID>" }
+extensions:
+  data_source_tables:
+    people:
+      source: "sql/postgres"
+      columns:
+        - name: "person_id"
+          type: "varchar"
+        - name: "alias_ids"
+          type: "uuid[]"
+          suggested: "LIST<UUID>"
+          supported: ["LIST<UUID>", "LIST<STRING>"]

@@ -89,6 +89,8 @@ string_enum! {
         ListZonedTime => "LIST<ZONED TIME>",
         /// A UUID.
         Uuid => "UUID",
+        /// A list of UUIDs.
+        ListUuid => "LIST<UUID>",
     }
 }
 

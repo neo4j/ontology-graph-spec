@@ -18,6 +18,10 @@ the property types.
 | Nothing for documents, as they are migrated on read. Replace uses of the removed enum members in code.
 | Yes (code)
 
+| <<list-uuid,`LIST<UUID>` is added>>.
+| Nothing, unless you write 3.0.0 models as 2.0.0: it is written as `LIST<STRING>` there.
+| No
+
 | <<_go_module_path,The Go module path ends in `/v3`>>.
 | Update `go get` and every import.
 | Yes (Go)
@@ -100,6 +104,12 @@ columns:
 
 An `ANY` property has the same meaning as one with no `type`, so its `type` is omitted when a model is encoded.
 
+[#list-uuid]
+== LIST<UUID>
+
+`UUID` now has a list form, `LIST<UUID>`, like every other type except `ANY` and the `VECTOR` types. It can be used
+as a property's `type` and in a column's `suggested` and `supported`.
+
 == Upgrading documents
 
 The quickest upgrade is to read the document with a library and write it back. The result is a 3.0.0 document.
@@ -116,8 +126,9 @@ catches anything you missed.
 
 == Writing for 2.0.0 readers
 
-Every 3.0.0 type is also a 2.0.0 type, so every library can write a 3.0.0 model as 2.0.0 without losing anything: only
-the `schema` URL changes. See xref:libraries:migration.adoc[].
+Every library can write a 3.0.0 model as 2.0.0. The `schema` URL changes, and `LIST<UUID>`, which 2.0.0 doesn't have,
+is written as `LIST<STRING>`; a column's `supported` list is deduplicated again afterwards. Every other type is
+written unchanged. See xref:libraries:migration.adoc[].
 
 The reverse isn't true. A document migrated from 2.0.0 keeps `FLOAT` where it had `FLOAT32`, so writing it back as 2.0.0
 doesn't restore the original type.

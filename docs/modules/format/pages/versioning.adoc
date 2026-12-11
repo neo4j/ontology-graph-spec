@@ -28,5 +28,6 @@ See xref:ROOT:upgrading-to-2.adoc[] for how to upgrade documents and code from 1
 
 3.0.0 removes `FLOAT32`, `INTEGER8`, `INTEGER16` and `INTEGER32`, their list forms, and `LIST<ANY>` from the property
 types. The scalar types are vector coordinate types, and are now only valid inside `VECTOR<...>`. Older documents
-are migrated when read, and 3.0.0 documents can be written back as 2.0.0.
+are migrated when read. 3.0.0 also adds `LIST<UUID>`. 3.0.0 documents can be written back as 2.0.0, with `LIST<UUID>`
+written as `LIST<STRING>`.
 See xref:ROOT:upgrading-to-3.adoc[] for how to upgrade documents and code from 2.0.0.

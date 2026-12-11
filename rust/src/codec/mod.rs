@@ -276,11 +276,23 @@ fn replace_removed_type(type_name: &str) -> &str {
     }
 }
 
-fn migrate_type_field(map: &mut serde_json::Map<String, serde_json::Value>, key: &str) {
+/// The type 2.0.0 and older have instead of `LIST<UUID>`, or the type itself.
+fn replace_list_uuid(type_name: &str) -> &str {
+    match type_name {
+        "LIST<UUID>" => "LIST<STRING>",
+        other => other,
+    }
+}
+
+fn migrate_type_field(
+    map: &mut serde_json::Map<String, serde_json::Value>,
+    key: &str,
+    replace: fn(&str) -> &str,
+) {
     let Some(serde_json::Value::String(type_name)) = map.get(key) else {
         return;
     };
-    let replacement = replace_removed_type(type_name);
+    let replacement = replace(type_name);
     if replacement != type_name {
         let replacement = serde_json::Value::String(replacement.to_owned());
         map.insert(key.to_owned(), replacement);
@@ -291,6 +303,12 @@ fn migrate_type_field(map: &mut serde_json::Map<String, serde_json::Value>, key:
 /// data source table columns. After mapping, `supported` is deduplicated keeping the first
 /// occurrence.
 fn migrate_removed_types(value: &mut serde_json::Value) {
+    map_types(value, replace_removed_type);
+}
+
+/// Maps every property `type` and column `suggested` and `supported` type through `replace`,
+/// deduplicating `supported` keeping the first occurrence.
+fn map_types(value: &mut serde_json::Value, replace: fn(&str) -> &str) {
     for entity_type in ["nodes", "relationships"] {
         let Some(entities) = value
             .get_mut(entity_type)
@@ -307,7 +325,7 @@ fn migrate_removed_types(value: &mut serde_json::Value) {
             };
             for property in properties.values_mut() {
                 if let Some(property) = property.as_object_mut() {
-                    migrate_type_field(property, "type");
+                    migrate_type_field(property, "type", replace);
                 }
             }
         }
@@ -330,7 +348,7 @@ fn migrate_removed_types(value: &mut serde_json::Value) {
             .iter_mut()
             .filter_map(serde_json::Value::as_object_mut)
         {
-            migrate_type_field(column, "suggested");
+            migrate_type_field(column, "suggested", replace);
             let Some(supported) = column
                 .get_mut("supported")
                 .and_then(serde_json::Value::as_array_mut)
@@ -342,7 +360,7 @@ fn migrate_removed_types(value: &mut serde_json::Value) {
             for entry in old {
                 match entry.as_str() {
                     Some(type_name) => {
-                        let replacement = replace_removed_type(type_name).to_owned();
+                        let replacement = replace(type_name).to_owned();
                         if seen.insert(replacement.clone()) {
                             supported.push(serde_json::Value::String(replacement));
                         }
@@ -828,6 +846,8 @@ pub fn model_to_json_value_as(
     }
     let mut value = model_to_json_value(model)?;
     if target != LATEST {
+        // 3.0.0 added LIST<UUID>, which older versions read as LIST<STRING>.
+        map_types(&mut value, replace_list_uuid);
         // 3.0.0 -> 2.0.0 changes nothing but the schema url; older versions also need 1.2.0.
         if target != V2_0 {
             downgrade_value(&mut value)?;

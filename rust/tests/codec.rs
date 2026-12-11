@@ -742,3 +742,73 @@ fn encodes_to_2_0_0_and_1_2_0_with_the_replaced_types() {
     assert_eq!(GraphSpec::decode(&as_1_2).unwrap(), model);
     assert_eq!(GraphSpec::decode(&as_2_0).unwrap(), model);
 }
+
+fn list_uuid_document(nodes: &str, relationships: &str, tables: &str) -> String {
+    format!(
+        r#"{{"schema":"https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json","version":"1","id":"t","nodes":{{"person":{{"labels":{{"identifier":"Person"}},"properties":{nodes}}}}},"relationships":{{"knows":{{"type":"KNOWS","from":{{"node":"person"}},"to":{{"node":"person"}},"properties":{relationships}}}}},"extensions":{{"data_source_tables":{{"t":{{"source":"local","columns":{tables}}}}}}}}}"#
+    )
+}
+
+#[test]
+fn list_uuid_round_trips_in_the_latest_version() {
+    let json = list_uuid_document(
+        r#"{"ids":{"type":"LIST<UUID>"}}"#,
+        r#"{}"#,
+        r#"[{"name":"x","suggested":"LIST<UUID>","supported":["LIST<UUID>"]}]"#,
+    );
+    let model = GraphSpec::decode(&json).unwrap();
+    let encoded = GraphSpec::Json.encode(&model).unwrap();
+    assert!(encoded.contains("\"LIST<UUID>\""), "{encoded}");
+    assert_eq!(GraphSpec::decode(&encoded).unwrap(), model);
+}
+
+#[test]
+fn list_uuid_becomes_list_string_when_encoding_to_older_versions() {
+    let json = list_uuid_document(
+        r#"{"ids":{"type":"LIST<UUID>"},"id":{"type":"UUID"}}"#,
+        r#"{"ids":{"type":"LIST<UUID>"}}"#,
+        r#"[{"name":"x","suggested":"LIST<UUID>","supported":["LIST<UUID>","LIST<STRING>","UUID"]},{"name":"y","suggested":"STRING","supported":["STRING","LIST<UUID>"]}]"#,
+    );
+    let model = GraphSpec::decode(&json).unwrap();
+    for version in ["2.0.0", "1.2.0"] {
+        let encoded = GraphSpec::Json.encode_to_version(&model, version).unwrap();
+        assert!(!encoded.contains("LIST<UUID>"), "{version}: {encoded}");
+        let value: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+        let node = &value["nodes"]["person"]["properties"];
+        assert_eq!(node["ids"]["type"], "LIST<STRING>", "{version}");
+        assert_eq!(node["id"]["type"], "UUID", "{version}");
+        assert_eq!(
+            value["relationships"]["knows"]["properties"]["ids"]["type"], "LIST<STRING>",
+            "{version}"
+        );
+        let columns = &value["extensions"]["data_source_tables"]["t"]["columns"];
+        assert_eq!(columns[0]["suggested"], "LIST<STRING>", "{version}");
+        assert_eq!(
+            columns[0]["supported"],
+            serde_json::json!(["LIST<STRING>", "UUID"]),
+            "{version}"
+        );
+        assert_eq!(columns[1]["suggested"], "STRING", "{version}");
+        assert_eq!(
+            columns[1]["supported"],
+            serde_json::json!(["STRING", "LIST<STRING>"]),
+            "{version}"
+        );
+    }
+    assert!(GraphSpec::Json
+        .encode_to_version(&model, "3.0.0")
+        .unwrap()
+        .contains("LIST<UUID>"));
+}
+
+#[test]
+fn documents_without_list_uuid_still_encode_to_2_0_0() {
+    let document = list_uuid_document(
+        r#"{"ids":{"type":"UUID"}}"#,
+        "{}",
+        r#"[{"name":"x","suggested":"UUID","supported":["STRING"]}]"#,
+    );
+    let model = GraphSpec::decode(&document).unwrap();
+    let encoded = GraphSpec::Json.encode_to_version(&model, "2.0.0").unwrap();
+    assert!(encoded.contains("/2.0.0/schema.json"), "{encoded}");
+}

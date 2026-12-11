@@ -87,7 +87,8 @@ a property's `type` and in a table column's `suggested` and `supported`:
 The `VECTOR<...>` types are unchanged. A column's `supported` list is deduplicated after mapping, keeping the first
 occurrence. An `ANY` property's `type` is omitted when it is encoded.
 
-Writing a model as 2.0.0 only changes the `schema` URL, as every 3.0.0 type is also a 2.0.0 type. Pass the target
+Writing a model as 2.0.0 changes the `schema` URL and writes `LIST<UUID>`, which 3.0.0 adds, as `LIST<STRING>` (a column's
+`supported` list is deduplicated again afterwards). Every other 3.0.0 type is also a 2.0.0 type. Pass the target
 version to `encodeToString` (Kotlin, Java and JavaScript), `FromGraphSpec` (Go) or `encode_to_version` (Rust).
 
 == Property names

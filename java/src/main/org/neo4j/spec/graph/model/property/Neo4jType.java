@@ -47,7 +47,8 @@ public enum Neo4jType {
     LIST_ZONED_DATETIME("LIST<ZONED DATETIME>"),
     ZONED_TIME("ZONED TIME"),
     LIST_ZONED_TIME("LIST<ZONED TIME>"),
-    UUID("UUID");
+    UUID("UUID"),
+    LIST_UUID("LIST<UUID>");
 
     private final String value;
 

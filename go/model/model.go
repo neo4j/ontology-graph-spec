@@ -355,6 +355,7 @@ const (
 	Neo4jTypeZonedTime         Neo4jType = "ZONED TIME"
 	Neo4jTypeListZonedTime     Neo4jType = "LIST<ZONED TIME>"
 	Neo4jTypeUUID              Neo4jType = "UUID"
+	Neo4jTypeListUUID          Neo4jType = "LIST<UUID>"
 )
 
 // Neo4jTypeValues lists every Neo4jType value.
@@ -389,6 +390,7 @@ var Neo4jTypeValues = []Neo4jType{
 	Neo4jTypeZonedTime,
 	Neo4jTypeListZonedTime,
 	Neo4jTypeUUID,
+	Neo4jTypeListUUID,
 }
 
 // A node of the graph.

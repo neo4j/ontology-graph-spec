@@ -251,7 +251,8 @@
                 "LIST<ZONED DATETIME>",
                 "ZONED TIME",
                 "LIST<ZONED TIME>",
-                "UUID"
+                "UUID",
+                "LIST<UUID>"
             ]
         },
         "PropertyExtensions": {

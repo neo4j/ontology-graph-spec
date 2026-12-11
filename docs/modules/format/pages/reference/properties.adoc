@@ -42,7 +42,7 @@ decoded.
 
 == Types
 
-Each type except `UUID`, `ANY` and the `VECTOR` types also has a list form, such as `LIST<STRING>`. There is no `LIST<ANY>`: use `ANY`.
+Each type except `ANY` and the `VECTOR` types also has a list form, such as `LIST<STRING>` or `LIST<UUID>`. There is no `LIST<ANY>`: use `ANY`.
 
 [cols="1,3"]
 |===

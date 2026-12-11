@@ -102,7 +102,10 @@ enum class Neo4jType {
     @SerialName("LIST<ZONED TIME>")
     LIST_ZONED_TIME,
 
-    UUID;
+    UUID,
+
+    @SerialName("LIST<UUID>")
+    LIST_UUID;
 
     companion object {
         // Ideally we'd have these as values inside the enum however
@@ -139,6 +142,7 @@ enum class Neo4jType {
             "ZONED TIME" -> ZONED_TIME
             "LIST<ZONED TIME>" -> LIST_ZONED_TIME
             "UUID" -> UUID
+            "LIST<UUID>" -> LIST_UUID
             else -> null
         }
 
@@ -174,6 +178,7 @@ enum class Neo4jType {
             ZONED_TIME -> "ZONED TIME"
             LIST_ZONED_TIME -> "LIST<ZONED TIME>"
             UUID -> "UUID"
+            LIST_UUID -> "LIST<UUID>"
         }
 
         @JvmStatic
