@@ -120,6 +120,12 @@ Data model `3.0.0` carries these fields, and they are preserved in both directio
 * `mappingFilter` on node and relationship mappings, which becomes the `file_filter` entry of the mapping's `custom`
 data, kept as is.
 
+== Property types in the data model
+
+A node or relationship property with type `ANY`, or with no `type`, becomes `any` in the data model, and a `UUID`
+property becomes `uuid`. Both convert back unchanged. The data model has no list form of `uuid`, so `LIST<UUID>` becomes
+a list of `string`. In a table column's `suggested` and `supported` types, `ANY` has no data model type and `UUID` becomes `string`.
+
 == Labels in the data model
 
 The data model holds properties on node labels. When a model is converted to the data model, the properties of a node
