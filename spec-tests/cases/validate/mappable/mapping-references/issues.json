@@ -1,5 +1,13 @@
 [
     {
+        "code": "invalid_node_mapping_key",
+        "path": "/extensions/data_source_mappings/load/1/identifying_properties/0",
+        "details": {
+            "node": "person",
+            "property": "missingKey"
+        }
+    },
+    {
         "code": "invalid_node_mapping_property",
         "path": "/extensions/data_source_mappings/load/1/properties/unknown",
         "details": {
@@ -14,11 +22,6 @@
             "relationship": "worksFor",
             "property": "unknown"
         }
-    },
-    {
-        "code": "missing_node_mapping_key",
-        "path": "/extensions/data_source_mappings/load/1/identifying_properties",
-        "details": {}
     },
     {
         "code": "missing_node_mapping_node",
@@ -43,6 +46,11 @@
     {
         "code": "missing_relationship_mapping_table",
         "path": "/extensions/data_source_mappings/load/3/table",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_source_mapping",
+        "path": "/extensions/data_source_mappings/load/3/from_node_identifier",
         "details": {}
     },
     {

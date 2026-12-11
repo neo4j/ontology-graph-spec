@@ -28,12 +28,21 @@ import org.neo4j.spec.graph.model.extension.GraphModelExtensions;
 import org.neo4j.spec.graph.model.extension.mapping.Mapping;
 import org.neo4j.spec.graph.model.extension.mapping.NodeMapping;
 import org.neo4j.spec.graph.model.node.Node;
+import org.neo4j.spec.graph.model.property.Property;
 import org.neo4j.spec.graph.validate.Issue;
 
 class NodeMappingKeyTest {
     private static GraphModel model(NodeMapping mapping) {
         return GraphModel.builder("1", "test")
-                .nodes(Map.of("person", Node.builder().build()))
+                .nodes(Map.of(
+                        "person",
+                        Node.builder()
+                                .properties(Map.of(
+                                        "name", Property.builder().build(),
+                                        "a", Property.builder().build(),
+                                        "b", Property.builder().build(),
+                                        "id", Property.builder().build()))
+                                .build()))
                 .relationships(Map.of())
                 .extensions(GraphModelExtensions.builder()
                         .dataSourceMappings(Map.of("m", List.<Mapping>of(mapping)))
@@ -74,6 +83,21 @@ class NodeMappingKeyTest {
         var mapping = mapping().identifyingColumns(List.of("id")).build();
 
         assertTrue(validate(mapping, NodeMappingKey.INSTANCE).isEmpty());
+    }
+
+    @Test
+    void failWhenMappingKeyIsNotAPropertyOfTheNode() {
+        var mapping =
+                mapping().identifyingProperties(List.of("name", "missing")).build();
+        var issues = validate(mapping, NodeMappingKey.INSTANCE);
+
+        assertEquals(1, issues.size());
+        assertEquals("invalid_node_mapping_key", issues.get(0).getCode());
+        assertEquals(
+                "/extensions/data_source_mappings/m/0/identifying_properties/1",
+                issues.get(0).getPath());
+        assertEquals(
+                Map.of("node", "person", "property", "missing"), issues.get(0).getDetails());
     }
 
     @Test

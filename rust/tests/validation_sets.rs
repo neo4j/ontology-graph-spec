@@ -281,6 +281,20 @@ fn mappable() {
         ),
         []
     );
+    // Identifying properties must belong to the mapped node.
+    assert_eq!(
+        validate(
+            "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},
+             \"extensions\":{\"data_source_tables\":{\"people\":{\"source\":\"local\",\"columns\":[{\"name\":\"id\"}]}},
+             \"data_source_mappings\":{\"load\":[{\"type\":\"NODE\",\"node\":\"person\",\"table\":\"people\",
+                 \"properties\":{},\"identifying_properties\":[\"missing\"]}]}}}",
+            &ValidationSet::mappable()
+        ),
+        [(
+            "invalid_node_mapping_key".to_owned(),
+            "/extensions/data_source_mappings/load/0/identifying_properties/0".to_owned()
+        )]
+    );
     assert_eq!(
         validate(
             "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},

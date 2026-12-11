@@ -129,14 +129,23 @@ enum class Neo4jType {
         @JvmStatic
         fun fromString(string: String): Neo4jType? = when (string) {
             "ANY" -> ANY
+            "LIST<ANY>" -> LIST_ANY
             "BOOLEAN" -> BOOLEAN
             "LIST<BOOLEAN>" -> LIST_BOOLEAN
             "DATE" -> DATE
             "LIST<DATE>" -> LIST_DATE
             "DURATION" -> DURATION
             "LIST<DURATION>" -> LIST_DURATION
+            "FLOAT32" -> FLOAT32
+            "LIST<FLOAT32>" -> LIST_FLOAT32
             "FLOAT" -> FLOAT
             "LIST<FLOAT>" -> LIST_FLOAT
+            "INTEGER8" -> INTEGER8
+            "LIST<INTEGER8>" -> LIST_INTEGER8
+            "INTEGER16" -> INTEGER16
+            "LIST<INTEGER16>" -> LIST_INTEGER16
+            "INTEGER32" -> INTEGER32
+            "LIST<INTEGER32>" -> LIST_INTEGER32
             "INTEGER" -> INTEGER
             "LIST<INTEGER>" -> LIST_INTEGER
             "LOCAL DATETIME" -> LOCAL_DATETIME

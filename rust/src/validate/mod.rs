@@ -262,15 +262,16 @@ impl ValidationSet {
         }
     }
 
-    /// Node mappings have identifying properties or columns and no repeats, relationship mapping
-    /// keys are properties of the mapped relationship, each node identifier sets exactly one of
-    /// `node_property` and `node_column` and names a property of the end node, mappings identify by
-    /// properties or by columns but not both, every mapping of a node or relationship has the same
-    /// identifying fields, every mapping refers to a node, relationship and table that exist and to
-    /// properties of the mapped node or relationship, relationship mappings identify both end nodes
-    /// by one of their keys with compatible column types, identifying and node identifier columns
-    /// are in their tables, mapping ids are unique and dependencies resolve without cycles, and data
-    /// source table columns have a unique name and supported type, and a type outside local tables.
+    /// Node mappings have identifying properties or columns and no repeats, node mapping keys
+    /// are properties of the mapped node, relationship mapping keys are properties of the mapped
+    /// relationship, each node identifier sets exactly one of `node_property` and `node_column` and
+    /// names a property of the end node, mappings identify by properties or by columns but not both,
+    /// every mapping of a node or relationship has the same identifying fields, every mapping refers
+    /// to a node, relationship and table that exist and to properties of the mapped node or
+    /// relationship, relationship mappings identify both end nodes by one of their keys with
+    /// compatible column types, identifying and node identifier columns are in their tables, mapping
+    /// ids are unique and dependencies resolve without cycles, and data source table columns have a
+    /// unique name and supported type, and a type outside local tables.
     #[must_use]
     pub fn mappable() -> ValidationSet {
         ValidationSet {

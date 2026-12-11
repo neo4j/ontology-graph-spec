@@ -20,6 +20,11 @@ import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.node.Node
 import org.neo4j.spec.graph.validate.Issue
 import org.neo4j.spec.graph.validate.jsonPointerOf
+
+/**
+ * A node mapping must have identifying properties or columns, and its identifying properties may only contain the
+ * node's own properties.
+ */
 object NodeMappingKey : NodeValidation {
     override fun validateNode(model: GraphModel, nodeId: String, node: Node, issues: MutableList<Issue>) {
         for ((mappingId, index, nodeMapping) in findNodeMappings(model, nodeId)) {
@@ -36,6 +41,26 @@ object NodeMappingKey : NodeValidation {
                             index,
                             "identifying_properties"
                         )
+                    )
+                )
+            }
+            for ((keyIndex, propertyId) in nodeMapping.identifyingProperties.withIndex()) {
+                if (propertyId in node.properties) {
+                    continue
+                }
+                issues.add(
+                    Issue(
+                        code = "invalid_node_mapping_key",
+                        message = "Mapping key '$propertyId' is not a property of node '$nodeId'",
+                        path = jsonPointerOf(
+                            "extensions",
+                            "data_source_mappings",
+                            mappingId,
+                            index,
+                            "identifying_properties",
+                            keyIndex
+                        ),
+                        details = mapOf("node" to nodeId, "property" to propertyId)
                     )
                 )
             }
