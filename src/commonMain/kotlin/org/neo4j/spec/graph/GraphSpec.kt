@@ -33,6 +33,8 @@ import org.neo4j.spec.graph.migrate.migration.dataModel.GraphSpecDataModelWrappe
 import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecNoOpMigration
 import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV12GraphSpecV20
 import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV20GraphSpecV12
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV20GraphSpecV30
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV30GraphSpecV20
 import org.neo4j.spec.graph.model.GraphModel
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
@@ -73,8 +75,15 @@ sealed class GraphSpec(val configuration: GraphSpecConfig) {
 
     private fun decodeModel(content: String, type: String): GraphModel {
         if (type == Type.GRAPH_SPEC) {
-            val model = configuration.format.decodeModelFromString(content)
-            if (!path.requiresMigration(model.specVersion(), type, Version.LATEST, Type.GRAPH_SPEC)) {
+            val model = try {
+                configuration.format.decodeModelFromString(content)
+            } catch (e: Exception) {
+                if (!isOlderVersion(content)) throw e
+                // An older document can hold values the current model rejects, such as types removed since, so it
+                // is migrated before it is decoded.
+                null
+            }
+            if (model != null && !path.requiresMigration(model.specVersion(), type, Version.LATEST, Type.GRAPH_SPEC)) {
                 return model
             }
         }
@@ -82,6 +91,13 @@ sealed class GraphSpec(val configuration: GraphSpecConfig) {
         var map = schema as? SchemaMap ?: error("Schema format expected")
         map = path.migrate(map, type, Version.LATEST, Type.GRAPH_SPEC)
         return configuration.format.decodeFromSchema(map)
+    }
+
+    private fun isOlderVersion(content: String): Boolean = try {
+        val schema = (configuration.format.decodeFromString(content) as? SchemaMap)?.stringOrNull("schema")
+        schema != null && Version.parseSchemaVersion(schema) != Version.LATEST
+    } catch (_: Exception) {
+        false
     }
 
     object Json : GraphSpec(defaultConfig(JsonFormat.default))
@@ -119,9 +135,11 @@ fun defaultConfig(format: Format): GraphSpecConfig {
     builder.migrate(GraphSpecNoOpMigration(Version.V1, Version.V1_1))
     builder.migrate(GraphSpecNoOpMigration(Version.V1_1, Version.V1_2))
     builder.migrate(GraphSpecV12GraphSpecV20())
+    builder.migrate(GraphSpecV20GraphSpecV30())
     builder.migrate(GraphSpecNoOpMigration(Version.V1_2, Version.V1_1))
     builder.migrate(GraphSpecNoOpMigration(Version.V1_1, Version.V1))
     builder.migrate(GraphSpecV20GraphSpecV12())
+    builder.migrate(GraphSpecV30GraphSpecV20())
     return builder.build()
 }
 

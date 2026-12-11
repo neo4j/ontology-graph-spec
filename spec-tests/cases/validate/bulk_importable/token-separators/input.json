@@ -1,5 +1,5 @@
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
   "version": "1",
   "id": "token-separators",
   "description": "A label containing '=' and a relationship type containing ':', the separators the other case doesn't use.",

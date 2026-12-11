@@ -21,6 +21,8 @@ import org.neo4j.spec.graph.codec.format.Format;
 import org.neo4j.spec.graph.migrate.migration.GraphSpecNoOpMigration;
 import org.neo4j.spec.graph.migrate.migration.GraphSpecV1_2GraphSpecV2_0;
 import org.neo4j.spec.graph.migrate.migration.GraphSpecV2_0GraphSpecV1_2;
+import org.neo4j.spec.graph.migrate.migration.GraphSpecV2_0GraphSpecV3_0;
+import org.neo4j.spec.graph.migrate.migration.GraphSpecV3_0GraphSpecV2_0;
 import org.neo4j.spec.graph.model.GraphModel;
 import org.neo4j.spec.graph.model.Version;
 
@@ -32,9 +34,11 @@ public final class GraphSpecs {
         builder.migrate(new GraphSpecNoOpMigration(Version.V1, Version.V1_1));
         builder.migrate(new GraphSpecNoOpMigration(Version.V1_1, Version.V1_2));
         builder.migrate(new GraphSpecV1_2GraphSpecV2_0());
+        builder.migrate(new GraphSpecV2_0GraphSpecV3_0());
         builder.migrate(new GraphSpecNoOpMigration(Version.V1_2, Version.V1_1));
         builder.migrate(new GraphSpecNoOpMigration(Version.V1_1, Version.V1));
         builder.migrate(new GraphSpecV2_0GraphSpecV1_2());
+        builder.migrate(new GraphSpecV3_0GraphSpecV2_0());
         return builder.build();
     }
 

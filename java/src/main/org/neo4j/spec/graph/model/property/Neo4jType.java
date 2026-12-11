@@ -19,23 +19,14 @@ package org.neo4j.spec.graph.model.property;
 /** A Neo4j property type. */
 public enum Neo4jType {
     ANY("ANY"),
-    LIST_ANY("LIST<ANY>"),
     BOOLEAN("BOOLEAN"),
     LIST_BOOLEAN("LIST<BOOLEAN>"),
     DATE("DATE"),
     LIST_DATE("LIST<DATE>"),
     DURATION("DURATION"),
     LIST_DURATION("LIST<DURATION>"),
-    FLOAT32("FLOAT32"),
-    LIST_FLOAT32("LIST<FLOAT32>"),
     FLOAT("FLOAT"),
     LIST_FLOAT("LIST<FLOAT>"),
-    INTEGER8("INTEGER8"),
-    LIST_INTEGER8("LIST<INTEGER8>"),
-    INTEGER16("INTEGER16"),
-    LIST_INTEGER16("LIST<INTEGER16>"),
-    INTEGER32("INTEGER32"),
-    LIST_INTEGER32("LIST<INTEGER32>"),
     INTEGER("INTEGER"),
     LIST_INTEGER("LIST<INTEGER>"),
     LOCAL_DATETIME("LOCAL DATETIME"),
@@ -56,7 +47,8 @@ public enum Neo4jType {
     LIST_ZONED_DATETIME("LIST<ZONED DATETIME>"),
     ZONED_TIME("ZONED TIME"),
     LIST_ZONED_TIME("LIST<ZONED TIME>"),
-    UUID("UUID");
+    UUID("UUID"),
+    LIST_UUID("LIST<UUID>");
 
     private final String value;
 

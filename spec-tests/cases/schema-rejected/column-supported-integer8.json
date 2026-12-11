@@ -1,0 +1,35 @@
+{
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+    "version": "1",
+    "id": "column-supported-integer8",
+    "nodes": {
+        "thing": {
+            "labels": {
+                "identifier": "Thing"
+            },
+            "properties": {
+                "value": {
+                    "type": "INTEGER"
+                }
+            }
+        }
+    },
+    "extensions": {
+        "data_source_tables": {
+            "things": {
+                "source": "sql/postgres",
+                "columns": [
+                    {
+                        "name": "value",
+                        "type": "tinyint",
+                        "suggested": "INTEGER",
+                        "supported": [
+                            "INTEGER8",
+                            "INTEGER"
+                        ]
+                    }
+                ]
+            }
+        }
+    }
+}

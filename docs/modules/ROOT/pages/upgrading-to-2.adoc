@@ -299,3 +299,7 @@ New issue codes:
 * `unknown_mapping_node_identifier_property`
 
 See xref:libraries:validation.adoc[] for the validator sets.
+
+== Later versions
+
+Specification 3.0.0 removes more property types. See xref:upgrading-to-3.adoc[].

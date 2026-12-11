@@ -5,13 +5,13 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/neo4j/ontology-graph-spec/go/v2/mapping"
-	"github.com/neo4j/ontology-graph-spec/go/v2/model"
+	"github.com/neo4j/ontology-graph-spec/go/v3/mapping"
+	"github.com/neo4j/ontology-graph-spec/go/v3/model"
 	"github.com/stretchr/testify/require"
 )
 
 const graph = `{
-	"schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+	"schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
 	"version": "1",
 	"id": "test",
 	"nodes": { "n": { "properties": { "id": { "type": "STRING" } } } },

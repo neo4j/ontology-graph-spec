@@ -1,0 +1,17 @@
+{
+    "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+    "version": "1",
+    "id": "property-type-float32",
+    "nodes": {
+        "thing": {
+            "labels": {
+                "identifier": "Thing"
+            },
+            "properties": {
+                "value": {
+                    "type": "FLOAT32"
+                }
+            }
+        }
+    }
+}

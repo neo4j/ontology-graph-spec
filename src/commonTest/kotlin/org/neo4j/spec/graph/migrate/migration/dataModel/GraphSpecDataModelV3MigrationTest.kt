@@ -500,6 +500,7 @@ class GraphSpecDataModelV3MigrationTest {
             "integer16" to schemaMapOf("token" to "i16", "type" to "INTEGER16"),
             "integer32" to schemaMapOf("token" to "i32", "type" to "INTEGER32"),
             "uuid" to schemaMapOf("token" to "uuid", "type" to "UUID"),
+            "listUuid" to schemaMapOf("token" to "luuid", "type" to "LIST<UUID>"),
             "listFloat32" to schemaMapOf("token" to "lf32", "type" to "LIST<FLOAT32>"),
             "listInteger8" to schemaMapOf("token" to "li8", "type" to "LIST<INTEGER8>"),
             "listInteger16" to schemaMapOf("token" to "li16", "type" to "LIST<INTEGER16>"),
@@ -516,6 +517,8 @@ class GraphSpecDataModelV3MigrationTest {
         assertEquals("integer", converted.scalarType("integer16"))
         assertEquals("integer", converted.scalarType("integer32"))
         assertEquals("string", converted.scalarType("uuid"))
+        assertEquals("array", converted.getValue("listUuid").map("type").string("type"))
+        assertEquals("string", converted.listType("listUuid"))
         assertEquals("float", converted.listType("listFloat32"))
         assertEquals("integer", converted.listType("listInteger8"))
         assertEquals("integer", converted.listType("listInteger16"))

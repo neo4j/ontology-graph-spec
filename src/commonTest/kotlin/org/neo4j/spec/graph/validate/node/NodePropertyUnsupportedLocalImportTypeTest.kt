@@ -184,6 +184,17 @@ class NodePropertyUnsupportedLocalImportTypeTest {
     }
 
     @Test
+    fun `fail when local table and property type is LIST UUID`() {
+        val (model, node) = model(Neo4jType.LIST_UUID, "local")
+
+        val issues = validate(model, node)
+
+        assertEquals(1, issues.size)
+        assertEquals("unsupported_local_import_property_type", issues.first().code)
+        assertEquals("/nodes/person/properties/name/type", issues.first().path)
+    }
+
+    @Test
     fun `fail for each unsupported property`() {
         val node = Node(
             labels = Labels(identifier = "Person"),

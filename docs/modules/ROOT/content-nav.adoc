@@ -1,4 +1,5 @@
 * xref:index.adoc[Overview]
+* xref:upgrading-to-3.adoc[]
 * xref:upgrading-to-2.adoc[]
 
 * Format

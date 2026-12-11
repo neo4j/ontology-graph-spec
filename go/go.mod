@@ -1,4 +1,4 @@
-module github.com/neo4j/ontology-graph-spec/go/v2
+module github.com/neo4j/ontology-graph-spec/go/v3
 
 go 1.25.6
 

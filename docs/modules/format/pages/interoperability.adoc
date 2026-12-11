@@ -88,7 +88,7 @@ xref:format:reference/relationships.adoc[min_count] with xref:format:reference/r
 relationship end. Descriptive: not yet enforced in the database. | covered
 
 | `sh:maxCount` > 1 on property | A list xref:format:reference/properties.adoc[type], such as `LIST<STRING>`, or
-`LIST<ANY>` for mixed elements. Gives a list, not a bound on length. Element types are always scalars. | lossy
+`ANY` for mixed elements. Gives a list, not a bound on length. Element types are always scalars. | lossy
 
 | `sh:class` | The `node` or `label` of a xref:format:reference/relationships.adoc[relationship end], pointing at a
 xref:format:reference/nodes.adoc[node] whose `identifier` label is the class. A relationship is its type and two ends:

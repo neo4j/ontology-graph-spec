@@ -326,23 +326,14 @@ type Neo4jType string
 
 const (
 	Neo4jTypeAny               Neo4jType = "ANY"
-	Neo4jTypeListAny           Neo4jType = "LIST<ANY>"
 	Neo4jTypeBoolean           Neo4jType = "BOOLEAN"
 	Neo4jTypeListBoolean       Neo4jType = "LIST<BOOLEAN>"
 	Neo4jTypeDate              Neo4jType = "DATE"
 	Neo4jTypeListDate          Neo4jType = "LIST<DATE>"
 	Neo4jTypeDuration          Neo4jType = "DURATION"
 	Neo4jTypeListDuration      Neo4jType = "LIST<DURATION>"
-	Neo4jTypeFloat32           Neo4jType = "FLOAT32"
-	Neo4jTypeListFloat32       Neo4jType = "LIST<FLOAT32>"
 	Neo4jTypeFloat             Neo4jType = "FLOAT"
 	Neo4jTypeListFloat         Neo4jType = "LIST<FLOAT>"
-	Neo4jTypeInteger8          Neo4jType = "INTEGER8"
-	Neo4jTypeListInteger8      Neo4jType = "LIST<INTEGER8>"
-	Neo4jTypeInteger16         Neo4jType = "INTEGER16"
-	Neo4jTypeListInteger16     Neo4jType = "LIST<INTEGER16>"
-	Neo4jTypeInteger32         Neo4jType = "INTEGER32"
-	Neo4jTypeListInteger32     Neo4jType = "LIST<INTEGER32>"
 	Neo4jTypeInteger           Neo4jType = "INTEGER"
 	Neo4jTypeListInteger       Neo4jType = "LIST<INTEGER>"
 	Neo4jTypeLocalDatetime     Neo4jType = "LOCAL DATETIME"
@@ -364,28 +355,20 @@ const (
 	Neo4jTypeZonedTime         Neo4jType = "ZONED TIME"
 	Neo4jTypeListZonedTime     Neo4jType = "LIST<ZONED TIME>"
 	Neo4jTypeUUID              Neo4jType = "UUID"
+	Neo4jTypeListUUID          Neo4jType = "LIST<UUID>"
 )
 
 // Neo4jTypeValues lists every Neo4jType value.
 var Neo4jTypeValues = []Neo4jType{
 	Neo4jTypeAny,
-	Neo4jTypeListAny,
 	Neo4jTypeBoolean,
 	Neo4jTypeListBoolean,
 	Neo4jTypeDate,
 	Neo4jTypeListDate,
 	Neo4jTypeDuration,
 	Neo4jTypeListDuration,
-	Neo4jTypeFloat32,
-	Neo4jTypeListFloat32,
 	Neo4jTypeFloat,
 	Neo4jTypeListFloat,
-	Neo4jTypeInteger8,
-	Neo4jTypeListInteger8,
-	Neo4jTypeInteger16,
-	Neo4jTypeListInteger16,
-	Neo4jTypeInteger32,
-	Neo4jTypeListInteger32,
 	Neo4jTypeInteger,
 	Neo4jTypeListInteger,
 	Neo4jTypeLocalDatetime,
@@ -407,6 +390,7 @@ var Neo4jTypeValues = []Neo4jType{
 	Neo4jTypeZonedTime,
 	Neo4jTypeListZonedTime,
 	Neo4jTypeUUID,
+	Neo4jTypeListUUID,
 }
 
 // A node of the graph.

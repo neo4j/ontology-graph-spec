@@ -4,8 +4,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/neo4j/ontology-graph-spec/go/v2/internal/bridge"
-	"github.com/neo4j/ontology-graph-spec/go/v2/model"
+	"github.com/neo4j/ontology-graph-spec/go/v3/internal/bridge"
+	"github.com/neo4j/ontology-graph-spec/go/v3/model"
 )
 
 // VersionError is returned, wrapped or not, when a model's spec version is missing, malformed, or has no migration
@@ -24,7 +24,8 @@ const (
 	ModelTypeImportSpec       ModelType = "import_spec"
 	ModelTypeGraphSpec        ModelType = "graph_spec"
 
-	ModelVersionGraphSpecLatest ModelVersion = "2.0.0"
+	ModelVersionGraphSpecLatest ModelVersion = "3.0.0"
+	ModelVersionGraphSpecV20    ModelVersion = "2.0.0"
 	ModelVersionGraphSpecV12    ModelVersion = "1.2.0"
 	ModelVersionGraphSpecV1     ModelVersion = "1.0.0"
 	ModelVersionDataModelV23    ModelVersion = "2.3.0"

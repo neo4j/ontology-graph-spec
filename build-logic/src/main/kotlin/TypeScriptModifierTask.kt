@@ -73,10 +73,11 @@ abstract class TypeScriptModifierTask : DefaultTask() {
 }
 
 /**
- * Turns an enum entry name into its serialized form, e.g. `LIST_ZONED_TIME` into `LIST<ZONED TIME>`.
+ * Turns an enum entry name into its serialized form, e.g. `LIST_ZONED_TIME` into `LIST<ZONED TIME>` and
+ * `VECTOR_FLOAT32` into `VECTOR<FLOAT32>`.
  */
-private fun listTypeName(name: String): String = if (name.startsWith("LIST_")) {
-    "${name.replace("LIST_", "LIST<")}>"
-} else {
-    name
+private fun listTypeName(name: String): String = when {
+    name.startsWith("LIST_") -> "LIST<${name.removePrefix("LIST_")}>"
+    name.startsWith("VECTOR_") -> "VECTOR<${name.removePrefix("VECTOR_")}>"
+    else -> name
 }.replace("_", " ")

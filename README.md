@@ -40,7 +40,7 @@ An excerpt of a model describing actors, movies and the relationship between the
 
 ```json
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/2.0.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
   "version": "1",
   "id": "movies",
   "name": "Movies",
@@ -118,7 +118,7 @@ npm install -D @neo4j/ontology-graph-spec
 ### Go
 
 ```bash
-go get github.com/neo4j/ontology-graph-spec/go/v2@vX.Y.Z
+go get github.com/neo4j/ontology-graph-spec/go/v3@vX.Y.Z
 ```
 
 ### Rust
@@ -195,8 +195,8 @@ const encoded: string = GraphSpec.Yaml.encodeToString(model);
 import (
 	"encoding/json"
 
-	"github.com/neo4j/ontology-graph-spec/go/v2/model"
-	"github.com/neo4j/ontology-graph-spec/go/v2/validation"
+	"github.com/neo4j/ontology-graph-spec/go/v3/model"
+	"github.com/neo4j/ontology-graph-spec/go/v3/validation"
 )
 
 // Decode
