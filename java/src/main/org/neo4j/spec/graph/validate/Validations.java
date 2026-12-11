@@ -101,8 +101,6 @@ public final class Validations {
             RelationshipTargetCount.INSTANCE,
             NodePropertyPatternOneOf.INSTANCE,
             RelationshipPropertyPatternOneOf.INSTANCE,
-            RelationshipMappingKey.INSTANCE,
-            MappingNodeIdentifier.INSTANCE,
             StringLength.INSTANCE,
             ToolIds.INSTANCE,
             NodeAliasDuplicate.INSTANCE,
@@ -114,10 +112,7 @@ public final class Validations {
             NodeIndexPropertyDuplicate.INSTANCE,
             RelationshipIndexPropertyDuplicate.INSTANCE,
             NodeConstraintPropertyDuplicate.INSTANCE,
-            RelationshipConstraintPropertyDuplicate.INSTANCE,
-            NodeMappingKeyDuplicate.INSTANCE,
-            RelationshipMappingKeyDuplicate.INSTANCE,
-            TableColumnSupportedDuplicate.INSTANCE);
+            RelationshipConstraintPropertyDuplicate.INSTANCE);
 
     private static final List<Validation> LABELLED =
             List.of(NodeLabel.INSTANCE, RelationshipType.INSTANCE, RelationshipTargetNodes.INSTANCE);
@@ -135,10 +130,14 @@ public final class Validations {
 
     private static final List<Validation> MAPPABLE = List.of(
             NodeMappingKey.INSTANCE,
+            NodeMappingKeyDuplicate.INSTANCE,
             MappingDependencies.INSTANCE,
             NodeMappingReferences.INSTANCE,
             RelationshipMappingReferences.INSTANCE,
             QueryMappingReferences.INSTANCE,
+            RelationshipMappingKey.INSTANCE,
+            RelationshipMappingKeyDuplicate.INSTANCE,
+            MappingNodeIdentifier.INSTANCE,
             RelationshipEndpointMapping.INSTANCE,
             RelationshipEndpointColumnType.INSTANCE,
             MappingColumns.INSTANCE,
@@ -146,6 +145,7 @@ public final class Validations {
             MappingIdentifyingConsistency.INSTANCE,
             TableColumnEmptyName.INSTANCE,
             TableColumnDuplicateName.INSTANCE,
+            TableColumnSupportedDuplicate.INSTANCE,
             TableColumnType.INSTANCE);
 
     private static final List<Validation> BULK_IMPORTABLE = List.of(

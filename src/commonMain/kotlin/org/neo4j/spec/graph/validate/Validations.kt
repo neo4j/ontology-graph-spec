@@ -88,7 +88,7 @@ class Validations {
     companion object {
         // The rules a model must follow beyond its JSON Schema to be valid: the schema url is a released one, references resolve, constraint and
         // index details are consistent, relationship counts make sense, text is within length limits and lists such as
-        // aliases, labels and index, constraint and mapping key properties don't repeat an entry.
+        // aliases, labels and index and constraint properties don't repeat an entry.
         @JsStatic
         @JvmStatic
         val core: List<Validation> = listOf(
@@ -107,8 +107,6 @@ class Validations {
             RelationshipTargetCount,
             NodePropertyPatternOneOf,
             RelationshipPropertyPatternOneOf,
-            RelationshipMappingKey,
-            MappingNodeIdentifier,
             StringLength,
             NodeAliasDuplicate,
             RelationshipAliasDuplicate,
@@ -120,9 +118,6 @@ class Validations {
             RelationshipIndexPropertyDuplicate,
             NodeConstraintPropertyDuplicate,
             RelationshipConstraintPropertyDuplicate,
-            NodeMappingKeyDuplicate,
-            RelationshipMappingKeyDuplicate,
-            TableColumnSupportedDuplicate,
             ToolIdFormat
         )
 
@@ -151,20 +146,26 @@ class Validations {
             IndexOrConstraintNameConflict
         )
 
-        // Node mappings have identifying properties or columns, all mappings use only one of the two, every mapping of
-        // a node or relationship has the same ones, every mapping refers to a node, relationship and table that exist
-        // and to properties of the mapped node or relationship, relationship mappings identify both end nodes by one of
-        // their keys with compatible column types, identifying and node identifier columns are in their tables, mapping
-        // ids are unique and dependencies resolve without cycles, and data source table columns have a unique name and,
-        // outside local tables, a type.
+        // Node mappings have identifying properties or columns and no repeats, relationship mapping keys are properties
+        // of the mapped relationship, each node identifier sets exactly one of node_property and node_column and names a
+        // property of the end node, all mappings use only one of properties and columns, every mapping of a node or
+        // relationship has the same identifying fields, every mapping refers to a node, relationship and table that
+        // exist and to properties of the mapped node or relationship, relationship mappings identify both end nodes by
+        // one of their keys with compatible column types, identifying and node identifier columns are in their tables,
+        // mapping ids are unique and dependencies resolve without cycles, and data source table columns have a unique
+        // name and supported type, and a type outside local tables.
         @JsStatic
         @JvmStatic
         val mappable: List<Validation> = listOf(
             NodeMappingKey,
+            NodeMappingKeyDuplicate,
             MappingDependencies,
             NodeMappingReferences,
             RelationshipMappingReferences,
             QueryMappingReferences,
+            RelationshipMappingKey,
+            RelationshipMappingKeyDuplicate,
+            MappingNodeIdentifier,
             RelationshipEndpointMapping,
             RelationshipEndpointColumnType,
             MappingColumns,
@@ -172,6 +173,7 @@ class Validations {
             MappingIdentifyingConsistency,
             TableColumnEmptyName,
             TableColumnDuplicateName,
+            TableColumnSupportedDuplicate,
             TableColumnType
         )
 

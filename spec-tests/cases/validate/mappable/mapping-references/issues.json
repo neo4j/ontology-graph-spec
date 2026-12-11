@@ -44,5 +44,13 @@
         "code": "missing_relationship_mapping_table",
         "path": "/extensions/data_source_mappings/load/3/table",
         "details": {}
+    },
+    {
+        "code": "unknown_mapping_node_identifier_property",
+        "path": "/extensions/data_source_mappings/load/3/to_node_identifier/0/node_property",
+        "details": {
+            "node": "company",
+            "property": "bogus"
+        }
     }
 ]

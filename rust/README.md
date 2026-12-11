@@ -116,10 +116,10 @@ opinionated ones:
 
 | Set | Checks |
 |---|---|
-| `core` | Released schema url, references resolve, constraint and index details consistent, relationship counts sensible, text within length limits, no repeated aliases, labels or key properties |
+| `core` | Released schema url, references resolve, constraint and index details consistent, relationship counts sensible, text within length limits, no repeated aliases, labels or index and constraint properties |
 | `labelled` | Every node has an identifier label, every relationship a type and from and to nodes |
 | `consistent_schema` | Property names set and unique, indexes and constraints have properties and unique names, no duplicated or conflicting constraints |
-| `mappable` | Node mappings have keys, relationship mappings identify both end nodes by a key, mapping ids unique, dependencies resolve without cycles, table columns named and typed |
+| `mappable` | Node mappings have keys, mapping keys don't repeat, relationship mapping keys are relationship properties, node identifiers set exactly one of node_property and node_column, relationship mappings identify both end nodes by a key, mapping ids unique, dependencies resolve without cycles, table columns named and typed with no repeated supported types |
 | `bulk_importable` | Neo4j bulk import restrictions on label and type tokens, mapping keys and composite constraint properties |
 | `well_constrained` | Opinionated: every node has properties and a constraint, no `UNIQUE`/`EXISTS` redundant next to a `KEY` |
 

@@ -193,8 +193,8 @@ pub struct ValidationSet {
 impl ValidationSet {
     /// The rules a model must follow beyond its JSON Schema: the schema url is a released one,
     /// references resolve, constraint and index details are consistent, relationship counts make
-    /// sense, text is within length limits and lists such as aliases, labels and index,
-    /// constraint and mapping key properties don't repeat an entry.
+    /// sense, text is within length limits and lists such as aliases, labels and index and
+    /// constraint properties don't repeat an entry.
     #[must_use]
     pub fn core() -> ValidationSet {
         ValidationSet {
@@ -214,8 +214,6 @@ impl ValidationSet {
                 Arc::new(relationship::RelationshipTargetCount),
                 Arc::new(node::NodePropertyPatternOneOf),
                 Arc::new(relationship::RelationshipPropertyPatternOneOf),
-                Arc::new(relationship_mapping::RelationshipMappingKey),
-                Arc::new(mapping_node_identifier::MappingNodeIdentifier),
                 Arc::new(length::StringLength),
                 Arc::new(node::NodeAliasDuplicate),
                 Arc::new(relationship::RelationshipAliasDuplicate),
@@ -227,9 +225,6 @@ impl ValidationSet {
                 Arc::new(relationship_index::RelationshipIndexPropertyDuplicate),
                 Arc::new(node_constraint::NodeConstraintPropertyDuplicate),
                 Arc::new(relationship_constraint::RelationshipConstraintPropertyDuplicate),
-                Arc::new(node_mapping::NodeMappingKeyDuplicate),
-                Arc::new(relationship_mapping::RelationshipMappingKeyDuplicate),
-                Arc::new(table::TableColumnSupportedDuplicate),
                 Arc::new(tool::ToolId),
             ],
         }
@@ -267,22 +262,28 @@ impl ValidationSet {
         }
     }
 
-    /// Node mappings have identifying properties or columns, identifying and node identifier
-    /// columns are in their tables, mappings identify by properties or by columns but not both,
-    /// every mapping of a node or relationship has the same identifying fields, every mapping
-    /// refers to a node, relationship and table that exist and to properties of the mapped node or
-    /// relationship, relationship mappings identify both end nodes by one of their keys with
-    /// compatible column types, mapping ids are unique and dependencies resolve without cycles, and
-    /// data source table columns have a unique name and, outside local tables, a type.
+    /// Node mappings have identifying properties or columns and no repeats, relationship mapping
+    /// keys are properties of the mapped relationship, each node identifier sets exactly one of
+    /// `node_property` and `node_column` and names a property of the end node, mappings identify by
+    /// properties or by columns but not both, every mapping of a node or relationship has the same
+    /// identifying fields, every mapping refers to a node, relationship and table that exist and to
+    /// properties of the mapped node or relationship, relationship mappings identify both end nodes
+    /// by one of their keys with compatible column types, identifying and node identifier columns
+    /// are in their tables, mapping ids are unique and dependencies resolve without cycles, and data
+    /// source table columns have a unique name and supported type, and a type outside local tables.
     #[must_use]
     pub fn mappable() -> ValidationSet {
         ValidationSet {
             validators: vec![
                 Arc::new(node_mapping::NodeMappingKey),
+                Arc::new(node_mapping::NodeMappingKeyDuplicate),
                 Arc::new(mapping::MappingDependencies),
                 Arc::new(node_mapping::NodeMappingReferences),
                 Arc::new(relationship_mapping::RelationshipMappingReferences),
                 Arc::new(mapping::QueryMappingReferences),
+                Arc::new(relationship_mapping::RelationshipMappingKey),
+                Arc::new(relationship_mapping::RelationshipMappingKeyDuplicate),
+                Arc::new(mapping_node_identifier::MappingNodeIdentifier),
                 Arc::new(relationship_mapping::RelationshipEndpointMapping),
                 Arc::new(relationship_mapping::RelationshipEndpointColumnType),
                 Arc::new(mapping_columns::MappingColumns),
@@ -290,6 +291,7 @@ impl ValidationSet {
                 Arc::new(mapping_identifying_consistency::MappingIdentifyingConsistency),
                 Arc::new(table::TableColumnEmptyName),
                 Arc::new(table::TableColumnDuplicateName),
+                Arc::new(table::TableColumnSupportedDuplicate),
                 Arc::new(table::TableColumnType),
             ],
         }

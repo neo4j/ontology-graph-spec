@@ -1,0 +1,96 @@
+[
+    {
+        "code": "duplicate_node_mapping_key",
+        "path": "/extensions/data_source_mappings/load/0/identifying_columns/1",
+        "details": {
+            "value": "id"
+        }
+    },
+    {
+        "code": "duplicate_relationship_mapping_key",
+        "path": "/extensions/data_source_mappings/load/1/identifying_columns/1",
+        "details": {
+            "value": "id"
+        }
+    },
+    {
+        "code": "inconsistent_relationship_mapping_key",
+        "path": "/extensions/data_source_mappings/load/2/identifying_columns",
+        "details": {
+            "relationship": "transaction"
+        }
+    },
+    {
+        "code": "invalid_mapping_node_identifier",
+        "path": "/extensions/data_source_mappings/load/1/from_node_identifier/0",
+        "details": {
+            "relationship": "transaction"
+        }
+    },
+    {
+        "code": "invalid_mapping_node_identifier",
+        "path": "/extensions/data_source_mappings/load/1/to_node_identifier/0",
+        "details": {
+            "relationship": "transaction"
+        }
+    },
+    {
+        "code": "missing_node_mapping_table",
+        "path": "/extensions/data_source_mappings/load/0/table",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_table",
+        "path": "/extensions/data_source_mappings/load/1/table",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_mapping_table",
+        "path": "/extensions/data_source_mappings/load/2/table",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_source_mapping",
+        "path": "/extensions/data_source_mappings/load/2/from_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_target_mapping",
+        "path": "/extensions/data_source_mappings/load/1/to_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_target_mapping",
+        "path": "/extensions/data_source_mappings/load/2/to_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "mixed_mapping_identification",
+        "path": "/extensions/data_source_mappings/load/1/from_node_identifier/0/node_property",
+        "details": {
+            "style": "columns"
+        }
+    },
+    {
+        "code": "mixed_mapping_identification",
+        "path": "/extensions/data_source_mappings/load/2/from_node_identifier/0/node_property",
+        "details": {
+            "style": "columns"
+        }
+    },
+    {
+        "code": "mixed_mapping_identification",
+        "path": "/extensions/data_source_mappings/load/2/to_node_identifier/0/node_property",
+        "details": {
+            "style": "columns"
+        }
+    },
+    {
+        "code": "unknown_mapping_node_identifier_property",
+        "path": "/extensions/data_source_mappings/load/2/from_node_identifier/0/node_property",
+        "details": {
+            "node": "account",
+            "property": "missing"
+        }
+    }
+]
