@@ -28,11 +28,38 @@
         }
     },
     {
+        "code": "inconsistent_relationship_mapping_key",
+        "path": "/extensions/data_source_mappings/load/2/identifying_properties",
+        "details": {
+            "relationship": "knows"
+        }
+    },
+    {
         "code": "invalid_relationship_mapping_key",
         "path": "/extensions/data_source_mappings/load/2/identifying_properties/0",
         "details": {
             "relationship": "knows",
             "property": "weight"
         }
+    },
+    {
+        "code": "missing_relationship_source_mapping",
+        "path": "/extensions/data_source_mappings/load/1/from_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_source_mapping",
+        "path": "/extensions/data_source_mappings/load/2/from_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_target_mapping",
+        "path": "/extensions/data_source_mappings/load/1/to_node_identifier",
+        "details": {}
+    },
+    {
+        "code": "missing_relationship_target_mapping",
+        "path": "/extensions/data_source_mappings/load/2/to_node_identifier",
+        "details": {}
     }
 ]

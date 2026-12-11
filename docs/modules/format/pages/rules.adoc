@@ -23,6 +23,7 @@ be the id of a table in the document's `data_source_tables`.
 * The `table` of a query mapping must be the id of a table in the document's `data_source_tables`.
 * The `properties` of a node mapping must be names of the mapped node's properties.
 * The `properties` of a relationship mapping must be names of the mapped relationship's properties.
+* The `identifying_properties` of a node mapping must contain only names of the mapped node's properties.
 * The `identifying_properties` of a relationship mapping must contain only names of the mapped relationship's
 properties.
 * The `node_property` of an entry in a relationship mapping's `from_node_identifier` or `to_node_identifier` must be the

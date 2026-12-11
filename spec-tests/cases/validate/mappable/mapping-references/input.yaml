@@ -33,6 +33,7 @@ extensions:
         properties:
           id: { column: "id" }
           unknown: { column: "x" }
+        identifying_properties: ["missingKey"]
       - type: "RELATIONSHIP"
         relationship: "missingRelationship"
         table: "people"

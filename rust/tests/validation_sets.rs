@@ -281,6 +281,20 @@ fn mappable() {
         ),
         []
     );
+    // Identifying properties must belong to the mapped node.
+    assert_eq!(
+        validate(
+            "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},
+             \"extensions\":{\"data_source_tables\":{\"people\":{\"source\":\"local\",\"columns\":[{\"name\":\"id\"}]}},
+             \"data_source_mappings\":{\"load\":[{\"type\":\"NODE\",\"node\":\"person\",\"table\":\"people\",
+                 \"properties\":{},\"identifying_properties\":[\"missing\"]}]}}}",
+            &ValidationSet::mappable()
+        ),
+        [(
+            "invalid_node_mapping_key".to_owned(),
+            "/extensions/data_source_mappings/load/0/identifying_properties/0".to_owned()
+        )]
+    );
     assert_eq!(
         validate(
             "{\"nodes\":{\"person\":{\"labels\":{\"identifier\":\"Person\"},\"properties\":{\"id\":{\"type\":\"STRING\"}}}},
@@ -290,7 +304,7 @@ fn mappable() {
                   \"identifying_properties\":[\"id\",\"id\"],\"identifying_columns\":[\"c\",\"c\"]},
                  {\"type\":\"RELATIONSHIP\",\"relationship\":\"knows\",\"table\":\"people\",
                   \"identifying_properties\":[\"p\",\"p\"],\"identifying_columns\":[\"c\",\"c\"]}]}}}",
-            &ValidationSet::core()
+            &ValidationSet::mappable()
         )
         .into_iter()
         .filter(|(code, _)| code.starts_with("duplicate_") && code.ends_with("_mapping_key"))
@@ -714,7 +728,20 @@ fn mapping_identifying_consistency() {
 
 #[test]
 fn mapping_node_identifier() {
-    let core = ValidationSet::core();
+    let mappable = ValidationSet::mappable();
+    // The mappings here are deliberately partial and mix identification styles, so only the
+    // node identifier issues this test covers are asserted.
+    let node_identifier_issues = |model: &GraphModel| {
+        run_validators(model, &mappable)
+            .into_iter()
+            .filter(|issue| {
+                matches!(
+                    issue.code.as_str(),
+                    "invalid_mapping_node_identifier" | "unknown_mapping_node_identifier_property"
+                )
+            })
+            .collect::<Vec<_>>()
+    };
     let relationship = |from: &str| {
         mapping_model(&format!(
             r#"{{ "type": "RELATIONSHIP", "relationship": "r", "table": "t",
@@ -723,10 +750,9 @@ fn mapping_node_identifier() {
         ))
     };
     assert_eq!(
-        run_validators(
-            &relationship(r#"{ "node_column": "id", "relationship_column": "from_id" }"#),
-            &core
-        ),
+        node_identifier_issues(&relationship(
+            r#"{ "node_column": "id", "relationship_column": "from_id" }"#
+        )),
         []
     );
 
@@ -734,7 +760,7 @@ fn mapping_node_identifier() {
         r#"{ "node_property": "id", "node_column": "id", "relationship_column": "from_id" }"#,
         r#"{ "relationship_column": "from_id" }"#,
     ] {
-        let issues = run_validators(&relationship(identifier), &core);
+        let issues = node_identifier_issues(&relationship(identifier));
         assert_eq!(
             codes_and_paths(&issues),
             [(
@@ -748,10 +774,9 @@ fn mapping_node_identifier() {
         );
     }
 
-    let issues = run_validators(
-        &relationship(r#"{ "node_property": "nope", "relationship_column": "from_id" }"#),
-        &core,
-    );
+    let issues = node_identifier_issues(&relationship(
+        r#"{ "node_property": "nope", "relationship_column": "from_id" }"#,
+    ));
     assert_eq!(
         codes_and_paths(&issues),
         [(

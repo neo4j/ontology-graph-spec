@@ -16,11 +16,17 @@
  */
 package org.neo4j.spec.graph.validate.node;
 
+import java.util.LinkedHashMap;
 import java.util.List;
+import java.util.Map;
 import org.neo4j.spec.graph.model.GraphModel;
 import org.neo4j.spec.graph.model.node.Node;
 import org.neo4j.spec.graph.validate.Issue;
 
+/**
+ * A node mapping must have identifying properties or columns, and its identifying properties may only contain the
+ * node's own properties.
+ */
 public final class NodeMappingKey implements NodeValidation {
     public static final NodeMappingKey INSTANCE = new NodeMappingKey();
 
@@ -39,6 +45,27 @@ public final class NodeMappingKey implements NodeValidation {
                         "Node '" + nodeId + "' has no mapping key defined",
                         Issue.jsonPointerOf(
                                 "extensions", "data_source_mappings", mappingId, index, "identifying_properties")));
+            }
+            var key = nodeMapping.getIdentifyingProperties();
+            for (int keyIndex = 0; keyIndex < key.size(); keyIndex++) {
+                var propertyId = key.get(keyIndex);
+                if (node.getProperties().containsKey(propertyId)) {
+                    continue;
+                }
+                Map<String, String> details = new LinkedHashMap<>();
+                details.put("node", nodeId);
+                details.put("property", propertyId);
+                issues.add(new Issue(
+                        "invalid_node_mapping_key",
+                        "Mapping key '" + propertyId + "' is not a property of node '" + nodeId + "'",
+                        Issue.jsonPointerOf(
+                                "extensions",
+                                "data_source_mappings",
+                                mappingId,
+                                index,
+                                "identifying_properties",
+                                keyIndex),
+                        details));
             }
         }
     }

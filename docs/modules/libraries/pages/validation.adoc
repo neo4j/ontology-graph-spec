@@ -10,18 +10,21 @@ no problems.
 |===
 | Set | Use
 
-| Core | Checking a model is valid, that it follows the xref:format:rules.adoc[rules] of the format, including a released
-graph spec `schema` url.
+| Core | Checking a model is valid apart from its data source mappings, following the xref:format:rules.adoc[rules] for
+nodes, relationships, properties, constraints, indexes and tools, and including a released graph spec `schema` url.
 | Labelled | Checking a model is complete enough to work with, with an identifier label on every
 node, and a type and `from` and `to` nodes set on every relationship.
 | Consistent Schema | Checking a model's properties, indexes and constraints can be created in Neo4j, so names are set
 and unique, constraints aren't duplicated and definitions don't conflict.
 | Mappable | Checking a model's data source mappings can be used to import data, so every node mapping has identifying
-properties or columns, all mappings identify by properties or all by columns, every mapping of a node or relationship
-has the same identifying properties or columns, every mapping refers to a node, relationship and table that exist and
-to properties of the mapped node or relationship, every relationship mapping identifies both end nodes by one of their
-keys with column types the node's properties accept, mappings and
-table columns are complete, and the columns a mapping identifies by are columns of its tables.
+properties or columns, identifying properties, columns and supported types don't repeat, every node mapping key is a
+property of the mapped node, every relationship mapping key is a property of the mapped relationship, every node
+identifier sets exactly one of `node_property` and `node_column`
+and names a property of the end node, all mappings identify by properties or all by columns, every mapping of a node or
+relationship has the same identifying properties or columns, every mapping refers to a node, relationship and table that
+exist and to properties of the mapped node or relationship, every relationship mapping identifies both end nodes by one
+of their keys with column types the node's properties accept, mappings and table columns are complete, and the columns a
+mapping identifies by are columns of its tables.
 | Well Constrained | Reviewing a model's design against recommended practice, such as every node having properties and a
 constraint.
 | All | Running every built-in check.

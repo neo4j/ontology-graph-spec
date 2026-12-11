@@ -139,4 +139,32 @@ class NodeMappingKeyTest {
 
         assertTrue(issues.isEmpty(), "Expected no issues when node mapping has identifying columns")
     }
+
+    @Test
+    fun `fail when a mapping key is not a property of the node`() {
+        val node = Node(
+            labels = Labels(identifier = "Person"),
+            properties = mutableMapOf("name" to Property())
+        )
+        model.nodes["person"] = node
+        model.extensions.dataSourceMappings["mapping0"] = mutableListOf(
+            NodeMapping(
+                node = "person",
+                table = "people.csv",
+                properties = mutableMapOf(),
+                identifyingProperties = mutableListOf("name", "missing")
+            )
+        )
+        val issues = mutableListOf<Issue>()
+
+        validator.validateNode(model, "person", node, issues)
+
+        assertEquals(1, issues.size)
+        assertEquals("invalid_node_mapping_key", issues.first().code)
+        assertEquals(
+            "/extensions/data_source_mappings/mapping0/0/identifying_properties/1",
+            issues.first().path
+        )
+        assertEquals(mapOf("node" to "person", "property" to "missing"), issues.first().details)
+    }
 }

@@ -62,7 +62,7 @@ impl NodeValidation for NodeMappingKey {
         &self,
         model: &GraphModel,
         node_id: &str,
-        _node: &Node,
+        node: &Node,
         issues: &mut Vec<Issue>,
     ) {
         for located in find_node_mappings(model, node_id) {
@@ -78,6 +78,29 @@ impl NodeValidation for NodeMappingKey {
                         located.list_id,
                         located.index,
                         "identifying_properties"
+                    ],
+                ));
+            }
+            for (key_index, property_id) in
+                located.mapping.identifying_properties.iter().enumerate()
+            {
+                if node.properties.contains_key(property_id) {
+                    continue;
+                }
+                issues.push(Issue::with_details(
+                    "invalid_node_mapping_key",
+                    format!("Mapping key '{property_id}' is not a property of node '{node_id}'"),
+                    ptr![
+                        "extensions",
+                        "data_source_mappings",
+                        located.list_id,
+                        located.index,
+                        "identifying_properties",
+                        key_index
+                    ],
+                    [
+                        ("node", node_id.to_owned()),
+                        ("property", property_id.clone()),
                     ],
                 ));
             }
