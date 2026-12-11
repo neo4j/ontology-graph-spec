@@ -11,7 +11,7 @@ Requires:
 
 [source,shell,subs="attributes+"]
 ----
-go get github.com/neo4j/ontology-graph-spec/go/v2@v{library-version}
+go get github.com/neo4j/ontology-graph-spec/go/v3@v{library-version}
 ----
 
 == Read and write models
@@ -20,7 +20,7 @@ Models are Go structs with JSON tags, so read and write them with `encoding/json
 
 [source,go]
 ----
-import "github.com/neo4j/ontology-graph-spec/go/v2/model"
+import "github.com/neo4j/ontology-graph-spec/go/v3/model"
 
 var graph model.GraphModel
 err := json.Unmarshal(content, &graph)
@@ -32,7 +32,7 @@ NOTE: The Go library currently only supports JSON.
 
 [source,go]
 ----
-import "github.com/neo4j/ontology-graph-spec/go/v2/validation"
+import "github.com/neo4j/ontology-graph-spec/go/v3/validation"
 
 issues, err := validation.Validate(graph, validation.SetCore)
 ----
@@ -46,7 +46,7 @@ See xref:validation.adoc[] for the validator sets and issues.
 
 [source,go]
 ----
-import "github.com/neo4j/ontology-graph-spec/go/v2/mapping"
+import "github.com/neo4j/ontology-graph-spec/go/v3/mapping"
 
 columns, err := mapping.ConvertIdentification(graph, mapping.IdentificationColumns)
 ----

@@ -5,8 +5,8 @@ import (
 	"encoding/json"
 	"fmt"
 
-	"github.com/neo4j/ontology-graph-spec/go/v2/internal/bridge"
-	"github.com/neo4j/ontology-graph-spec/go/v2/model"
+	"github.com/neo4j/ontology-graph-spec/go/v3/internal/bridge"
+	"github.com/neo4j/ontology-graph-spec/go/v3/model"
 )
 
 // Identification is how node and relationship mappings identify rows.

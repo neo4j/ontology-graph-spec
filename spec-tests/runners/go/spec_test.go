@@ -12,10 +12,10 @@ import (
 	"strings"
 	"testing"
 
-	"github.com/neo4j/ontology-graph-spec/go/v2/mapping"
-	"github.com/neo4j/ontology-graph-spec/go/v2/migration"
-	"github.com/neo4j/ontology-graph-spec/go/v2/model"
-	"github.com/neo4j/ontology-graph-spec/go/v2/validation"
+	"github.com/neo4j/ontology-graph-spec/go/v3/mapping"
+	"github.com/neo4j/ontology-graph-spec/go/v3/migration"
+	"github.com/neo4j/ontology-graph-spec/go/v3/model"
+	"github.com/neo4j/ontology-graph-spec/go/v3/validation"
 	"github.com/stretchr/testify/require"
 )
 

@@ -6,8 +6,8 @@ import (
 	"fmt"
 	"testing"
 
-	"github.com/neo4j/ontology-graph-spec/go/v2/model"
-	"github.com/neo4j/ontology-graph-spec/go/v2/validation"
+	"github.com/neo4j/ontology-graph-spec/go/v3/model"
+	"github.com/neo4j/ontology-graph-spec/go/v3/validation"
 	"github.com/stretchr/testify/require"
 )
 

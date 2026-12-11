@@ -5,7 +5,7 @@ go 1.25.6
 // The library is always the local checkout (the replace below, and go.work): a major version is
 // only published once the release workflow tags it.
 require (
-	github.com/neo4j/ontology-graph-spec/go/v2 v2.0.0
+	github.com/neo4j/ontology-graph-spec/go/v3 v3.0.0
 	github.com/stretchr/testify v1.10.0
 )
 
@@ -16,4 +16,4 @@ require (
 	gopkg.in/yaml.v3 v3.0.1 // indirect
 )
 
-replace github.com/neo4j/ontology-graph-spec/go/v2 => ../../../go
+replace github.com/neo4j/ontology-graph-spec/go/v3 => ../../../go
