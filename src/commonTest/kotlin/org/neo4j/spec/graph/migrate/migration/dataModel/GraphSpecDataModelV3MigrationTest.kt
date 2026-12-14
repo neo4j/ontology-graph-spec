@@ -86,7 +86,7 @@ class GraphSpecDataModelV3MigrationTest {
     }
 
     @Test
-    fun `migrate deduplicates properties when multiple nodes share the same primary label`() {
+    fun `migrate creates independent labels when multiple nodes share the same identifier label`() {
         val input = schemaMapOf(
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
@@ -95,22 +95,28 @@ class GraphSpecDataModelV3MigrationTest {
                 ),
                 "n2" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING"))
+                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "email", "type" to "STRING"))
                 )
             )
         )
 
         val result = migration.migrate(input)
-        val nodeLabels = result
-            .map("graphSchemaRepresentation")
-            .map("graphSchema")
-            .listOfMaps("nodeLabels")
+        val graphSchema = result.map("graphSchemaRepresentation").map("graphSchema")
+        val nodeLabels = graphSchema.listOfMaps("nodeLabels")
+        val nodeObjectTypes = graphSchema.listOfMaps("nodeObjectTypes").associateBy { it.string("\$id") }
 
-        // The logic creates a new ID nl:0, nl:1 for every label found in the loop.
-        // However, the test verifies if the properties list for a specific label ID remains unique.
-        val personLabel = nodeLabels.first { it.string("token") == "Person" }
-        val props = personLabel.listOfMaps("properties")
-        assertEquals(1, props.size, "Property p1 should not be duplicated in the label definition")
+        assertEquals(2, nodeLabels.size)
+        assertEquals(listOf("Person", "Person"), nodeLabels.map { it.string("token") })
+        assertEquals(
+            listOf("name", "email"),
+            nodeLabels.map { it.listOfMaps("properties").single().string("token") }
+        )
+        assertEquals(
+            listOf("nodeLabel:n1/p1", "nodeLabel:n2/p1"),
+            nodeLabels.map { it.listOfMaps("properties").single().string("\$id") }
+        )
+        assertEquals("#nl:0", nodeObjectTypes.getValue("n1").listOfMaps("labels").single().string("\$ref"))
+        assertEquals("#nl:1", nodeObjectTypes.getValue("n2").listOfMaps("labels").single().string("\$ref"))
     }
 
     @Test
@@ -909,29 +915,64 @@ class GraphSpecDataModelV3MigrationTest {
     }
 
     @Test
-    fun `labels that are only implied or optional have no properties`() {
+    fun `implied and optional labels without dedicated nodes each get one reusable pair`() {
         val input = schemaMapOf(
             "nodes" to schemaMapOf(
-                "n" to schemaMapOf(
+                "n:label:0" to schemaMapOf(
                     "labels" to schemaMapOf(
                         "identifier" to "Person",
                         "implied" to listOf("Entity"),
                         "optional" to listOf("Employee")
                     ),
                     "properties" to schemaMapOf("p1" to schemaMapOf("type" to "STRING"))
+                ),
+                "company" to schemaMapOf(
+                    "labels" to schemaMapOf(
+                        "identifier" to "Company",
+                        "implied" to listOf("Employee"),
+                        "optional" to listOf("Entity")
+                    )
                 )
             )
         )
 
-        val nodeLabels = migration.migrate(input)
-            .map("graphSchemaRepresentation").map("graphSchema").listOfMaps("nodeLabels")
-        val propertyCounts = nodeLabels.associate { it.string("token") to it.listOfMaps("properties").size }
+        val result = migration.migrate(input)
+        val graphSchema = result.map("graphSchemaRepresentation").map("graphSchema")
+        val nodeLabels = graphSchema.listOfMaps("nodeLabels")
+        val nodeTypes = graphSchema.listOfMaps("nodeObjectTypes")
+        assertEquals(4, nodeLabels.size)
+        assertEquals(4, nodeTypes.size)
+        assertEquals(4, nodeTypes.map { it.id() }.toSet().size)
+        assertEquals(
+            nodeLabels.map { it.id() }.toSet(),
+            nodeTypes.map { it.listOfMaps("labels").single().ref() }.toSet()
+        )
 
-        assertEquals(mapOf("Person" to 1, "Entity" to 0, "Employee" to 0), propertyCounts)
+        val labelsByToken = nodeLabels.associateBy { it.string("token") }
+        val person = nodeTypes.single { it.id() == "n:label:0" }
+        val company = nodeTypes.single { it.id() == "company" }
+        assertEquals(labelsByToken.getValue("Person").id(), person.listOfMaps("labels").single().ref())
+        assertEquals(labelsByToken.getValue("Company").id(), company.listOfMaps("labels").single().ref())
+        for ((token, list) in listOf("Entity" to "impliedLabels", "Employee" to "optionalLabels")) {
+            val label = labelsByToken.getValue(token)
+            assertTrue(label.listOfMaps("properties").isEmpty())
+            val otherList = if (list == "impliedLabels") "optionalLabels" else "impliedLabels"
+            assertEquals(label.id(), person.listOfMaps(list).single().ref())
+            assertEquals(label.id(), company.listOfMaps(otherList).single().ref())
+        }
+
+        val roundTripped = DataModelV3GraphSpecMigration().migrate(result).mapOfMapsOrNull("nodes").orEmpty()
+        assertEquals(
+            setOf("Person", "Company", "Entity", "Employee"),
+            roundTripped.values.map { it.map("labels").string("identifier") }.toSet()
+        )
+        val personLabels = roundTripped.getValue("n:label:0").map("labels")
+        assertEquals(listOf("Entity"), personLabels.list("implied").map { it.toString() })
+        assertEquals(listOf("Employee"), personLabels.list("optional").map { it.toString() })
     }
 
     @Test
-    fun `implied and optional labels are refs separate from the identifier label`() {
+    fun `implied and optional labels reuse the pairs for dedicated nodes`() {
         val input = schemaMapOf(
             "nodes" to schemaMapOf(
                 "actor" to schemaMapOf(
@@ -942,27 +983,30 @@ class GraphSpecDataModelV3MigrationTest {
                     )
                 ),
                 "person" to schemaMapOf("labels" to schemaMapOf("identifier" to "Person")),
-                "plain" to schemaMapOf("labels" to schemaMapOf("identifier" to "Plain"))
+                "director" to schemaMapOf("labels" to schemaMapOf("identifier" to "Director"))
             )
         )
 
         val graphSchema = migration.migrate(input).map("graphSchemaRepresentation").map("graphSchema")
-        val tokensById = graphSchema.listOfMaps("nodeLabels").associate { it.string("\$id") to it.string("token") }
-        val nodeObjectTypes = graphSchema.listOfMaps("nodeObjectTypes").associateBy { it.string("\$id") }
+        val nodeLabels = graphSchema.listOfMaps("nodeLabels")
+        val nodeTypes = graphSchema.listOfMaps("nodeObjectTypes")
+        assertEquals(3, nodeLabels.size)
+        assertEquals(3, nodeTypes.size)
+        val tokensById = nodeLabels.associate { it.id() to it.string("token") }
+        val nodeObjectTypes = nodeTypes.associateBy { it.id() }
         fun SchemaMap.tokens(key: String) =
-            listOfMaps(key).map { tokensById.getValue(it.string("\$ref").removePrefix("#")) }
+            listOfMaps(key).map { tokensById.getValue(it.ref()) }
 
         val actor = nodeObjectTypes.getValue("actor")
         assertEquals(listOf("Actor"), actor.tokens("labels"))
         assertEquals(listOf("Person"), actor.tokens("impliedLabels"))
         assertEquals(listOf("Director"), actor.tokens("optionalLabels"))
-        assertEquals(
-            nodeObjectTypes.getValue("person").listOfMaps("labels"),
-            actor.listOfMaps("impliedLabels"),
-            "an implied label references the same label entry as the node identified by it"
-        )
-        assertFalse(nodeObjectTypes.getValue("plain").containsKey("impliedLabels"))
-        assertFalse(nodeObjectTypes.getValue("plain").containsKey("optionalLabels"))
+        for ((nodeId, list) in listOf("person" to "impliedLabels", "director" to "optionalLabels")) {
+            val dedicatedNode = nodeObjectTypes.getValue(nodeId)
+            assertEquals(dedicatedNode.listOfMaps("labels"), actor.listOfMaps(list))
+            assertFalse(dedicatedNode.containsKey("impliedLabels"))
+            assertFalse(dedicatedNode.containsKey("optionalLabels"))
+        }
     }
 
     @Test
