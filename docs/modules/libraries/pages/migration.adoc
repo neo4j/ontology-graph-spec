@@ -128,13 +128,15 @@ a list of `string`. In a table column's `suggested` and `supported` types, `ANY`
 
 == Labels in the data model
 
-The data model holds properties on node labels. When a model is converted to the data model, the properties of a node
-go on its `identifier` label. A label that a node uses only as an `implied` or `optional` label gets no properties of
-its own. It carries the properties of the node whose `identifier` it is, if there is one, wherever it is used.
+Each graph spec node produces its own node label and node object type in the data model, even if multiple nodes have
+the same `identifier` token. The object type keeps the node's ID and references its own label in `labels`. The label
+holds the node's properties.
 
-A node object type in the data model lists only its `identifier` label in `labels`. Its `implied` and `optional` labels
-go in the separate `impliedLabels` and `optionalLabels` lists, as references to the same label entries that other nodes
-use as `identifier`. A label that no node identifies still gets a label entry, which the references point at.
+For each token in `implied` or `optional`, the conversion uses the matching label's ID in `impliedLabels` or
+`optionalLabels`. If multiple nodes identify the token, the first matching node's label is used. If no node identifies
+the token, the conversion creates one propertyless label and a corresponding node object type, then reuses that label
+for all references to the token.
 
-When a data model is converted to this format, only the first label in `labels` is read, as the `identifier`. Any further
-entries in `labels`, and the properties on them, are ignored.
+When a data model is converted to this format, each node object type becomes a node, including those created for implied
+or optional labels. Only the first label in `labels` is read, as the `identifier`. Any further entries in `labels`, and
+the properties on them, are ignored.
