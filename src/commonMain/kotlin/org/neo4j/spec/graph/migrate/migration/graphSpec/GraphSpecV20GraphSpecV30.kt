@@ -63,7 +63,7 @@ class GraphSpecV20GraphSpecV30 :
         val iterator = supported.content.listIterator()
         while (iterator.hasNext()) {
             val literal = iterator.next() as? SchemaLiteral ?: continue
-            val type = map(literal.string)
+            val type = graphSpecV3Type(literal.string)
             if (!seen.add(type)) {
                 iterator.remove()
             } else if (type != literal.string) {
@@ -74,16 +74,16 @@ class GraphSpecV20GraphSpecV30 :
 
     private fun migrateType(map: SchemaMap, key: String) {
         val literal = map.literalOrNull(key) ?: return
-        val type = map(literal.string)
+        val type = graphSpecV3Type(literal.string)
         if (type != literal.string) map[key] = type
     }
+}
 
-    private fun map(type: String): String = when (type) {
-        "FLOAT32" -> "FLOAT"
-        "LIST<FLOAT32>" -> "LIST<FLOAT>"
-        "INTEGER8", "INTEGER16", "INTEGER32" -> "INTEGER"
-        "LIST<INTEGER8>", "LIST<INTEGER16>", "LIST<INTEGER32>" -> "LIST<INTEGER>"
-        "LIST<ANY>" -> "ANY"
-        else -> type
-    }
+internal fun graphSpecV3Type(type: String): String = when (type) {
+    "FLOAT32" -> "FLOAT"
+    "LIST<FLOAT32>" -> "LIST<FLOAT>"
+    "INTEGER8", "INTEGER16", "INTEGER32" -> "INTEGER"
+    "LIST<INTEGER8>", "LIST<INTEGER16>", "LIST<INTEGER32>" -> "LIST<INTEGER>"
+    "LIST<ANY>" -> "ANY"
+    else -> type
 }

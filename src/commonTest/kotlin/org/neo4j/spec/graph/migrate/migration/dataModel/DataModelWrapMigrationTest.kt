@@ -17,10 +17,11 @@
 package org.neo4j.spec.graph.migrate.migration.dataModel
 
 import org.neo4j.spec.graph.GraphSpec
+import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
 import org.neo4j.spec.graph.migrate.MigrationPath
-import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV20GraphSpecV12
-import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV30GraphSpecV20
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV12GraphSpecV20
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV20GraphSpecV30
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
 import kotlin.test.Test
@@ -31,18 +32,74 @@ class DataModelWrapMigrationTest {
     private val migrations = MigrationPath(GraphSpec.Json.configuration.migrations)
 
     @Test
+    fun `graph spec 3 and flat data model 3 migrate directly in both directions`() {
+        val graphSpec = "${Type.GRAPH_SPEC}:${Version.V3_0}"
+        val dataModel = "${Type.DATA_MODEL}:${Version.DATA_MODEL_V3_0}"
+
+        assertEquals(
+            listOf(GraphSpecDataModelV3Migration::class),
+            migrations.findPath(graphSpec, dataModel)?.map { it::class }
+        )
+        assertEquals(
+            listOf(DataModelV3GraphSpecMigration::class),
+            migrations.findPath(dataModel, graphSpec)?.map { it::class }
+        )
+        assertEquals(
+            listOf(
+                GraphSpecV12GraphSpecV20::class,
+                GraphSpecV20GraphSpecV30::class,
+                GraphSpecDataModelV3Migration::class
+            ),
+            migrations.findPath("${Type.GRAPH_SPEC}:${Version.V1_2}", dataModel)?.map { it::class }
+        )
+    }
+
+    @Test
+    fun `legacy graph spec upgrades before export and can be requested on import`() {
+        val source = GraphSpec.Json.configuration.format.decodeFromString(
+            """{"schema":"${Version.schemaUrl(Version.V1_2)}","version":"1","id":"legacy",
+                "nodes":{"a":{"labels":{"identifier":"A"},"properties":{"p1":{"name":"size","type":"INTEGER32"}}}},
+                "extensions":{"data_source_mappings":{"load":[
+                    {"type":"NODE","node":"a","table":"source","properties":{"p1":{"column":"id"}},"key":["p1"]}
+                ]}}}"""
+        ) as SchemaMap
+
+        val dataModel = migrations.migrate(source, Type.GRAPH_SPEC, Version.DATA_MODEL_V3_0, Type.DATA_MODEL)
+        val dataProperty = dataModel.map("graphSchemaRepresentation").map("graphSchema").listOfMaps("nodeLabels")
+            .single().listOfMaps("properties").single()
+        assertEquals("size", dataProperty.string("token"))
+        assertEquals("integer", dataProperty.map("type").string("type"))
+
+        val legacy = migrations.migrate(dataModel, Type.DATA_MODEL, Version.V1_2, Type.GRAPH_SPEC)
+        assertEquals(Version.schemaUrl(Version.V1_2), legacy.string("schema"))
+        assertEquals("size", legacy.map("nodes").map("a").map("properties").map("size").string("name"))
+        val mapping = legacy.map("extensions").map("data_source_mappings").listOfMaps("mapping0").single()
+        assertEquals("id", mapping.map("properties").map("size").string("column"))
+        assertEquals(listOf("size"), mapping.list("key").map { it.toString() })
+    }
+
+    @Test
     fun `graph spec migrates directly to the wrapped data model`() {
         val path = migrations.findPath(
-            "${Type.GRAPH_SPEC}:${Version.LATEST}",
+            "${Type.GRAPH_SPEC}:${Version.V3_0}",
             "${Type.DATA_MODEL_WRAPPED}:${Version.DATA_MODEL_V3_0}"
         )
 
         assertEquals(
-            listOf(
-                GraphSpecV30GraphSpecV20::class,
-                GraphSpecV20GraphSpecV12::class,
-                GraphSpecDataModelWrappedMigration::class
-            ),
+            listOf(GraphSpecDataModelWrappedMigration::class),
+            path?.map { it::class }
+        )
+    }
+
+    @Test
+    fun `wrapped data model 3 unwraps before converting to graph spec 3`() {
+        val path = migrations.findPath(
+            "${Type.DATA_MODEL_WRAPPED}:${Version.DATA_MODEL_V3_0}",
+            "${Type.GRAPH_SPEC}:${Version.V3_0}"
+        )
+
+        assertEquals(
+            listOf(DataModelUnwrapMigration::class, DataModelV3GraphSpecMigration::class),
             path?.map { it::class }
         )
     }
