@@ -125,18 +125,6 @@ class VectorIndexConfigurationMigrationTest {
     }
 
     @Test
-    fun `each dm3 vector config key maps to one gs option name`() {
-        val expected = mapOf(
-            "dimensions" to "vector.dimensions",
-            "similarityFunction" to "vector.similarity_function",
-            "quantizationEnabled" to "vector.quantization.enabled",
-            "hnswM" to "vector.hnsw.m",
-            "hnswEfConstruction" to "vector.hnsw.ef_construction"
-        )
-        assertEquals(expected, graphSpecOptionByVectorIndexConfigKey, "key mapping changed")
-    }
-
-    @Test
     fun `node vector index config survives dm3 to gs to dm3`() {
         val roundTripped = dm3Model().let(dm3ToGs::migrate).let(gsToDm3::migrate)
         val config = assertSingleVectorConfig(roundTripped)
@@ -179,14 +167,6 @@ class VectorIndexConfigurationMigrationTest {
             assertEquals(16, hnswM, "hnswM missing from gs options")
             assertEquals(200, hnswEfConstruction, "hnswEfConstruction missing from gs options")
         }
-    }
-
-    @Test
-    fun `gs to dm3 moves vector options into vectorIndexConfigurations`() {
-        val gsInput = dm3ToGs.migrate(dm3Model())
-        val dm3Output = gsToDm3.migrate(gsInput)
-        val config = assertSingleVectorConfig(dm3Output)
-        assertConfigValues(config)
     }
 
     private fun assertSingleVectorConfig(dm3Output: SchemaMap) = assertNotNull(

@@ -202,28 +202,30 @@ class DataModelV3GraphSpecMigration :
             "type" to resolvedType.name,
             "labels" to listOf(label),
             "properties" to properties?.map { it.ref() },
-            "options" toNotEmpty index.mapOrNull("options")?.also { it["type"] = resolvedType.name },
+            "options" toNotEmpty indexOptions(index, resolvedType, vectorConfigs[id]),
             "name" to (
                 index.stringOrNull("name")?.takeUnless { it.isBlank() }
                     ?: NameFormat.indexName(properties.tokensFrom(propertyTokens), label, resolvedType)
                 )
-        ).also { addVectorConfig(it, vectorConfigs[id]) }
+        )
+    }
+
+    private fun indexOptions(index: SchemaMap, type: IndexType, config: SchemaMap?): SchemaMap? {
+        val options = index.mapOrNull("options")?.also { it["type"] = type.name }
+        if (type != VECTOR || config == null) {
+            return options
+        }
+        val merged = options ?: schemaMapOf("type" to type.name)
+        for ((dataModelKey, graphSpecKey) in graphSpecOptionByVectorIndexConfigKey) {
+            config.literalOrNull(dataModelKey)?.let { merged[graphSpecKey] = it }
+        }
+        return merged
     }
 
     private fun indexType(index: SchemaMap): IndexType {
         val type = index.string("indexType")
         return dataModelIndexTypeFrom(type)
             ?: error("Unknown index type: '$type' at ${index.path}.${index.string("name")}")
-    }
-
-    private fun addVectorConfig(index: SchemaMap, config: SchemaMap?) {
-        if (config == null || index.stringOrNull("type") != VECTOR.name) {
-            return
-        }
-        val options = index.mapOrNull("options") ?: schemaMapOf("type" to VECTOR.name).also { index["options"] = it }
-        for ((dataModelKey, graphSpecKey) in graphSpecOptionByVectorIndexConfigKey) {
-            config.literalOrNull(dataModelKey)?.let { options[graphSpecKey] = it }
-        }
     }
 
     internal fun convertConstraints(
