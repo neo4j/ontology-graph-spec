@@ -78,9 +78,9 @@ To release a new spec version, bump all of these in the same PR:
 - a migration from the previous spec version, registered in `defaultConfig` in `GraphSpec.kt`.
   If the format did not change, register `GraphSpecNoOpMigration(from, to)`, which only bumps the version.
   Register the reverse migration (the new version back to the previous one) as well, in every library.
-  Migrations from `Version.LATEST` to the Aura Data Importer formats must keep working. The Aura Data Importer
-  conversions are pinned at graph spec 1.2.0, so newer versions reach them through the graph spec migrations and do not
-  need changes to the data model adapter.
+  Migrations from `Version.LATEST` to the Aura Data Importer formats must keep working. The conversions to Data
+  Importer's data model v3 format should map to & from the latest version. Conversions to/from older ontology
+  spec versions can be done via the graph spec migrations.
 
 This keeps every library release in step with the latest spec.
 
