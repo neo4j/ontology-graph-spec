@@ -119,6 +119,16 @@ Data model `3.0.0` carries these fields, and they are preserved in both directio
 * `pattern` and `one_of` on properties.
 * `mappingFilter` on node and relationship mappings, which becomes the `file_filter` entry of the mapping's `custom`
 data, kept as is.
+* `vectorIndexConfigurations` under `graphSchemaExtensionsRepresentation`. Each entry belongs to one vector index.
+Its `dimensions`, `similarityFunction`, `quantizationEnabled`, `hnswM` and `hnswEfConstruction` map to the index options
+`vector.dimensions`, `vector.similarity_function`, `vector.quantization.enabled`, `vector.hnsw.m` and
+`vector.hnsw.ef_construction`.
+
+== Property types in the data model
+
+A node or relationship property with type `ANY`, or with no `type`, becomes `any` in the data model, and a `UUID`
+property becomes `uuid`. Both convert back unchanged. The data model has no list form of `uuid`, so `LIST<UUID>` becomes
+a list of `string`. In a table column's `suggested` and `supported` types, `ANY` has no data model type and `UUID` becomes `string`.
 
 == Labels in the data model
 
