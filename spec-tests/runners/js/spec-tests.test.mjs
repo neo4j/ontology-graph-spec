@@ -30,7 +30,7 @@ const read = (file) => readFileSync(file, "utf8");
 const documentFiles = (dir) => [
   join(dir, "model.json"),
   join(dir, "model.yaml"),
-  ...readdirSync(dir).filter((name) => /\.(json|yaml)$/.test(name) && !name.startsWith("model.")).sort().map((name) => join(dir, name)),
+  ...readdirSync(dir).filter((name) => /\.(json|yaml)$/.test(name) && !name.startsWith("model.") && !name.startsWith("as-")).sort().map((name) => join(dir, name)),
 ];
 // JavaScript has a single number type, so it writes a whole float as `100` where the other libraries write `100.0`
 const withoutWholeFloatZero = (yaml) => yaml.replace(/(?<=(?:: |^\s*- |\[|\[[\d., -]*, ))(-?\d+)\.0(?=$|,|\]| \})/gm, "$1");

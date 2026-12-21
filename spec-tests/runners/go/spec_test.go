@@ -38,6 +38,9 @@ func TestDocuments(t *testing.T) {
 				require.JSONEq(t, read(t, file), encoded, "model.json encoded as %s", version)
 			}
 			for _, file := range files {
+				if strings.HasPrefix(filepath.Base(file), "as-") {
+					continue
+				}
 				if !strings.Contains(read(t, file), "/"+string(migration.ModelVersionGraphSpecLatest)+"/schema.json") {
 					// Forms written in an older spec version are migrated, as they may use fields the Go model
 					// no longer has, so they can't round-trip as written. They encode to the canonical model.json.

@@ -253,6 +253,9 @@ The format covers the parts of RDFS and SHACL that describe a domain, not all of
 [docs/modules/format/pages/interoperability.adoc](docs/modules/format/pages/interoperability.adoc) for the
 construct-by-construct tables and what each verdict means.
 
+The format's validation rules cap node, relationship, property and tool descriptions at 8,192 Unicode code points
+and the model description at 65,536. This does not change any construct verdict.
+
 Construct counts by verdict:
 
 | Verdict | RDFS | SHACL |

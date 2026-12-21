@@ -122,7 +122,9 @@ class SpecTests {
     private static List<Path> documentFiles(Path dir) throws IOException {
         List<Path> files = new ArrayList<>(List.of(dir.resolve("model.json"), dir.resolve("model.yaml")));
         try (Stream<Path> entries = Files.list(dir)) {
-            entries.filter(f -> f.toString().matches(".*\\.(json|yaml)$") && !f.getFileName().toString().startsWith("model."))
+            entries.filter(f -> f.toString().matches(".*\\.(json|yaml)$")
+                            && !f.getFileName().toString().startsWith("model.")
+                            && !f.getFileName().toString().startsWith("as-"))
                 .sorted()
                 .forEach(files::add);
         }

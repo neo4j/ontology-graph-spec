@@ -4,7 +4,7 @@
 Version 3.0.0 of the specification and version 3.0.0 of the libraries are released together. This page covers what
 changed since specification 2.0.0 (libraries 2.0.0), and what to do about it.
 
-Documents written in 2.0.0 or earlier keep working: every library migrates them to 3.0.0 when it reads them. Code that
+Documents written in 2.0.0 or earlier keep working: every library migrates them to the latest version (3.1.0) when it reads them. Code that
 uses the libraries needs more care, because the enum members for the removed types are gone.
 
 == Summary
@@ -112,15 +112,15 @@ as a property's `type` and in a column's `suggested` and `supported`.
 
 == Upgrading documents
 
-The quickest upgrade is to read the document with a library and write it back. The result is a 3.0.0 document.
+The quickest upgrade is to read the document with a library and write it back. The result is a 3.1.0 document.
 
 [source,kotlin]
 ----
 val model = GraphSpec.Yaml.decodeFromString(oldYaml) // 2.0.0 or earlier, migrated on read
-val newYaml = GraphSpec.Yaml.encodeToString(model)    // 3.0.0
+val newYaml = GraphSpec.Yaml.encodeToString(model)    // 3.1.0
 ----
 
-To upgrade a document by hand, change the `schema` URL to `https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json`
+To upgrade a document by hand, change the `schema` URL to `https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json`
 and replace the removed types as in the table above. The JSON Schema rejects the removed types, so validating against it
 catches anything you missed.
 
