@@ -91,8 +91,8 @@ class ToolValidationsTest {
     @Test
     fun `string length covers tool name and description`() {
         val m = model(
-            root = mapOf("t" to tool(name = "n".repeat(257), description = "d".repeat(1025))),
-            relationship = mapOf("u" to tool(name = "n".repeat(256), description = "d".repeat(1024)))
+            root = mapOf("t" to tool(name = "n".repeat(257), description = "d".repeat(8193))),
+            relationship = mapOf("u" to tool(name = "n".repeat(256), description = "d".repeat(8192)))
         )
         val issues = run(StringLength, m)
         assertEquals(

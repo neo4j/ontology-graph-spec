@@ -114,7 +114,7 @@ fn tool_ids_are_validated() {
 #[test]
 fn tool_name_and_description_lengths_are_counted_in_code_points() {
     let name = "é".repeat(257);
-    let description = "é".repeat(1025);
+    let description = "é".repeat(8193);
     let tool = format!(
         r#"{{"type":"CANONICAL_READ_QUERY","name":"{name}","description":"{description}","query":"q"}}"#
     );
@@ -124,7 +124,7 @@ fn tool_name_and_description_lengths_are_counted_in_code_points() {
     assert_eq!(found[0].1, "/extensions/tools/t/name");
     assert_eq!(found[0].2["length"], "257");
     assert_eq!(found[1].0, "description_too_long");
-    assert_eq!(found[1].2["max"], "1024");
+    assert_eq!(found[1].2["max"], "8192");
 }
 
 #[test]

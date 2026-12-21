@@ -31,3 +31,6 @@ types. The scalar types are vector coordinate types, and are now only valid insi
 are migrated when read. 3.0.0 also adds `LIST<UUID>`. 3.0.0 documents can be written back as 2.0.0, with `LIST<UUID>`
 written as `LIST<STRING>`.
 See xref:ROOT:upgrading-to-3.adoc[] for how to upgrade documents and code from 2.0.0.
+
+3.1.0 raises the maximum length of the `description` of a node, relationship, property and tool from 1,024 to 8,192
+Unicode code points. Writing a model as 3.0.0 or earlier truncates those descriptions to their first 1,024 code points.

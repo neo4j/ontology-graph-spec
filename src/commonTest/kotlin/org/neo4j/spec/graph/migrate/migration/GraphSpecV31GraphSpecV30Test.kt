@@ -18,6 +18,7 @@ package org.neo4j.spec.graph.migrate.migration
 
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.model.Version
+import org.neo4j.spec.graph.validate.length.StringLength
 import org.neo4j.spec.graph.validate.length.StringLength.LEGACY_DESCRIPTION_LENGTH
 import kotlin.test.Test
 import kotlin.test.assertEquals
@@ -103,7 +104,7 @@ class GraphSpecV31GraphSpecV30Test {
         val model = GraphSpec.Json.decodeFromString(downgrade(document(emoji)))
 
         val description = model.nodes.getValue("n").description
-        assertEquals(LEGACY_DESCRIPTION_LENGTH, description.codePointCount(0, description.length))
+        assertEquals(LEGACY_DESCRIPTION_LENGTH, StringLength.codePointLength(description))
         assertEquals("\uD83D\uDE00".repeat(LEGACY_DESCRIPTION_LENGTH), description)
     }
 

@@ -82,10 +82,10 @@ These lists must not repeat an entry:
 
 | The model's `name` | 256
 | The model's `description` | 65,536
-| The `description` of a node, relationship or property | 1,024
+| The `description` of a node, relationship or property | 8,192
 | The key of a property (its name in the database) | 256
 | The `name` of a tool | 256
-| The `description` of a tool | 1,024
+| The `description` of a tool | 8,192
 | The `name` of a constraint or index | 800
 |===
 

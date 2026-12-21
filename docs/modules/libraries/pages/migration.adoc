@@ -104,6 +104,13 @@ and data source mappings use that key too. On export, each property key becomes 
 its `$id`. Property keys shared by more than one label or relationship type get owner-scoped `$id`s, so the
 references stay unambiguous. The original data model property `$id`s are not retained.
 
+== Description lengths
+
+Writing a model as 3.0.0 or earlier truncates the `description` of each node, relationship, property and tool to its
+first 1,024 Unicode code points. The model's own `description` is not truncated. Data model 3.0.0 has no description
+length limit, so converting the latest graph spec to and from a data model preserves descriptions up to the graph spec
+limit.
+
 == Tools
 
 Graph spec 1.2.0 and earlier and data model 3.0.0 have no `tools`. Export to those formats rejects a model with tools

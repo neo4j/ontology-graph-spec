@@ -651,7 +651,10 @@ fn encodes_to_older_and_latest_versions() {
     assert!(old.contains("/1.0.0/schema.json"), "{old}");
     assert_eq!(
         GraphSpec::Json.encode_to_version(&model, "3.0.0").unwrap(),
-        GraphSpec::Json.encode(&model).unwrap().replace("/3.1.0/", "/3.0.0/")
+        GraphSpec::Json
+            .encode(&model)
+            .unwrap()
+            .replace("/3.1.0/", "/3.0.0/")
     );
     assert!(GraphSpec::Json.encode_to_version(&model, "1.3.0").is_err());
 }
@@ -869,8 +872,17 @@ fn downgrade_truncates_nested_descriptions_to_the_old_limit() {
     );
     assert_eq!(value["description"], long);
     assert_eq!(value["nodes"]["n"]["description"], expected);
-    assert_eq!(value["nodes"]["n"]["properties"]["p"]["description"], "\u{1F600}".repeat(1024));
-    assert_eq!(value["nodes"]["n"]["extensions"]["tools"]["t"]["description"], expected);
+    assert_eq!(
+        value["nodes"]["n"]["properties"]["p"]["description"],
+        "\u{1F600}".repeat(1024)
+    );
+    assert_eq!(
+        value["nodes"]["n"]["extensions"]["tools"]["t"]["description"],
+        expected
+    );
     assert_eq!(value["relationships"]["r"]["description"], expected);
-    assert_eq!(value["extensions"]["tools"]["root"]["description"], expected);
+    assert_eq!(
+        value["extensions"]["tools"]["root"]["description"],
+        expected
+    );
 }

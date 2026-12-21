@@ -3,8 +3,8 @@
         "code": "description_too_long",
         "path": "/extensions/tools/long_text/description",
         "details": {
-            "length": "1025",
-            "max": "1024"
+            "length": "8193",
+            "max": "8192"
         }
     },
     {

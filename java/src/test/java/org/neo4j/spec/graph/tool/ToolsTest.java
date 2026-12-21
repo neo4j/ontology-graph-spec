@@ -181,7 +181,7 @@ class ToolsTest {
     @Test
     void toolNameAndDescriptionLengthsAreChecked() {
         var tool = "{ \"type\": \"CANONICAL_READ_QUERY\", \"name\": \"" + "n".repeat(257) + "\", \"description\": \""
-                + "d".repeat(1025) + "\", \"query\": \"RETURN 1\" }";
+                + "d".repeat(8193) + "\", \"query\": \"RETURN 1\" }";
         var issues = validate(document("{ \"t\": " + tool + " }", "{}", "{}"));
         var codes = issues.stream().map(Issue::getCode).sorted().toList();
         assertEquals(List.of("description_too_long", "name_too_long"), codes);

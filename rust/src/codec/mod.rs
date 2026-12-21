@@ -42,8 +42,8 @@ pub(crate) mod yaml_quotes;
 pub(crate) mod yaml_writer;
 
 use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2, V2_0, V3_0};
-use crate::validate::length::StringLength;
 use crate::model::GraphModel;
+use crate::validate::length::StringLength;
 use std::collections::HashMap;
 
 /// Which format to decode from or encode to.
@@ -867,7 +867,10 @@ fn truncate_descriptions(value: &mut serde_json::Value) {
     };
     truncate_tools(root);
     for collection in ["nodes", "relationships"] {
-        let Some(entities) = root.get_mut(collection).and_then(serde_json::Value::as_object_mut) else {
+        let Some(entities) = root
+            .get_mut(collection)
+            .and_then(serde_json::Value::as_object_mut)
+        else {
             continue;
         };
         for entity in entities.values_mut() {
@@ -876,7 +879,9 @@ fn truncate_descriptions(value: &mut serde_json::Value) {
             };
             truncate_description(entity);
             truncate_tools(entity);
-            let Some(properties) = entity.get_mut("properties").and_then(serde_json::Value::as_object_mut)
+            let Some(properties) = entity
+                .get_mut("properties")
+                .and_then(serde_json::Value::as_object_mut)
             else {
                 continue;
             };
@@ -914,7 +919,10 @@ fn truncate_description(map: &mut serde_json::Map<String, serde_json::Value>) {
         return;
     }
     let truncated: String = text.chars().take(max).collect();
-    map.insert("description".to_owned(), serde_json::Value::String(truncated));
+    map.insert(
+        "description".to_owned(),
+        serde_json::Value::String(truncated),
+    );
 }
 
 /// Rewrites a latest version document value to 1.2.0, the reverse of [`migrate_value`]: the
