@@ -39,3 +39,11 @@ target/
 Cargo.lock
 !rust/Cargo.lock
 !spec-tests/runners/rust/Cargo.lock
+
+### Editor ###
+.metals/
+.vscode/
+
+### Local IDE build output ###
+bin/
+out/
