@@ -33,12 +33,12 @@ import kotlin.collections.component2
 import kotlin.collections.iterator
 
 /**
- * Graph Spec 3.0 -> Data Model 3.0.
+ * Latest Graph Spec -> Data Model 3.0.
  */
 class GraphSpecDataModelV3Migration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V3_0,
+        from = Version.LATEST,
         toType = Type.DATA_MODEL,
         to = Version.DATA_MODEL_V3_0
     ) {
@@ -57,6 +57,7 @@ class GraphSpecDataModelV3Migration :
         val nodeLabels = nodeLabelTokens(schema)
         val nodeData = convertNodes(schema, constraints, indexes, sharedIds, sharedPropertyKeys)
         val relData = convertRelationships(schema, constraints, indexes, sharedIds, sharedPropertyKeys)
+        val vectorConfigurations = vectorIndexConfigsFromIndexOptions(indexes)
         return schemaMapOf(
             "version" to "3.0.0",
             "graphSchemaRepresentation" to schemaMapOf(
@@ -70,7 +71,8 @@ class GraphSpecDataModelV3Migration :
                     "indexes" to indexes
                 )
             ),
-            "graphSchemaExtensionsRepresentation" to convertExtensions(schema, sharedPropertyKeys, nodeLabels),
+            "graphSchemaExtensionsRepresentation" to
+                convertExtensions(schema, sharedPropertyKeys, nodeLabels, vectorConfigurations),
             "graphMappingRepresentation" to convertGraphMapping(schema, sharedPropertyKeys, nodeLabels),
             "configurations" to schemaMapOf("idsToIgnore" to emptyList<String>())
         )
@@ -155,13 +157,30 @@ class GraphSpecDataModelV3Migration :
     internal fun convertExtensions(
         schema: SchemaMap,
         sharedPropertyKeys: Set<String> = emptySet(),
-        nodeLabels: Map<String, String> = emptyMap()
+        nodeLabels: Map<String, String> = emptyMap(),
+        vectorIndexConfigurations: List<SchemaMap>
     ): SchemaMap = schemaMapOf(
         "nodeKeyProperties" to
             convertMappingKeyProperties(schema, "node", sharedPropertyKeys, nodeLabels),
         "relationshipKeyProperties" toNotEmpty
-            convertMappingKeyProperties(schema, "relationship", sharedPropertyKeys, nodeLabels)
+            convertMappingKeyProperties(schema, "relationship", sharedPropertyKeys, nodeLabels),
+        "vectorIndexConfigurations" toNotEmpty vectorIndexConfigurations
     )
+
+    internal fun vectorIndexConfigsFromIndexOptions(indexes: List<SchemaMap>): List<SchemaMap> =
+        indexes.filter { it.stringOrNull("indexType")?.lowercase() == "vector" }.mapNotNull { index ->
+            val options = index.mapOrNull("options") ?: return@mapNotNull null
+            val config = graphSpecOptionByVectorIndexConfigKey.entries.mapNotNull { (dataModelKey, graphSpecKey) ->
+                options.literalOrNull(graphSpecKey)?.let { dataModelKey to it }
+            }
+            if (config.isEmpty()) {
+                return@mapNotNull null
+            }
+            for (graphSpecKey in graphSpecOptionByVectorIndexConfigKey.values) {
+                options.remove(graphSpecKey)
+            }
+            schemaMapOf("index" to refOf(index.id()), *config.toTypedArray())
+        }
 
     internal fun convertMappingKeyProperties(
         schema: SchemaMap,

@@ -382,7 +382,7 @@ class GraphSpecDataModelV3MigrationTest {
             )
         )
 
-        val result = migration.convertExtensions(input)
+        val result = migration.convertExtensions(input, vectorIndexConfigurations = emptyList())
         assertNotNull(result)
 
         val nodeKeyProps = result.listOfMaps("nodeKeyProperties")
@@ -626,7 +626,7 @@ class GraphSpecDataModelV3MigrationTest {
             )
         )
 
-        val result = migration.convertExtensions(input)
+        val result = migration.convertExtensions(input, vectorIndexConfigurations = emptyList())
 
         assertNotNull(result)
         assertTrue(result.containsKey("nodeKeyProperties"), "nodeKeyProperties key must always be present")

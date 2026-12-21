@@ -32,8 +32,8 @@ class DataModelWrapMigrationTest {
     private val migrations = MigrationPath(GraphSpec.Json.configuration.migrations)
 
     @Test
-    fun `graph spec 3 and flat data model 3 migrate directly in both directions`() {
-        val graphSpec = "${Type.GRAPH_SPEC}:${Version.V3_0}"
+    fun `latest graph spec and flat data model 3 migrate directly in both directions`() {
+        val graphSpec = "${Type.GRAPH_SPEC}:${Version.LATEST}"
         val dataModel = "${Type.DATA_MODEL}:${Version.DATA_MODEL_V3_0}"
 
         assertEquals(
@@ -79,9 +79,9 @@ class DataModelWrapMigrationTest {
     }
 
     @Test
-    fun `graph spec migrates directly to the wrapped data model`() {
+    fun `latest graph spec migrates directly to the wrapped data model`() {
         val path = migrations.findPath(
-            "${Type.GRAPH_SPEC}:${Version.V3_0}",
+            "${Type.GRAPH_SPEC}:${Version.LATEST}",
             "${Type.DATA_MODEL_WRAPPED}:${Version.DATA_MODEL_V3_0}"
         )
 
@@ -92,10 +92,10 @@ class DataModelWrapMigrationTest {
     }
 
     @Test
-    fun `wrapped data model 3 unwraps before converting to graph spec 3`() {
+    fun `wrapped data model 3 unwraps before converting to graph spec latest`() {
         val path = migrations.findPath(
             "${Type.DATA_MODEL_WRAPPED}:${Version.DATA_MODEL_V3_0}",
-            "${Type.GRAPH_SPEC}:${Version.V3_0}"
+            "${Type.GRAPH_SPEC}:${Version.LATEST}"
         )
 
         assertEquals(

@@ -836,7 +836,7 @@ class DataModelV3GraphSpecMigrationTest {
 
         val result = migration.migrate(input)
 
-        assertEquals(Version.schemaUrl(Version.V3_0), result.string("schema"))
+        assertEquals(Version.schemaUrl(Version.LATEST), result.string("schema"))
         val column = result.map("extensions").map("data_source_tables").map("users").listOfMaps("columns").single()
         assertEquals("INTEGER", column.string("suggested"))
         assertEquals(listOf("INTEGER", "VECTOR<INTEGER32>"), column.list("supported").map { it.toString() })

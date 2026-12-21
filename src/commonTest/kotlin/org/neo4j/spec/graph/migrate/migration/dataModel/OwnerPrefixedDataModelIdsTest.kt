@@ -28,7 +28,7 @@ class OwnerPrefixedDataModelIdsTest {
     private val dm3ToGs = DataModelV3GraphSpecMigration()
 
     private fun graphSpec(nodes: String, relationships: String = "") = JsonFormat.default.decodeFromString(
-        """{"schema": "${Version.schemaUrl(Version.V3_0)}", "version": "1.0.0", "id": "g",
+        """{"schema": "${Version.schemaUrl(Version.LATEST)}", "version": "1.0.0", "id": "g",
             "nodes": {$nodes}, "relationships": {$relationships}}"""
     ) as SchemaMap
 
@@ -96,7 +96,7 @@ class OwnerPrefixedDataModelIdsTest {
     @Test
     fun `shared property ids are used by every reference`() {
         val gsInput = JsonFormat.default.decodeFromString(
-            """{"schema": "${Version.schemaUrl(Version.V3_0)}",
+            """{"schema": "${Version.schemaUrl(Version.LATEST)}",
                 "version": "1.0.0", "id": "g",
                 "nodes": {
                     "Document": {"labels": {"identifier": "Document"},
@@ -180,7 +180,7 @@ class OwnerPrefixedDataModelIdsTest {
         )
 
         val roundTrip = dm3ToGs.migrate(dm3)
-        assertEquals(Version.schemaUrl(Version.V3_0), roundTrip.string("schema"))
+        assertEquals(Version.schemaUrl(Version.LATEST), roundTrip.string("schema"))
         for ((group, id, key) in listOf(
             Triple("nodes", "Document", "pk"),
             Triple("relationships", "R", "rk")

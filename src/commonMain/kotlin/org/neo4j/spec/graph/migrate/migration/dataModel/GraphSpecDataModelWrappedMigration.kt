@@ -24,14 +24,14 @@ import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
 
 /**
- * Graph Spec 3.0 -> wrapped Data Model 3.0
+ * Latest Graph Spec -> wrapped Data Model 3.0
  *
  * Direct so that the shortest migration path keeps the envelope fields the flat data model would drop.
  */
 class GraphSpecDataModelWrappedMigration :
     Migration(
         fromType = Type.GRAPH_SPEC,
-        from = Version.V3_0,
+        from = Version.LATEST,
         toType = Type.DATA_MODEL_WRAPPED,
         to = Version.DATA_MODEL_V3_0
     ) {
