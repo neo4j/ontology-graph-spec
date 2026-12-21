@@ -60,6 +60,7 @@ class GraphSpecDataModelV3Migration :
         val vectorConfigurations = vectorIndexConfigsFromIndexOptions(indexes)
         return schemaMapOf(
             "version" to "3.0.0",
+            "visualisation" toNotEmpty convertVisualisation(schema),
             "graphSchemaRepresentation" to schemaMapOf(
                 "version" to "1.0.0",
                 "graphSchema" to schemaMapOf(

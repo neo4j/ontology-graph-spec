@@ -740,7 +740,7 @@ class GraphSpecDataModelV3MigrationTest {
     }
 
     @Test
-    fun `migrate emits a flat data model without the wrapper fields`() {
+    fun `migrate emits a flat data model with visualisation and without the wrapper`() {
         val input = schemaMapOf(
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
@@ -756,7 +756,7 @@ class GraphSpecDataModelV3MigrationTest {
         assertFalse(flat.containsKey("dataModel"), "flat output must not be wrapped")
         assertTrue(flat.containsKey("graphSchemaRepresentation"))
         assertTrue(flat.containsKey("graphMappingRepresentation"))
-        assertFalse(flat.containsKey("visualisation"))
+        assertEquals("n1", flat.map("visualisation").listOfMaps("nodes").single().string("id"))
         assertFalse(flat.containsKey("description"))
     }
 
