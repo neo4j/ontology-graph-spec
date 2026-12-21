@@ -209,7 +209,8 @@ xref:libraries:migration.adoc[]). The conversion reverses the changes above, but
 Convert its mappings to property identification first.
 * A model with `tools` is rejected. Remove the tools, or move them to custom data, first.
 
-The Aura Data Importer conversions are pinned at 1.2.0, so these limits apply when converting to a data model too.
+Aura Data Importer conversions use the latest graph spec version. Data model export has its own limits; see
+xref:libraries:migration.adoc[].
 
 == Library changes
 

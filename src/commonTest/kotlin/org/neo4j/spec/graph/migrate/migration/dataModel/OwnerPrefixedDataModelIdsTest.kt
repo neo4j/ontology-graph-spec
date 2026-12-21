@@ -18,6 +18,7 @@ package org.neo4j.spec.graph.migrate.migration.dataModel
 
 import org.neo4j.spec.graph.codec.format.JsonFormat
 import org.neo4j.spec.graph.codec.schema.SchemaMap
+import org.neo4j.spec.graph.model.Version
 import kotlin.test.Test
 import kotlin.test.assertEquals
 
@@ -27,13 +28,13 @@ class OwnerPrefixedDataModelIdsTest {
     private val dm3ToGs = DataModelV3GraphSpecMigration()
 
     private fun graphSpec(nodes: String, relationships: String = "") = JsonFormat.default.decodeFromString(
-        """{"schema": "https://neo4j.com/docs/ontology-graph-spec/1.1.0/schema.json", "version": "1.0.0", "id": "g",
+        """{"schema": "${Version.schemaUrl(Version.LATEST)}", "version": "1.0.0", "id": "g",
             "nodes": {$nodes}, "relationships": {$relationships}}"""
     ) as SchemaMap
 
     private fun nodeWithIndex(id: String) = """
         "$id": {"labels": {"identifier": "$id"},
-            "properties": {"p_$id": {"name": "title", "type": "STRING"}},
+            "properties": {"p_$id": {"type": "STRING"}},
             "extensions": {"indexes": {"title": {"type": "RANGE", "labels": ["$id"], "properties": ["p_$id"],
                 "name": "title_$id"}}}}"""
 
@@ -72,7 +73,7 @@ class OwnerPrefixedDataModelIdsTest {
         val gsInput = graphSpec(
             nodeWithIndex("X"),
             """"X": {"type": "LINKS", "from": {"node": "X"}, "to": {"node": "X"},
-                "properties": {"r": {"name": "title", "type": "STRING"}},
+                "properties": {"r": {"type": "STRING"}},
                 "extensions": {"indexes": {"title": {"type": "RANGE", "properties": ["r"], "name": "title_rel"}}}}"""
         )
 
@@ -95,31 +96,31 @@ class OwnerPrefixedDataModelIdsTest {
     @Test
     fun `shared property ids are used by every reference`() {
         val gsInput = JsonFormat.default.decodeFromString(
-            """{"schema": "https://neo4j.com/docs/ontology-graph-spec/1.2.0/schema.json",
+            """{"schema": "${Version.schemaUrl(Version.LATEST)}",
                 "version": "1.0.0", "id": "g",
                 "nodes": {
                     "Document": {"labels": {"identifier": "Document"},
-                        "properties": {"id": {"type": "STRING", "name": "documentId"}},
+                        "properties": {"id": {"type": "STRING"}},
                         "constraints": {"pk": {"type": "KEY", "properties": ["id"]}},
                         "extensions": {"indexes": {"idx": {"type": "RANGE", "labels": ["Document"], "properties": ["id"]}}}},
                     "Chunk": {"labels": {"identifier": "Chunk"},
-                        "properties": {"id": {"type": "STRING", "name": "chunkId"}}}
+                        "properties": {"id": {"type": "STRING"}}}
                 },
                 "relationships": {
                     "R": {"type": "LINKS", "from": {"node": "Document"}, "to": {"node": "Chunk"},
-                        "properties": {"id": {"type": "STRING", "name": "linkId"}},
+                        "properties": {"id": {"type": "STRING"}},
                         "constraints": {"rk": {"type": "KEY", "properties": ["id"]}},
                         "extensions": {"indexes": {"ridx": {"type": "RANGE", "properties": ["id"]}}}}
                 },
                 "extensions": {"data_source_mappings": {"load": [
                     {"type": "NODE", "node": "Document", "table": "docs",
-                        "properties": {"id": {"column": "doc_id"}}, "key": ["id"]},
+                        "properties": {"id": {"column": "doc_id"}}, "identifying_properties": ["id"]},
                     {"type": "NODE", "node": "Chunk", "table": "chunks",
-                        "properties": {"id": {"column": "chunk_id"}}, "key": ["id"]},
+                        "properties": {"id": {"column": "chunk_id"}}, "identifying_properties": ["id"]},
                     {"type": "RELATIONSHIP", "relationship": "R", "table": "rels",
-                        "properties": {"id": {"column": "rel_id"}}, "key": ["id"],
-                        "from_node": {"properties": {"id": {"column": "from_id"}}},
-                        "to_node": {"properties": {"id": {"column": "to_id"}}}}
+                        "properties": {"id": {"column": "rel_id"}}, "identifying_properties": ["id"],
+                        "from_node_identifier": [{"node_property": "id", "relationship_column": "from_id"}],
+                        "to_node_identifier": [{"node_property": "id", "relationship_column": "to_id"}]}
                 ]}}}"""
         ) as SchemaMap
 
@@ -177,5 +178,27 @@ class OwnerPrefixedDataModelIdsTest {
             setOf("#nodeLabel:Chunk/id"),
             relationshipMapping.map("toMappings").keys
         )
+
+        val roundTrip = dm3ToGs.migrate(dm3)
+        assertEquals(Version.schemaUrl(Version.LATEST), roundTrip.string("schema"))
+        for ((group, id, key) in listOf(
+            Triple("nodes", "Document", "pk"),
+            Triple("relationships", "R", "rk")
+        )) {
+            val owner = roundTrip.map(group).map(id)
+            assertEquals(setOf("id"), owner.map("properties").keys)
+            assertEquals("id", owner.map("constraints").map(key).list("properties").single().toString())
+        }
+        val restoredMappings = roundTrip.map("extensions").map("data_source_mappings").listOfMaps("mapping0")
+        for (mapping in restoredMappings) {
+            assertEquals(setOf("id"), mapping.map("properties").keys)
+            assertEquals("id", mapping.list("identifying_properties").single().toString())
+        }
+        val restoredRelationship = restoredMappings.single { "relationship" in it }
+        for (end in listOf("from", "to")) {
+            val identifier = restoredRelationship.listOfMaps("${end}_node_identifier").single()
+            assertEquals("id", identifier.string("node_property"))
+            assertEquals("${end}_id", identifier.string("relationship_column"))
+        }
     }
 }

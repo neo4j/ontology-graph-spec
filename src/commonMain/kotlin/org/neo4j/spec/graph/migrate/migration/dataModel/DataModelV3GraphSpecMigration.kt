@@ -22,6 +22,7 @@ import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
 import org.neo4j.spec.graph.codec.schema.toNotEmpty
 import org.neo4j.spec.graph.migrate.Migration
+import org.neo4j.spec.graph.migrate.migration.graphSpec.graphSpecV3Type
 import org.neo4j.spec.graph.model.NameFormat
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
@@ -31,15 +32,14 @@ import org.neo4j.spec.graph.model.type.ConstraintType.PROPERTY_TYPE
 import org.neo4j.spec.graph.model.type.IndexType
 import org.neo4j.spec.graph.model.type.IndexType.VECTOR
 /**
- * 3.0 -> Graph Spec 1.2. The data model adapter is pinned at the last graph spec version it maps to directly;
- * newer graph spec versions are reached through the graph spec migrations.
+ * Data Model 3.0 -> latest Graph Spec.
  */
 class DataModelV3GraphSpecMigration :
     Migration(
         fromType = Type.DATA_MODEL,
         from = Version.DATA_MODEL_V3_0,
         toType = Type.GRAPH_SPEC,
-        to = Version.V1_2
+        to = Version.LATEST
     ) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {
@@ -50,7 +50,7 @@ class DataModelV3GraphSpecMigration :
         // are emitted as empty maps to match the full migration path of them always being present
         val graphSchema = schema.mapOrNull("graphSchemaRepresentation")?.mapOrNull("graphSchema")
             ?: return schemaMapOf(
-                "schema" to Version.schemaUrl(Version.V1_2),
+                "schema" to Version.schemaUrl(Version.LATEST),
                 "version" to "1.0.0",
                 "id" to "graph-model",
                 "description" to schema.literalOrNull("description"),
@@ -63,8 +63,9 @@ class DataModelV3GraphSpecMigration :
         val vectorConfigs = vectorIndexConfigsByIndexId(extensions)
         val nodes = migrateNodes(graphSchema, nodeConstraints, nodeIndexes, vectorConfigs)
         convertVisualisations(schema, nodes)
+        val nodePropertyTokens = nodePropertyTokens(graphSchema)
         return schemaMapOf(
-            "schema" to Version.schemaUrl(Version.V1_2),
+            "schema" to Version.schemaUrl(Version.LATEST),
             "version" to "1.0.0",
             "id" to "graph-model",
             "description" to schema.literalOrNull("description"),
@@ -73,7 +74,8 @@ class DataModelV3GraphSpecMigration :
                 migrateRelationships(graphSchema, relationshipConstraints, relationshipIndexes, vectorConfigs),
             "extensions" toNotEmpty extensions(
                 migrateTables(schema),
-                nodeMappings(schema, nodeKeys) + relationshipMappings(schema, relKeys)
+                nodeMappings(schema, nodeKeys, nodePropertyTokens) +
+                    relationshipMappings(schema, relKeys, nodePropertyTokens)
             )
         )
     }
@@ -148,8 +150,7 @@ class DataModelV3GraphSpecMigration :
             val labelRef = nodeObject.listOfMaps("labels").first().ref()
             val label = nodeLabels[labelRef] ?: error("Label $labelRef not found")
             val primaryLabel = label.string("token")
-            val propertyTokens = label.listOfMapsOrNull("properties").orEmpty()
-                .associate { it.id() to it.string("token") }
+            val propertyTokens = label.propertyTokens()
             val impliedTokens = labelTokens(nodeObject, "impliedLabels", nodeLabels)
             val optionalTokens = labelTokens(nodeObject, "optionalLabels", nodeLabels)
             val id = nodeObject.id()
@@ -201,7 +202,7 @@ class DataModelV3GraphSpecMigration :
         id.removePrefix(ownerPrefix) to schemaMapOf(
             "type" to resolvedType.name,
             "labels" to listOf(label),
-            "properties" to properties?.map { it.ref() },
+            "properties" to properties?.tokensFrom(propertyTokens),
             "options" toNotEmpty indexOptions(index, resolvedType, vectorConfigs[id]),
             "name" to (
                 index.stringOrNull("name")?.takeUnless { it.isBlank() }
@@ -243,7 +244,7 @@ class DataModelV3GraphSpecMigration :
         val id = constraint.id()
         id.removePrefix(ownerPrefix) to schemaMapOf(
             "type" to constraintType.name,
-            "properties" toNotEmpty properties?.map { it.ref() },
+            "properties" toNotEmpty properties?.tokensFrom(propertyTokens),
             "name" to (
                 constraint.stringOrNull("name")?.takeUnless { it.isBlank() }
                     ?: generatedName(properties, propertyTokens, label, constraintType)
@@ -285,8 +286,7 @@ class DataModelV3GraphSpecMigration :
             val typeRef = objectType.ref("type")
             val relationshipType = relationshipTypes[typeRef] ?: error("RelationshipType $typeRef not found")
             val token = relationshipType.string("token")
-            val propertyTokens = relationshipType.listOfMapsOrNull("properties").orEmpty()
-                .associate { it.id() to it.string("token") }
+            val propertyTokens = relationshipType.propertyTokens()
             val id = objectType.id()
             relationships[id] = schemaMapOf(
                 "type" to token,
@@ -324,64 +324,101 @@ class DataModelV3GraphSpecMigration :
         "max_count" to target.literalOrNull("maxCount")
     )
 
-    internal fun convertProperties(labels: List<SchemaMap>): Map<String, SchemaMap> = labels
-        .flatMap { label -> label.listOfMaps("properties") }
-        .associate { property ->
-            val typeObj = property.map("type")
-            val map = schemaMapOf(
-                "name" to property.literalOrNull("token"),
-                "type" to neo4jType(typeObj),
-                "dimension" to dimension(typeObj),
-                "description" to property.literalOrNull("description"),
-                "aliases" toNotEmpty property.listOrNull("aliases"),
-                "reference" to property.literalOrNull("reference"),
-                "pattern" to property.literalOrNull("pattern"),
-                "one_of" toNotEmpty property.listOrNull("one_of")
-            )
-            property.id() to map
+    internal fun convertProperties(labels: List<SchemaMap>): Map<String, SchemaMap> = buildMap {
+        for (label in labels) {
+            for (property in label.listOfMaps("properties")) {
+                val token = property.propertyToken()
+                require(token !in this) {
+                    "Multiple properties on ${label.path} use the name '$token'"
+                }
+                val typeObj = property.map("type")
+                put(
+                    token,
+                    schemaMapOf(
+                        "type" to neo4jType(typeObj),
+                        "dimension" to dimension(typeObj),
+                        "description" to property.literalOrNull("description"),
+                        "aliases" toNotEmpty property.listOrNull("aliases"),
+                        "reference" to property.literalOrNull("reference"),
+                        "pattern" to property.literalOrNull("pattern"),
+                        "one_of" toNotEmpty property.listOrNull("one_of")
+                    )
+                )
+            }
         }
+    }
 
-    internal fun relationshipMappings(schema: SchemaMap, relKeys: Map<String, Set<String>>): List<SchemaMap> {
+    private fun SchemaMap.propertyToken(): String = stringOrNull("token")?.takeUnless { it.isBlank() } ?: id()
+
+    private fun SchemaMap.propertyTokens(): Map<String, String> =
+        listOfMapsOrNull("properties").orEmpty().associate { it.id() to it.propertyToken() }
+
+    private fun nodePropertyTokens(graph: SchemaMap): Map<String, Map<String, String>> {
+        val labels = graph.listOfMapsOrNull("nodeLabels")?.associateBy { it.id() } ?: return emptyMap()
+        return graph.listOfMapsOrNull("nodeObjectTypes").orEmpty().associate { node ->
+            node.id() to labels[node.listOfMaps("labels").first().ref()]?.propertyTokens().orEmpty()
+        }
+    }
+
+    internal fun relationshipMappings(
+        schema: SchemaMap,
+        relKeys: Map<String, Set<String>>,
+        nodePropertyTokens: Map<String, Map<String, String>> = emptyMap()
+    ): List<SchemaMap> {
         val graph = schema.map("graphSchemaRepresentation").map("graphSchema")
         val relInfo = graph.listOfMapsOrNull("relationshipObjectTypes")?.associateBy { it.id() } ?: return emptyList()
+        val types = graph.listOfMapsOrNull("relationshipTypes").orEmpty().associateBy { it.id() }
         val relationshipMappings = schema
             .map("graphMappingRepresentation")
             .listOfMapsOrNull("relationshipMappings") ?: return emptyList()
         val mappings = mutableListOf<SchemaMap>()
         for (mapping in relationshipMappings) {
             val ref = mapping.ref("relationship")
-            if (ref !in relInfo) error("Relationship $ref not found")
+            val relationship = relInfo[ref] ?: error("Relationship $ref not found")
+            val tokens = types[relationship.ref("type")]?.propertyTokens().orEmpty()
             mappings += schemaMapOf(
                 "type" to SchemaLiteral(MappingType.RELATIONSHIP), // needed for Kotlin/Native migrations
                 "relationship" to ref,
-                "from_node" to mapOf("properties" to mapping.entityMap("fromMappings")),
-                "to_node" to mapOf("properties" to mapping.entityMap("toMappings")),
+                "from_node_identifier" toNotEmpty mapping.identifiers(
+                    "fromMappings",
+                    nodePropertyTokens[relationship.map("from").ref()].orEmpty()
+                ),
+                "to_node_identifier" toNotEmpty mapping.identifiers(
+                    "toMappings",
+                    nodePropertyTokens[relationship.map("to").ref()].orEmpty()
+                ),
                 "table" to mapping.literal("tableName"),
-                "properties" toNotEmpty migratePropertyMappings(mapping),
-                "key" toNotEmpty migrateKeyProperties(mapping, relKeys[ref] ?: emptySet()),
+                "properties" toNotEmpty migratePropertyMappings(mapping, tokens),
+                "identifying_properties" toNotEmpty migrateKeyProperties(mapping, relKeys[ref].orEmpty(), tokens),
                 "custom" toNotEmpty fileFilter(mapping)
             )
         }
         return mappings
     }
 
-    internal fun SchemaMap.entityMap(key: String) = mapOrNull(key)?.map { (key, value) ->
-        key.removePrefix("#") to schemaMapOf("column" to value)
-    }?.toMap() ?: emptyMap()
+    private fun SchemaMap.identifiers(key: String, tokens: Map<String, String>) = mapOrNull(key)?.map { (id, value) ->
+        val ref = id.removePrefix("#")
+        schemaMapOf("node_property" to (tokens[ref] ?: ref), "relationship_column" to value)
+    }.orEmpty()
 
-    internal fun nodeMappings(schema: SchemaMap, nodeKeys: Map<String, Set<String>>): List<SchemaMap> {
+    internal fun nodeMappings(
+        schema: SchemaMap,
+        nodeKeys: Map<String, Set<String>>,
+        nodePropertyTokens: Map<String, Map<String, String>> = emptyMap()
+    ): List<SchemaMap> {
         val nodeMappings = schema
             .map("graphMappingRepresentation")
             .listOfMapsOrNull("nodeMappings") ?: return emptyList()
         val mappings = mutableListOf<SchemaMap>()
         for (nodeMapping in nodeMappings) {
             val ref = nodeMapping.ref("node")
+            val tokens = nodePropertyTokens[ref].orEmpty()
             mappings += schemaMapOf(
                 "type" to SchemaLiteral(MappingType.NODE), // needed for Kotlin/Native migrations
                 "node" to ref,
                 "table" to nodeMapping.literal("tableName"),
-                "properties" toNotEmpty migratePropertyMappings(nodeMapping),
-                "key" toNotEmpty migrateKeyProperties(nodeMapping, nodeKeys[ref] ?: emptySet()),
+                "properties" toNotEmpty migratePropertyMappings(nodeMapping, tokens),
+                "identifying_properties" toNotEmpty migrateKeyProperties(nodeMapping, nodeKeys[ref].orEmpty(), tokens),
                 "custom" toNotEmpty fileFilter(nodeMapping)
             )
         }
@@ -394,19 +431,20 @@ class DataModelV3GraphSpecMigration :
     private fun fileFilter(mapping: SchemaMap): Map<String, Any>? =
         mapping.mapOrNull(MAPPING_FILTER)?.let { mapOf(FILE_FILTER to it) }
 
-    private fun migratePropertyMappings(entity: SchemaMap) = entity
+    private fun migratePropertyMappings(entity: SchemaMap, tokens: Map<String, String>) = entity
         .listOfMaps("propertyMappings")
         .associate { mapping ->
-            mapping.ref("property") to mapOf(
+            val ref = mapping.ref("property")
+            (tokens[ref] ?: ref) to mapOf(
                 "column" to mapping.literal("fieldName")
             )
         }
 
-    private fun migrateKeyProperties(entity: SchemaMap, keys: Set<String>) = entity
+    private fun migrateKeyProperties(entity: SchemaMap, keys: Set<String>, tokens: Map<String, String>) = entity
         .listOfMaps("propertyMappings")
         .mapNotNull { mapping ->
             val ref = mapping.ref("property")
-            if (keys.contains(ref)) ref else null
+            if (keys.contains(ref)) tokens[ref] ?: ref else null
         }
 
     internal fun migrateTables(schema: SchemaMap): MutableMap<String, SchemaMap> {
@@ -449,7 +487,7 @@ class DataModelV3GraphSpecMigration :
             "suggested" to neo4jType(field.mapOrNull("recommendedType")),
             "supported" to field.listOfMapsOrNull("supportedTypes")?.map {
                 neo4jType(it)
-            },
+            }?.distinct(),
             "dimension" to (
                 dimension(field.mapOrNull("recommendedType"))
                     ?: field.listOfMapsOrNull("supportedTypes")?.firstNotNullOfOrNull { dimension(it) }
@@ -465,11 +503,12 @@ class DataModelV3GraphSpecMigration :
 
         private fun neo4jType(type: SchemaMap?): String? {
             val base = type?.stringOrNull("type")?.lowercase() ?: return null
-            return when (base) {
+            val converted = when (base) {
                 "array" -> itemType(type)?.let { "LIST<$it>" }
                 "vector" -> itemType(type)?.let { "VECTOR<$it>" }
                 else -> scalarType(base)
             }
+            return converted?.let(::graphSpecV3Type)
         }
 
         private fun dimension(type: SchemaMap?): Int? =

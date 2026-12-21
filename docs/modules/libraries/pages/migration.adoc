@@ -36,9 +36,9 @@ try {
 
 == Data model versions
 
-The data model conversions are pinned at graph spec 1.2.0. A data model converts to 1.2.0, and the graph spec
-migrations carry it to newer versions from there. Converting a newer graph spec to a data model goes down to 1.2.0
-first. The data model adapter therefore doesn't need to track later graph spec versions.
+The latest graph spec version and data model 3.0.0 convert directly in both directions. The wrapped data model uses
+the same conversion and carries the model description and node positions in its envelope. Older graph spec versions
+use the existing migrations to reach the latest version first.
 
 == Mapping identification
 
@@ -52,9 +52,9 @@ one property per identifier. These versions can only identify by properties, so 
 a node identifier with a `node_column` can't be written as them and is rejected. Pass the target version to
 `encodeToString` (Kotlin, Java and JavaScript), `FromGraphSpec` (Go) or `encode_to_version` (Rust).
 
-The data model only identifies nodes and relationships by properties. A model whose mappings use
-`identifying_columns` is rejected by the 2.0.0 to 1.2.0 migration, so convert those mappings to property
-identification first.
+The data model only identifies nodes and relationships by properties. Export rejects mappings with
+`identifying_columns` or a relationship endpoint identifier with `node_column`. Convert those mappings to
+property identification first.
 
 Every library can convert a model's mappings between the two styles, returning a new model and leaving the original
 unchanged:
@@ -99,15 +99,15 @@ data source mappings. A `name` that is absent or blank keeps the property id. Tw
 same node or relationship are rejected. Writing a model as 1.2.0 or earlier writes each property's key as its `name`,
 so the original id is not preserved. References inside `custom` extension data are not rewritten.
 
-At 1.2.0 a property's key is its model id and `name` is its name in the database, so converting a data model to and
-from 1.2.0 preserves both. Converting a newer graph spec down to 1.2.0 writes the property key as `name` first, so the
-data model receives the graph spec key as both its `$id` and `token`. Property keys shared by more than one label or
-relationship type get owner-scoped `$id`s, so the references stay unambiguous.
+When importing a data model, the property's `token` becomes its graph spec key. References in constraints, indexes
+and data source mappings use that key too. On export, each property key becomes its `token` and is used to generate
+its `$id`. Property keys shared by more than one label or relationship type get owner-scoped `$id`s, so the
+references stay unambiguous. The original data model property `$id`s are not retained.
 
 == Tools
 
-1.2.0 and earlier have no `tools`, so a model with tools in its model, node or relationship extensions can't be written
-as them and is rejected. Remove the tools, or move them to custom data, first.
+Graph spec 1.2.0 and earlier and data model 3.0.0 have no `tools`. Export to those formats rejects a model with tools
+in its model, node or relationship extensions.
 
 == Fields carried to and from the data model
 

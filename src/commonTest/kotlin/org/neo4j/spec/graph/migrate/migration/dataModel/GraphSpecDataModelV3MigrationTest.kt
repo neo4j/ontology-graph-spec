@@ -35,6 +35,41 @@ class GraphSpecDataModelV3MigrationTest {
     private val migration = GraphSpecDataModelV3Migration()
 
     @Test
+    fun `export rejects column identification with a data model error`() {
+        val nodeMapping = schemaMapOf("node" to "a", "table" to "nodes", "identifying_columns" to listOf("id"))
+        val relationshipMapping = schemaMapOf(
+            "relationship" to "r",
+            "table" to "edges",
+            "from_node_identifier" to listOf(schemaMapOf("node_column" to "id", "relationship_column" to "from_id"))
+        )
+        for (mapping in listOf(nodeMapping, relationshipMapping)) {
+            val input = schemaMapOf(
+                "relationships" to schemaMapOf(
+                    "r" to schemaMapOf(
+                        "type" to "LINKS",
+                        "from" to schemaMapOf("node" to "a"),
+                        "to" to schemaMapOf("node" to "a")
+                    )
+                ),
+                "extensions" to schemaMapOf("data_source_mappings" to mapOf("load" to listOf(mapping)))
+            )
+            val error = assertFailsWith<IllegalArgumentException> { migration.migrate(input) }
+            assertTrue(error.message.orEmpty().contains("Data Model 3.0.0 doesn't support"))
+        }
+    }
+
+    @Test
+    fun `export rejects tools with their path`() {
+        val input = schemaMapOf("extensions" to schemaMapOf("tools" to mapOf("lookup" to schemaMapOf())))
+
+        val error = assertFailsWith<IllegalArgumentException> { migration.migrate(input) }
+
+        assertTrue(
+            error.message.orEmpty().contains("Tool /extensions/tools/lookup can't be expressed in Data Model 3.0.0")
+        )
+    }
+
+    @Test
     fun `migrate converts node labels and properties correctly`() {
         val input = schemaMapOf(
             "version" to "2.0",
@@ -46,7 +81,6 @@ class GraphSpecDataModelV3MigrationTest {
                     ),
                     "properties" to schemaMapOf(
                         "p1" to schemaMapOf(
-                            "name" to "name",
                             "type" to "STRING",
                             "mustExist" to true,
                             "description" to "prop description"
@@ -71,6 +105,7 @@ class GraphSpecDataModelV3MigrationTest {
         // Verify Properties moved to Label
         val props = personLabel.listOfMaps("properties")
         assertEquals("p1", props[0].string("\$id"))
+        assertEquals("p1", props[0].string("token"))
         assertEquals("string", props[0].map("type").string("type"))
         assertEquals("prop description", props[0].string("description"))
 
@@ -91,11 +126,11 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING"))
+                    "properties" to schemaMapOf("p1" to schemaMapOf("type" to "STRING"))
                 ),
                 "n2" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING"))
+                    "properties" to schemaMapOf("p1" to schemaMapOf("type" to "STRING"))
                 )
             )
         )
@@ -124,7 +159,6 @@ class GraphSpecDataModelV3MigrationTest {
                     "to" to schemaMapOf("node" to "n2"),
                     "properties" to schemaMapOf(
                         "since" to schemaMapOf(
-                            "name" to "since",
                             "type" to "INTEGER",
                             "description" to "prop description"
                         )
@@ -272,14 +306,10 @@ class GraphSpecDataModelV3MigrationTest {
                         schemaMapOf(
                             "relationship" to "actual_rel_id",
                             "table" to "user_follows",
-                            "from_node" to
-                                schemaMapOf(
-                                    "properties" to schemaMapOf("uid" to schemaMapOf("column" to "from_id"))
-                                ),
-                            "to_node" to
-                                schemaMapOf(
-                                    "properties" to schemaMapOf("uid" to schemaMapOf("column" to "to_id"))
-                                )
+                            "from_node_identifier" to
+                                listOf(schemaMapOf("node_property" to "uid", "relationship_column" to "from_id")),
+                            "to_node_identifier" to
+                                listOf(schemaMapOf("node_property" to "uid", "relationship_column" to "to_id"))
                         )
                     )
                 )
@@ -295,6 +325,8 @@ class GraphSpecDataModelV3MigrationTest {
         // Verify that findRelationshipId matched "FOLLOWS" + "User" -> "User" to "actual_rel_id"
         assertEquals("#actual_rel_id", relMappings[0].map("relationship").string("\$ref"))
         assertEquals("user_follows", relMappings[0].string("tableName"))
+        assertEquals("from_id", relMappings[0].map("fromMappings").string("#uid"))
+        assertEquals("to_id", relMappings[0].map("toMappings").string("#uid"))
     }
 
     @Test
@@ -305,9 +337,7 @@ class GraphSpecDataModelV3MigrationTest {
                 "data_source_mappings" to schemaMapOf(
                     "m0" to listOf(
                         schemaMapOf(
-                            "relationship" to "NON_EXISTENT",
-                            "from_node" to schemaMapOf(),
-                            "to_node" to schemaMapOf()
+                            "relationship" to "NON_EXISTENT"
                         )
                     )
                 )
@@ -335,7 +365,7 @@ class GraphSpecDataModelV3MigrationTest {
                                 "p2" to schemaMapOf("field" to "field2"),
                                 "p3" to schemaMapOf("field" to "field3")
                             ),
-                            "key" to schemaListOf("p1")
+                            "identifying_properties" to schemaListOf("p1")
                         ),
                         schemaMapOf(
                             "relationship" to "relationship1",
@@ -345,7 +375,7 @@ class GraphSpecDataModelV3MigrationTest {
                                 "p2" to schemaMapOf("field" to "field2"),
                                 "p3" to schemaMapOf("field" to "field3")
                             ),
-                            "key" to schemaListOf("p2", "p3")
+                            "identifying_properties" to schemaListOf("p2", "p3")
                         )
                     )
                 )
@@ -673,7 +703,7 @@ class GraphSpecDataModelV3MigrationTest {
                     "users" to schemaMapOf(
                         "source" to "local",
                         "fields" to schemaMapOf(
-                            "id" to schemaMapOf("name" to "id", "type" to "INTEGER")
+                            "id" to schemaMapOf("type" to "INTEGER")
                         )
                     )
                 )
@@ -760,7 +790,7 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING")),
+                    "properties" to schemaMapOf("p1" to schemaMapOf("type" to "STRING")),
                     "constraints" to schemaMapOf(
                         "uniq" to schemaMapOf("type" to "UNIQUE", "properties" to listOf("p1"))
                     )
@@ -771,7 +801,7 @@ class GraphSpecDataModelV3MigrationTest {
                     "type" to "KNOWS",
                     "from" to schemaMapOf("node" to "n1"),
                     "to" to schemaMapOf("node" to "n1"),
-                    "properties" to schemaMapOf("rp1" to schemaMapOf("name" to "since", "type" to "INTEGER")),
+                    "properties" to schemaMapOf("rp1" to schemaMapOf("type" to "INTEGER")),
                     "constraints" to schemaMapOf(
                         "rel_uniq" to schemaMapOf("type" to "UNIQUE", "properties" to listOf("rp1"))
                     )
@@ -782,8 +812,8 @@ class GraphSpecDataModelV3MigrationTest {
         val graphSchema = migration.migrate(input).map("graphSchemaRepresentation").map("graphSchema")
 
         val constraints = graphSchema.listOfMaps("constraints")
-        assertEquals("name_Person_uniq", constraints.first { it.string("entityType") == "node" }.string("name"))
-        assertEquals("since_KNOWS_uniq", constraints.first { it.string("entityType") == "relationship" }.string("name"))
+        assertEquals("p1_Person_uniq", constraints.first { it.string("entityType") == "node" }.string("name"))
+        assertEquals("rp1_KNOWS_uniq", constraints.first { it.string("entityType") == "relationship" }.string("name"))
     }
 
     @Test
@@ -792,7 +822,7 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING")),
+                    "properties" to schemaMapOf("p1" to schemaMapOf("type" to "STRING")),
                     "extensions" to schemaMapOf(
                         "indexes" to schemaMapOf(
                             "idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("p1"))
@@ -805,7 +835,7 @@ class GraphSpecDataModelV3MigrationTest {
                     "type" to "KNOWS",
                     "from" to schemaMapOf("node" to "n1"),
                     "to" to schemaMapOf("node" to "n1"),
-                    "properties" to schemaMapOf("rp1" to schemaMapOf("name" to "since", "type" to "INTEGER")),
+                    "properties" to schemaMapOf("rp1" to schemaMapOf("type" to "INTEGER")),
                     "extensions" to schemaMapOf(
                         "indexes" to schemaMapOf(
                             "rel_idx" to schemaMapOf("type" to "TEXT", "properties" to listOf("rp1"))
@@ -818,8 +848,8 @@ class GraphSpecDataModelV3MigrationTest {
         val graphSchema = migration.migrate(input).map("graphSchemaRepresentation").map("graphSchema")
 
         val indexes = graphSchema.listOfMaps("indexes")
-        assertEquals("name_Person_text", indexes.first { it.string("entityType") == "node" }.string("name"))
-        assertEquals("since_KNOWS_text", indexes.first { it.string("entityType") == "relationship" }.string("name"))
+        assertEquals("p1_Person_text", indexes.first { it.string("entityType") == "node" }.string("name"))
+        assertEquals("rp1_KNOWS_text", indexes.first { it.string("entityType") == "relationship" }.string("name"))
     }
 
     @Test
@@ -828,7 +858,7 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING")),
+                    "properties" to schemaMapOf("p1" to schemaMapOf("type" to "STRING")),
                     "constraints" to schemaMapOf(
                         "uniq" to schemaMapOf("type" to "UNIQUE", "properties" to listOf("p1"), "name" to "my_name")
                     ),
@@ -853,7 +883,7 @@ class GraphSpecDataModelV3MigrationTest {
             "nodes" to schemaMapOf(
                 "n1" to schemaMapOf(
                     "labels" to schemaMapOf("identifier" to "Person"),
-                    "properties" to schemaMapOf("p1" to schemaMapOf("name" to "name", "type" to "STRING")),
+                    "properties" to schemaMapOf("p1" to schemaMapOf("type" to "STRING")),
                     "constraints" to schemaMapOf(
                         "uniq" to schemaMapOf("type" to "KEY", "properties" to listOf("p1"), "name" to "   ")
                     ),
@@ -868,8 +898,8 @@ class GraphSpecDataModelV3MigrationTest {
 
         val graphSchema = migration.migrate(input).map("graphSchemaRepresentation").map("graphSchema")
 
-        assertEquals("name_Person_key", graphSchema.listOfMaps("constraints")[0].string("name"))
-        assertEquals("name_Person_text", graphSchema.listOfMaps("indexes")[0].string("name"))
+        assertEquals("p1_Person_key", graphSchema.listOfMaps("constraints")[0].string("name"))
+        assertEquals("p1_Person_text", graphSchema.listOfMaps("indexes")[0].string("name"))
     }
 
     @Test
