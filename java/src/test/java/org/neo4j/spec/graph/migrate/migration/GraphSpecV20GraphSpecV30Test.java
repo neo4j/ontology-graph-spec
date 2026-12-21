@@ -164,7 +164,7 @@ class GraphSpecV20GraphSpecV30Test {
     @Test
     void outputIsStampedWithTheLatestVersion() {
         var encoded = GraphSpec.json().encodeToString(decode(document(List.of("FLOAT32"))));
-        assertTrue(encoded.contains("/3.0.0/schema.json"));
+        assertTrue(encoded.contains("/3.1.0/schema.json"));
         assertFalse(encoded.contains("\"FLOAT32\""));
     }
 
@@ -176,7 +176,7 @@ class GraphSpecV20GraphSpecV30Test {
                         List.of("STRING", "FLOAT"),
                         "2.0.0")
                 .replace("LIST<FLOAT32>", "STRING");
-        assertEquals(decode(json.replace("/2.0.0/", "/3.0.0/")), decode(json));
+        assertEquals(decode(json.replace("/2.0.0/", "/3.1.0/")), decode(json));
         assertEquals(List.of(Neo4jType.STRING, Neo4jType.FLOAT), column(json).getSupported());
     }
 
@@ -198,9 +198,9 @@ class GraphSpecV20GraphSpecV30Test {
     }
 
     @Test
-    void latestIs300AndIncludesEveryEarlierRelease() {
-        assertEquals("3.0.0", Version.LATEST);
-        assertEquals(List.of("1.0.0", "1.1.0", "1.2.0", "2.0.0", "3.0.0"), Version.graphSpecVersions());
+    void latestIs310AndIncludesEveryEarlierRelease() {
+        assertEquals("3.1.0", Version.LATEST);
+        assertEquals(List.of("1.0.0", "1.1.0", "1.2.0", "2.0.0", "3.0.0", "3.1.0"), Version.graphSpecVersions());
     }
 
     @Test

@@ -34,9 +34,9 @@ class GraphSpecVersionsTest {
     }
 
     @Test
-    fun `latest is 3_0_0 and includes every earlier release`() {
-        assertEquals("3.0.0", Version.LATEST)
-        assertEquals(listOf("1.0.0", "1.1.0", "1.2.0", "2.0.0", "3.0.0"), Version.GRAPH_SPEC_VERSIONS)
+    fun `latest is 3_1_0 and includes every earlier release`() {
+        assertEquals("3.1.0", Version.LATEST)
+        assertEquals(listOf("1.0.0", "1.1.0", "1.2.0", "2.0.0", "3.0.0", "3.1.0"), Version.GRAPH_SPEC_VERSIONS)
     }
 
     @Test

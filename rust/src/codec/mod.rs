@@ -41,7 +41,8 @@ pub(crate) mod schema;
 pub(crate) mod yaml_quotes;
 pub(crate) mod yaml_writer;
 
-use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2, V2_0};
+use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2, V2_0, V3_0};
+use crate::validate::length::StringLength;
 use crate::model::GraphModel;
 use std::collections::HashMap;
 
@@ -257,7 +258,7 @@ fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), ser
             migrate_target_mapping(mapping, "to_node", "to_node_identifier", &base)?;
         }
     }
-    if version != LATEST {
+    if version != LATEST && version != V3_0 {
         // 2.0.0 -> 3.0.0: the types removed in 3.0.0 become their closest remaining type.
         migrate_removed_types(value);
     }
@@ -846,15 +847,74 @@ pub fn model_to_json_value_as(
     }
     let mut value = model_to_json_value(model)?;
     if target != LATEST {
-        // 3.0.0 added LIST<UUID>, which older versions read as LIST<STRING>.
-        map_types(&mut value, replace_list_uuid);
-        // 3.0.0 -> 2.0.0 changes nothing but the schema url; older versions also need 1.2.0.
-        if target != V2_0 {
-            downgrade_value(&mut value)?;
+        truncate_descriptions(&mut value);
+        if target != V3_0 {
+            // 3.0.0 added LIST<UUID>, which older versions read as LIST<STRING>.
+            map_types(&mut value, replace_list_uuid);
+            // 3.0.0 -> 2.0.0 changes nothing but the schema url; older versions also need 1.2.0.
+            if target != V2_0 {
+                downgrade_value(&mut value)?;
+            }
         }
         value["schema"] = serde_json::Value::String(version::schema_url(&target));
     }
     Ok(value)
+}
+
+fn truncate_descriptions(value: &mut serde_json::Value) {
+    let Some(root) = value.as_object_mut() else {
+        return;
+    };
+    truncate_tools(root);
+    for collection in ["nodes", "relationships"] {
+        let Some(entities) = root.get_mut(collection).and_then(serde_json::Value::as_object_mut) else {
+            continue;
+        };
+        for entity in entities.values_mut() {
+            let Some(entity) = entity.as_object_mut() else {
+                continue;
+            };
+            truncate_description(entity);
+            truncate_tools(entity);
+            let Some(properties) = entity.get_mut("properties").and_then(serde_json::Value::as_object_mut)
+            else {
+                continue;
+            };
+            for property in properties.values_mut() {
+                if let Some(property) = property.as_object_mut() {
+                    truncate_description(property);
+                }
+            }
+        }
+    }
+}
+
+fn truncate_tools(owner: &mut serde_json::Map<String, serde_json::Value>) {
+    let Some(tools) = owner
+        .get_mut("extensions")
+        .and_then(serde_json::Value::as_object_mut)
+        .and_then(|extensions| extensions.get_mut("tools"))
+        .and_then(serde_json::Value::as_object_mut)
+    else {
+        return;
+    };
+    for tool in tools.values_mut() {
+        if let Some(tool) = tool.as_object_mut() {
+            truncate_description(tool);
+        }
+    }
+}
+
+fn truncate_description(map: &mut serde_json::Map<String, serde_json::Value>) {
+    let Some(serde_json::Value::String(text)) = map.get("description") else {
+        return;
+    };
+    let max = StringLength::LEGACY_DESCRIPTION_LENGTH;
+    if text.chars().count() <= max {
+        return;
+    }
+    let truncated: String = text.chars().take(max).collect();
+    map.insert("description".to_owned(), serde_json::Value::String(truncated));
 }
 
 /// Rewrites a latest version document value to 1.2.0, the reverse of [`migrate_value`]: the

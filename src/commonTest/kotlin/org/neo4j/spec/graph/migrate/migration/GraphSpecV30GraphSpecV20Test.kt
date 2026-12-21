@@ -57,7 +57,7 @@ class GraphSpecV30GraphSpecV20Test {
         val encoded = encode(Version.V2_0)
         assertTrue(encoded.contains("/2.0.0/schema.json"))
         assertEquals(
-            GraphSpec.Json.encodeToString(GraphSpec.Json.decodeFromString(document)).replace("/3.0.0/", "/2.0.0/"),
+            GraphSpec.Json.encodeToString(GraphSpec.Json.decodeFromString(document)).replace("/3.1.0/", "/2.0.0/"),
             encoded
         )
     }

@@ -40,11 +40,14 @@ public final class StringLength implements Validation {
 
     public final int MAX_DESCRIPTION_LENGTH;
 
+    public final int LEGACY_DESCRIPTION_LENGTH;
+
     private StringLength() {
         this.MAX_NAME_LENGTH = 256;
         this.MAX_CONSTRAINT_INDEX_NAME_LENGTH = 800;
         this.MAX_MODEL_DESCRIPTION_LENGTH = 64 * 1024;
         this.MAX_DESCRIPTION_LENGTH = 1024;
+        this.LEGACY_DESCRIPTION_LENGTH = 1024;
     }
 
     @Override

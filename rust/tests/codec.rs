@@ -55,7 +55,7 @@ fn the_model_encodes_as_a_json_value_of_its_document() {
     assert_eq!(
         value,
         serde_json::json!({
-            "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+            "schema": "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json",
             "version": "1",
             "id": "t",
             "nodes": {"person": {"labels": {"identifier": "Person"}, "properties": {"name": {"type": "STRING"}}}}
@@ -78,7 +78,7 @@ fn compact_json_is_the_pretty_json_without_the_layout() {
     assert!(!compact.contains('\n'));
     assert_eq!(
         compact,
-        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
+        r#"{"schema":"https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json","version":"1","id":"t","nodes":{"person":{"labels":{"identifier":"Person"},"properties":{"name":{"type":"STRING"}}}}}"#
     );
 }
 
@@ -439,7 +439,7 @@ fn mapping_key_migrates_to_identifying_properties_before_2_0_0() {
         let model = GraphSpec::decode(&json).unwrap();
         assert_eq!(
             model.schema,
-            "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
+            "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json"
         );
         // YAML documents are migrated the same way.
         let yaml = GraphSpec::Yaml.encode(&model).unwrap();
@@ -651,7 +651,7 @@ fn encodes_to_older_and_latest_versions() {
     assert!(old.contains("/1.0.0/schema.json"), "{old}");
     assert_eq!(
         GraphSpec::Json.encode_to_version(&model, "3.0.0").unwrap(),
-        GraphSpec::Json.encode(&model).unwrap()
+        GraphSpec::Json.encode(&model).unwrap().replace("/3.1.0/", "/3.0.0/")
     );
     assert!(GraphSpec::Json.encode_to_version(&model, "1.3.0").is_err());
 }
@@ -717,7 +717,7 @@ fn removed_types_are_replaced_when_upgrading_from_2_0_0_and_1_2_0() {
     for version in ["2.0.0", "1.2.0"] {
         let model = GraphSpec::decode(&removed_types_document(version)).unwrap();
         assert_eq!(
-            model.schema, "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+            model.schema, "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json",
             "{version}"
         );
         removed_types_expected(&model_to_json_value(&model).unwrap());
@@ -745,7 +745,7 @@ fn encodes_to_2_0_0_and_1_2_0_with_the_replaced_types() {
 
 fn list_uuid_document(nodes: &str, relationships: &str, tables: &str) -> String {
     format!(
-        r#"{{"schema":"https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json","version":"1","id":"t","nodes":{{"person":{{"labels":{{"identifier":"Person"}},"properties":{nodes}}}}},"relationships":{{"knows":{{"type":"KNOWS","from":{{"node":"person"}},"to":{{"node":"person"}},"properties":{relationships}}}}},"extensions":{{"data_source_tables":{{"t":{{"source":"local","columns":{tables}}}}}}}}}"#
+        r#"{{"schema":"https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json","version":"1","id":"t","nodes":{{"person":{{"labels":{{"identifier":"Person"}},"properties":{nodes}}}}},"relationships":{{"knows":{{"type":"KNOWS","from":{{"node":"person"}},"to":{{"node":"person"}},"properties":{relationships}}}}},"extensions":{{"data_source_tables":{{"t":{{"source":"local","columns":{tables}}}}}}}}}"#
     )
 }
 
@@ -811,4 +811,66 @@ fn documents_without_list_uuid_still_encode_to_2_0_0() {
     let model = GraphSpec::decode(&document).unwrap();
     let encoded = GraphSpec::Json.encode_to_version(&model, "2.0.0").unwrap();
     assert!(encoded.contains("/2.0.0/schema.json"), "{encoded}");
+}
+
+#[test]
+fn downgrade_truncates_nested_descriptions_to_the_old_limit() {
+    let long = "a".repeat(1025);
+    let emoji = "\u{1F600}".repeat(1025);
+    let document = serde_json::json!({
+        "schema": "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json",
+        "version": "1",
+        "id": "test",
+        "description": long,
+        "nodes": {
+            "n": {
+                "labels": { "identifier": "N" },
+                "description": long,
+                "properties": { "p": { "type": "STRING", "description": emoji } },
+                "extensions": {
+                    "tools": {
+                        "t": {
+                            "type": "CANONICAL_READ_QUERY",
+                            "name": "Tool",
+                            "description": long,
+                            "query": "RETURN 1"
+                        }
+                    }
+                }
+            }
+        },
+        "relationships": {
+            "r": {
+                "type": "R",
+                "from": { "node": "n" },
+                "to": { "node": "n" },
+                "description": long
+            }
+        },
+        "extensions": {
+            "tools": {
+                "root": {
+                    "type": "CANONICAL_READ_QUERY",
+                    "name": "Root",
+                    "description": long,
+                    "query": "RETURN 1"
+                }
+            }
+        }
+    });
+    let model = GraphSpec::decode(&document.to_string()).unwrap();
+    let encoded = GraphSpec::Json.encode_to_version(&model, "3.0.0").unwrap();
+    let value: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+    let expected = "a".repeat(1024);
+
+    assert_eq!(
+        value["schema"],
+        "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json"
+    );
+    assert_eq!(value["description"], long);
+    assert_eq!(value["nodes"]["n"]["description"], expected);
+    assert_eq!(value["nodes"]["n"]["properties"]["p"]["description"], "\u{1F600}".repeat(1024));
+    assert_eq!(value["nodes"]["n"]["extensions"]["tools"]["t"]["description"], expected);
+    assert_eq!(value["relationships"]["r"]["description"], expected);
+    assert_eq!(value["extensions"]["tools"]["root"]["description"], expected);
 }

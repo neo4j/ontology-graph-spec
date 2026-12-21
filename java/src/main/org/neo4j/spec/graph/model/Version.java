@@ -31,10 +31,12 @@ public final class Version {
 
     public static final String V3_0 = "3.0.0";
 
-    public static final String LATEST = Version.V3_0;
+    public static final String V3_1 = "3.1.0";
+
+    public static final String LATEST = Version.V3_1;
 
     private static final List<String> graphSpecVersions =
-            List.of(Version.V1, Version.V1_1, Version.V1_2, Version.V2_0, Version.LATEST);
+            List.of(Version.V1, Version.V1_1, Version.V1_2, Version.V2_0, Version.V3_0, Version.LATEST);
 
     public static final String SCHEMA_BASE = "https://neo4j.com/docs/ontology-graph-spec/";
 

@@ -58,7 +58,7 @@ class GraphSpecV30GraphSpecV20Test {
         assertEquals(
                 GraphSpec.json()
                         .encodeToString(GraphSpec.json().decodeFromString(DOCUMENT))
-                        .replace("/3.0.0/", "/2.0.0/"),
+                        .replace("/3.1.0/", "/2.0.0/"),
                 encoded);
     }
 

@@ -121,7 +121,7 @@ class GraphSpecV20GraphSpecV30Test {
     @Test
     fun `output is stamped with the latest version`() {
         val encoded = GraphSpec.Json.encodeToString(decode(document(listOf("FLOAT32"))))
-        assertTrue(encoded.contains("/3.0.0/schema.json"))
+        assertTrue(encoded.contains("/3.1.0/schema.json"))
         assertTrue(!encoded.contains("\"FLOAT32\""))
     }
 

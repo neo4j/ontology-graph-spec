@@ -20,6 +20,7 @@ import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
 import org.neo4j.spec.graph.migrate.MigrationPath
+import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecNoOpMigration
 import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV12GraphSpecV20
 import org.neo4j.spec.graph.migrate.migration.graphSpec.GraphSpecV20GraphSpecV30
 import org.neo4j.spec.graph.model.Type
@@ -48,6 +49,7 @@ class DataModelWrapMigrationTest {
             listOf(
                 GraphSpecV12GraphSpecV20::class,
                 GraphSpecV20GraphSpecV30::class,
+                GraphSpecNoOpMigration::class,
                 GraphSpecDataModelV3Migration::class
             ),
             migrations.findPath("${Type.GRAPH_SPEC}:${Version.V1_2}", dataModel)?.map { it::class }
