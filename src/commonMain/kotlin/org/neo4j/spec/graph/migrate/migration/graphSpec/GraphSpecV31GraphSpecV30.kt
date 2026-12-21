@@ -27,37 +27,30 @@ class GraphSpecV31GraphSpecV30 :
     Migration(fromType = Type.GRAPH_SPEC, from = Version.V3_1, toType = Type.GRAPH_SPEC, to = Version.V3_0) {
 
     override fun migrate(schema: SchemaMap): SchemaMap {
-        truncateEntities(schema, "nodes")
-        truncateEntities(schema, "relationships")
-        truncateTools(schema.mapOrNull("extensions"))
+        DESCRIPTION_PATHS.forEach { truncateAt(schema, it, 0) }
         return schema
     }
 
-    private fun truncateEntities(schema: SchemaMap, entityType: String) {
-        val entities = schema.mapOrNull(entityType) ?: return
-        for (entity in entities.content.values) {
-            val map = entity as? SchemaMap ?: continue
-            truncateDescription(map)
-            truncateTools(map.mapOrNull("extensions"))
-            val properties = map.mapOrNull("properties") ?: continue
-            for (property in properties.content.values) {
-                (property as? SchemaMap)?.let(::truncateDescription)
+    private fun truncateAt(map: SchemaMap, path: Array<String>, index: Int) {
+        val key = path[index]
+        if (index == path.lastIndex) {
+            truncateDescription(map, key)
+            return
+        }
+        if (key == "*") {
+            for (child in map.content.values) {
+                (child as? SchemaMap)?.let { truncateAt(it, path, index + 1) }
             }
+        } else {
+            map.mapOrNull(key)?.let { truncateAt(it, path, index + 1) }
         }
     }
 
-    private fun truncateTools(extensions: SchemaMap?) {
-        val tools = extensions?.mapOrNull("tools") ?: return
-        for (tool in tools.content.values) {
-            (tool as? SchemaMap)?.let(::truncateDescription)
-        }
-    }
-
-    private fun truncateDescription(map: SchemaMap) {
-        val literal = map.literalOrNull("description") ?: return
+    private fun truncateDescription(map: SchemaMap, key: String) {
+        val literal = map.literalOrNull(key) ?: return
         val truncated = truncateCodePoints(literal.string, StringLength.LEGACY_DESCRIPTION_LENGTH)
         if (truncated != literal.string) {
-            map["description"] = SchemaLiteral(truncated, literal.identifier, literal.isString)
+            map[key] = SchemaLiteral(truncated, literal.identifier, literal.isString)
         }
     }
 
@@ -70,5 +63,17 @@ class GraphSpecV31GraphSpecV30 :
             count++
         }
         return value.substring(0, end)
+    }
+
+    private companion object {
+        val DESCRIPTION_PATHS = listOf(
+            arrayOf("nodes", "*", "description"),
+            arrayOf("nodes", "*", "properties", "*", "description"),
+            arrayOf("nodes", "*", "extensions", "tools", "*", "description"),
+            arrayOf("relationships", "*", "description"),
+            arrayOf("relationships", "*", "properties", "*", "description"),
+            arrayOf("relationships", "*", "extensions", "tools", "*", "description"),
+            arrayOf("extensions", "tools", "*", "description")
+        )
     }
 }

@@ -31,50 +31,34 @@ public final class GraphSpecV3_1GraphSpecV3_0 extends Migration {
 
     @Override
     public SchemaMap migrate(SchemaMap schema) {
-        truncateEntities(schema, "nodes");
-        truncateEntities(schema, "relationships");
-        truncateTools(schema.mapOrNull("extensions"));
+        for (String[] path : DESCRIPTION_PATHS) {
+            truncateAt(schema, path, 0);
+        }
         return schema;
     }
 
-    private static void truncateEntities(SchemaMap schema, String entityType) {
-        SchemaMap entities = schema.mapOrNull(entityType);
-        if (entities == null) {
+    private static void truncateAt(SchemaMap map, String[] path, int index) {
+        String key = path[index];
+        if (index == path.length - 1) {
+            truncateDescription(map, key);
             return;
         }
-        for (SchemaElement entity : entities.values()) {
-            if (!(entity instanceof SchemaMap)) {
-                continue;
-            }
-            SchemaMap map = (SchemaMap) entity;
-            truncateDescription(map);
-            truncateTools(map.mapOrNull("extensions"));
-            SchemaMap properties = map.mapOrNull("properties");
-            if (properties == null) {
-                continue;
-            }
-            for (SchemaElement property : properties.values()) {
-                if (property instanceof SchemaMap) {
-                    truncateDescription((SchemaMap) property);
+        if ("*".equals(key)) {
+            for (SchemaElement child : map.values()) {
+                if (child instanceof SchemaMap) {
+                    truncateAt((SchemaMap) child, path, index + 1);
                 }
             }
-        }
-    }
-
-    private static void truncateTools(SchemaMap extensions) {
-        SchemaMap tools = extensions == null ? null : extensions.mapOrNull("tools");
-        if (tools == null) {
-            return;
-        }
-        for (SchemaElement tool : tools.values()) {
-            if (tool instanceof SchemaMap) {
-                truncateDescription((SchemaMap) tool);
+        } else {
+            SchemaMap child = map.mapOrNull(key);
+            if (child != null) {
+                truncateAt(child, path, index + 1);
             }
         }
     }
 
-    private static void truncateDescription(SchemaMap map) {
-        SchemaLiteral literal = map.literalOrNull("description");
+    private static void truncateDescription(SchemaMap map, String key) {
+        SchemaLiteral literal = map.literalOrNull(key);
         if (literal == null) {
             return;
         }
@@ -87,6 +71,16 @@ public final class GraphSpecV3_1GraphSpecV3_0 extends Migration {
                 .limit(max)
                 .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
                 .toString();
-        map.set("description", new SchemaLiteral(truncated, literal.getIdentifier(), literal.isString()));
+        map.set(key, new SchemaLiteral(truncated, literal.getIdentifier(), literal.isString()));
     }
+
+    private static final String[][] DESCRIPTION_PATHS = {
+        {"nodes", "*", "description"},
+        {"nodes", "*", "properties", "*", "description"},
+        {"nodes", "*", "extensions", "tools", "*", "description"},
+        {"relationships", "*", "description"},
+        {"relationships", "*", "properties", "*", "description"},
+        {"relationships", "*", "extensions", "tools", "*", "description"},
+        {"extensions", "tools", "*", "description"}
+    };
 }

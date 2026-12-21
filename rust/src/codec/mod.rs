@@ -861,57 +861,52 @@ pub fn model_to_json_value_as(
     Ok(value)
 }
 
+const DESCRIPTION_PATHS: [&[&str]; 7] = [
+    &["nodes", "*", "description"],
+    &["nodes", "*", "properties", "*", "description"],
+    &["nodes", "*", "extensions", "tools", "*", "description"],
+    &["relationships", "*", "description"],
+    &["relationships", "*", "properties", "*", "description"],
+    &[
+        "relationships",
+        "*",
+        "extensions",
+        "tools",
+        "*",
+        "description",
+    ],
+    &["extensions", "tools", "*", "description"],
+];
+
 fn truncate_descriptions(value: &mut serde_json::Value) {
     let Some(root) = value.as_object_mut() else {
         return;
     };
-    truncate_tools(root);
-    for collection in ["nodes", "relationships"] {
-        let Some(entities) = root
-            .get_mut(collection)
-            .and_then(serde_json::Value::as_object_mut)
-        else {
-            continue;
-        };
-        for entity in entities.values_mut() {
-            let Some(entity) = entity.as_object_mut() else {
-                continue;
-            };
-            truncate_description(entity);
-            truncate_tools(entity);
-            let Some(properties) = entity
-                .get_mut("properties")
-                .and_then(serde_json::Value::as_object_mut)
-            else {
-                continue;
-            };
-            for property in properties.values_mut() {
-                if let Some(property) = property.as_object_mut() {
-                    truncate_description(property);
-                }
-            }
-        }
+    for path in DESCRIPTION_PATHS {
+        truncate_at(root, path);
     }
 }
 
-fn truncate_tools(owner: &mut serde_json::Map<String, serde_json::Value>) {
-    let Some(tools) = owner
-        .get_mut("extensions")
-        .and_then(serde_json::Value::as_object_mut)
-        .and_then(|extensions| extensions.get_mut("tools"))
-        .and_then(serde_json::Value::as_object_mut)
-    else {
+fn truncate_at(map: &mut serde_json::Map<String, serde_json::Value>, path: &[&str]) {
+    let Some((key, rest)) = path.split_first() else {
         return;
     };
-    for tool in tools.values_mut() {
-        if let Some(tool) = tool.as_object_mut() {
-            truncate_description(tool);
+    if rest.is_empty() {
+        truncate_description(map, key);
+    } else if *key == "*" {
+        for child in map
+            .values_mut()
+            .filter_map(serde_json::Value::as_object_mut)
+        {
+            truncate_at(child, rest);
         }
+    } else if let Some(child) = map.get_mut(*key).and_then(serde_json::Value::as_object_mut) {
+        truncate_at(child, rest);
     }
 }
 
-fn truncate_description(map: &mut serde_json::Map<String, serde_json::Value>) {
-    let Some(serde_json::Value::String(text)) = map.get("description") else {
+fn truncate_description(map: &mut serde_json::Map<String, serde_json::Value>, key: &str) {
+    let Some(serde_json::Value::String(text)) = map.get(key) else {
         return;
     };
     let max = StringLength::LEGACY_DESCRIPTION_LENGTH;
@@ -919,10 +914,7 @@ fn truncate_description(map: &mut serde_json::Map<String, serde_json::Value>) {
         return;
     }
     let truncated: String = text.chars().take(max).collect();
-    map.insert(
-        "description".to_owned(),
-        serde_json::Value::String(truncated),
-    );
+    map.insert(key.to_owned(), serde_json::Value::String(truncated));
 }
 
 /// Rewrites a latest version document value to 1.2.0, the reverse of [`migrate_value`]: the
