@@ -34,7 +34,11 @@ class GraphSpecV31GraphSpecV30 :
     private fun truncateAt(map: SchemaMap, path: Array<String>, index: Int) {
         val key = path[index]
         if (index == path.lastIndex) {
-            truncateDescription(map, key)
+            val literal = map.literalOrNull(key) ?: return
+            val truncated = truncateCodePoints(literal.string, StringLength.LEGACY_DESCRIPTION_LENGTH)
+            if (truncated != literal.string) {
+                map[key] = SchemaLiteral(truncated, literal.identifier, literal.isString)
+            }
             return
         }
         if (key == "*") {
@@ -43,14 +47,6 @@ class GraphSpecV31GraphSpecV30 :
             }
         } else {
             map.mapOrNull(key)?.let { truncateAt(it, path, index + 1) }
-        }
-    }
-
-    private fun truncateDescription(map: SchemaMap, key: String) {
-        val literal = map.literalOrNull(key) ?: return
-        val truncated = truncateCodePoints(literal.string, StringLength.LEGACY_DESCRIPTION_LENGTH)
-        if (truncated != literal.string) {
-            map[key] = SchemaLiteral(truncated, literal.identifier, literal.isString)
         }
     }
 

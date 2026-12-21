@@ -892,7 +892,14 @@ fn truncate_at(map: &mut serde_json::Map<String, serde_json::Value>, path: &[&st
         return;
     };
     if rest.is_empty() {
-        truncate_description(map, key);
+        let Some(serde_json::Value::String(text)) = map.get(*key) else {
+            return;
+        };
+        let max = StringLength::LEGACY_DESCRIPTION_LENGTH;
+        if text.chars().count() > max {
+            let truncated: String = text.chars().take(max).collect();
+            map.insert((*key).to_owned(), serde_json::Value::String(truncated));
+        }
     } else if *key == "*" {
         for child in map
             .values_mut()
@@ -903,18 +910,6 @@ fn truncate_at(map: &mut serde_json::Map<String, serde_json::Value>, path: &[&st
     } else if let Some(child) = map.get_mut(*key).and_then(serde_json::Value::as_object_mut) {
         truncate_at(child, rest);
     }
-}
-
-fn truncate_description(map: &mut serde_json::Map<String, serde_json::Value>, key: &str) {
-    let Some(serde_json::Value::String(text)) = map.get(key) else {
-        return;
-    };
-    let max = StringLength::LEGACY_DESCRIPTION_LENGTH;
-    if text.chars().count() <= max {
-        return;
-    }
-    let truncated: String = text.chars().take(max).collect();
-    map.insert(key.to_owned(), serde_json::Value::String(truncated));
 }
 
 /// Rewrites a latest version document value to 1.2.0, the reverse of [`migrate_value`]: the

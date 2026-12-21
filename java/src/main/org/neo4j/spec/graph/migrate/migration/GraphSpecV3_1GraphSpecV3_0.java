@@ -40,7 +40,20 @@ public final class GraphSpecV3_1GraphSpecV3_0 extends Migration {
     private static void truncateAt(SchemaMap map, String[] path, int index) {
         String key = path[index];
         if (index == path.length - 1) {
-            truncateDescription(map, key);
+            SchemaLiteral literal = map.literalOrNull(key);
+            if (literal == null) {
+                return;
+            }
+            String value = literal.getString();
+            int max = StringLength.INSTANCE.LEGACY_DESCRIPTION_LENGTH;
+            if (value.codePointCount(0, value.length()) <= max) {
+                return;
+            }
+            String truncated = value.codePoints()
+                    .limit(max)
+                    .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
+                    .toString();
+            map.set(key, new SchemaLiteral(truncated, literal.getIdentifier(), literal.isString()));
             return;
         }
         if ("*".equals(key)) {
@@ -55,23 +68,6 @@ public final class GraphSpecV3_1GraphSpecV3_0 extends Migration {
                 truncateAt(child, path, index + 1);
             }
         }
-    }
-
-    private static void truncateDescription(SchemaMap map, String key) {
-        SchemaLiteral literal = map.literalOrNull(key);
-        if (literal == null) {
-            return;
-        }
-        String value = literal.getString();
-        int max = StringLength.INSTANCE.LEGACY_DESCRIPTION_LENGTH;
-        if (value.codePointCount(0, value.length()) <= max) {
-            return;
-        }
-        String truncated = value.codePoints()
-                .limit(max)
-                .collect(StringBuilder::new, StringBuilder::appendCodePoint, StringBuilder::append)
-                .toString();
-        map.set(key, new SchemaLiteral(truncated, literal.getIdentifier(), literal.isString()));
     }
 
     private static final String[][] DESCRIPTION_PATHS = {
