@@ -73,6 +73,12 @@ object Version {
     @JvmStatic
     fun schemaUrl(version: String): String = "$SCHEMA_BASE$version/$SCHEMA_FILE"
 
+    @JvmStatic
+    fun isReleasedSchemaUrl(schema: String): Boolean {
+        val base = schema.trimEnd('/').removeSuffix(SCHEMA_FILE).trimEnd('/')
+        return GRAPH_SPEC_VERSIONS.any { "$SCHEMA_BASE$it" == base }
+    }
+
     private val VERSION_FORMAT = Regex("[0-9]+\\.[0-9]+\\.[0-9]+([-+].*)?")
 
     @JvmStatic

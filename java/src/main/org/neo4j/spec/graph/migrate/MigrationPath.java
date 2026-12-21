@@ -41,7 +41,9 @@ public final class MigrationPath {
     }
 
     public SchemaMap migrate(SchemaMap schema, String type, String targetVersion, String targetType) {
-        String from = version(schema, sourceType(schema, type));
+        String source = sourceType(schema, type);
+        String originalSchema = Objects.equals(source, Type.GRAPH_SPEC) ? schema.stringOrNull("schema") : null;
+        String from = version(schema, source);
         String to = version(targetVersion, targetType);
         List<Migration> path = findPath(from, to);
         if (path == null) {
@@ -51,6 +53,12 @@ public final class MigrationPath {
         for (var migration : path) {
             map = migration.migrate(map);
             stampVersion(map, migration);
+        }
+        if (originalSchema != null
+                && Objects.equals(targetType, Type.GRAPH_SPEC)
+                && originalSchema.contains(Version.SCHEMA_BASE)
+                && !Version.isReleasedSchemaUrl(originalSchema)) {
+            map.set("schema", originalSchema);
         }
         return map;
     }

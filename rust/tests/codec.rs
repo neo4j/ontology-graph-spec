@@ -437,10 +437,12 @@ fn mapping_key_migrates_to_identifying_properties_before_2_0_0() {
             "{version}"
         );
         let model = GraphSpec::decode(&json).unwrap();
-        assert_eq!(
-            model.schema,
-            "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json"
-        );
+        let expected_schema = if version == "1.2.5" {
+            format!("https://neo4j.com/docs/ontology-graph-spec/{version}/schema.json")
+        } else {
+            "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json".to_owned()
+        };
+        assert_eq!(model.schema, expected_schema);
         // YAML documents are migrated the same way.
         let yaml = GraphSpec::Yaml.encode(&model).unwrap();
         assert!(!yaml.contains("key:"), "{yaml}");
@@ -884,5 +886,36 @@ fn downgrade_truncates_nested_descriptions_to_the_old_limit() {
     assert_eq!(
         value["extensions"]["tools"]["root"]["description"],
         expected
+    );
+}
+
+#[test]
+fn upgrading_from_3_0_0_keeps_descriptions_and_stamps_the_latest_version() {
+    let description = "a".repeat(1024);
+    let document = serde_json::json!({
+        "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+        "version": "1",
+        "id": "test",
+        "description": description.clone(),
+        "nodes": {
+            "n": {
+                "labels": { "identifier": "N" },
+                "description": description.clone(),
+                "properties": { "p": { "type": "STRING", "description": description.clone() } }
+            }
+        }
+    });
+    let model = GraphSpec::decode(&document.to_string()).unwrap();
+    let value = model_to_json_value(&model).unwrap();
+
+    assert_eq!(
+        value["schema"],
+        "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json"
+    );
+    assert_eq!(value["description"], description);
+    assert_eq!(value["nodes"]["n"]["description"], description);
+    assert_eq!(
+        value["nodes"]["n"]["properties"]["p"]["description"],
+        description
     );
 }

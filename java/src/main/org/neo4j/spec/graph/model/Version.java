@@ -67,6 +67,20 @@ public final class Version {
         return Version.SCHEMA_BASE + version + "/" + Version.SCHEMA_FILE;
     }
 
+    public static boolean isReleasedSchemaUrl(String schema) {
+        String base = trimTrailingSlashes(schema);
+        if (base.endsWith(Version.SCHEMA_FILE)) {
+            base = base.substring(0, base.length() - Version.SCHEMA_FILE.length());
+        }
+        base = trimTrailingSlashes(base);
+        for (String version : Version.graphSpecVersions) {
+            if ((Version.SCHEMA_BASE + version).equals(base)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
     public static String parseSchemaVersion(String schema) {
         String path = trimTrailingSlashes(schema.strip());
         if (path.endsWith(Version.SCHEMA_FILE)) {

@@ -57,6 +57,17 @@ pub fn latest_schema_url() -> String {
     schema_url(LATEST)
 }
 
+/// Whether `schema` is the url of a released graph spec version, tolerating trailing slashes
+/// and a missing `schema.json` but not surrounding whitespace.
+pub fn is_released_schema_url(schema: &str) -> bool {
+    let base = schema.trim_end_matches('/');
+    let base = base.strip_suffix(SCHEMA_FILE).unwrap_or(base);
+    let base = base.trim_end_matches('/');
+    GRAPH_SPEC_VERSIONS
+        .iter()
+        .any(|version| format!("{SCHEMA_BASE}{version}") == base)
+}
+
 /// The schema url without surrounding whitespace, trailing slashes and the schema file name —
 /// the form both the version parser and the schema-url validator read, so decode and validation
 /// agree on which urls are tolerated.

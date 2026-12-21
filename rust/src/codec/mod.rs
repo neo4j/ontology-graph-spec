@@ -796,7 +796,9 @@ fn schema_version(schema: &str) -> Result<String, Error> {
 /// at the latest version; an error when the url names an unreleased or unrelated version no
 /// migration path covers.
 fn migrated_schema_url(schema: &str) -> Result<Option<String>, Error> {
-    if schema_version(schema)? == LATEST {
+    if schema_version(schema)? == LATEST
+        || (schema.contains(version::SCHEMA_BASE) && !version::is_released_schema_url(schema))
+    {
         return Ok(None);
     }
     Ok(Some(version::latest_schema_url()))
