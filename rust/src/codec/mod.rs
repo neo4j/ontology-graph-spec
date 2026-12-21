@@ -793,8 +793,9 @@ fn schema_version(schema: &str) -> Result<String, Error> {
 
 /// The latest schema url when [schema] names an older released graph spec version, so the
 /// format of an older released version reads at the latest one. `None` when the model is already
-/// at the latest version; an error when the url names an unreleased or unrelated version no
-/// migration path covers.
+/// at the latest version, or when [schema] contains the schema base but is not a released schema
+/// url; the original url is kept for validation. An error when the url names an unrelated
+/// version no migration path covers.
 fn migrated_schema_url(schema: &str) -> Result<Option<String>, Error> {
     if schema_version(schema)? == LATEST
         || (schema.contains(version::SCHEMA_BASE) && !version::is_released_schema_url(schema))
@@ -847,6 +848,8 @@ pub fn model_to_json_value_as(
             "the version {target} isn't a released spec version"
         )));
     }
+    let preserve_schema = model.schema.contains(version::SCHEMA_BASE)
+        && !version::is_released_schema_url(&model.schema);
     let mut value = model_to_json_value(model)?;
     if target != LATEST {
         truncate_descriptions(&mut value);
@@ -858,7 +861,11 @@ pub fn model_to_json_value_as(
                 downgrade_value(&mut value)?;
             }
         }
-        value["schema"] = serde_json::Value::String(version::schema_url(&target));
+        value["schema"] = serde_json::Value::String(if preserve_schema {
+            model.schema.clone()
+        } else {
+            version::schema_url(&target)
+        });
     }
     Ok(value)
 }

@@ -53,7 +53,15 @@ class GraphSpecV3_1GraphSpecV3_0Test {
                     "r": {
                       "type": "R", "from": { "node": "n" }, "to": { "node": "n" },
                       "description": "%s",
-                      "properties": { "p": { "type": "STRING", "description": "%s" } }
+                      "properties": { "p": { "type": "STRING", "description": "%s" } },
+                      "extensions": {
+                        "tools": {
+                          "rel_tool": {
+                            "type": "CANONICAL_READ_QUERY", "name": "Rel tool",
+                            "description": "%s", "query": "RETURN 1"
+                          }
+                        }
+                      }
                     }
                   },
                   "extensions": {
@@ -65,7 +73,8 @@ class GraphSpecV3_1GraphSpecV3_0Test {
                     }
                   }
                 }
-                """.formatted(description, description, description, description, description, description, description);
+                """.formatted(
+                description, description, description, description, description, description, description, description);
     }
 
     @Test
@@ -94,6 +103,14 @@ class GraphSpecV3_1GraphSpecV3_0Test {
         assertEquals(
                 expected,
                 result.getRelationships().get("r").getProperties().get("p").getDescription());
+        assertEquals(
+                expected,
+                result.getRelationships()
+                        .get("r")
+                        .getExtensions()
+                        .getTools()
+                        .get("rel_tool")
+                        .getDescription());
         assertEquals(
                 expected, result.getExtensions().getTools().get("root_tool").getDescription());
     }

@@ -919,3 +919,22 @@ fn upgrading_from_3_0_0_keeps_descriptions_and_stamps_the_latest_version() {
         description
     );
 }
+
+#[test]
+fn encode_to_older_versions_preserves_invalid_schema_urls() {
+    for schema in [
+        "https://neo4j.com/docs/ontology-graph-spec/3.0.5/schema.json",
+        "https://neo4j.com/docs/ontology-graph-spec/3.1.5/schema.json",
+    ] {
+        let document = serde_json::json!({
+            "schema": schema,
+            "version": "1",
+            "id": "test"
+        });
+        let model = GraphSpec::decode(&document.to_string()).unwrap();
+        let encoded = GraphSpec::Json.encode_to_version(&model, "3.0.0").unwrap();
+        let value: serde_json::Value = serde_json::from_str(&encoded).unwrap();
+
+        assert_eq!(value["schema"], schema);
+    }
+}
