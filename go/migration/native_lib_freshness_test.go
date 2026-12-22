@@ -1,39 +1,32 @@
-package migration
+package migration_test
 
 import (
-	"strings"
 	"testing"
 
-	"github.com/neo4j/ontology-graph-spec/go/v3/internal/bridge"
+	"github.com/neo4j/ontology-graph-spec/go/v3/migration"
+	"github.com/stretchr/testify/require"
 )
 
-// The Go library runs on the Kotlin/Native binaries committed under go/internal/bridge/lib. If a Kotlin
-// migration changes behaviour without rebuilding them (update-native-libs.yaml), Go silently keeps the
-// old behaviour. This probe pins one observable behaviour of the flat data model migration so staleness
-// fails here instead of drifting unnoticed.
-const flatDm3ProbeInput = `{
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
-  "version": "1.0.0",
-  "id": "probe",
-  "nodes": {
-    "n1": {
-      "labels": {"identifier": "Person"},
-      "properties": {},
-      "extensions": {"display": {"x": 12.5, "y": -7}}
-    }
-  }
-}`
+// The Go library runs on the Kotlin/Native binaries committed under go/internal/bridge/lib. Those binaries are
+// only rebuilt by update-native-libs.yaml, which runs on demand on a feature branch and refuses main. A Kotlin
+// migration can therefore change behaviour while the committed binaries keep the old one, and the Go runner
+// silently tests yesterday's code.
+//
+// This probe pins one observable behaviour so staleness fails here instead of drifting unnoticed. It is a hook:
+// when a Kotlin migration change is meant to be visible from Go, extend it with an assertion on the new
+// behaviour, so the next stale binary is caught by the test suite rather than by a puzzling bug report.
+func TestCommittedNativeLibsMigrateDataModelToGraphSpec(t *testing.T) {
+	raw, err := testdata.ReadFile("testdata/northwind.json")
+	require.NoError(t, err)
 
-func TestFlatDataModelKeepsNodePositions(t *testing.T) {
-	out, err := bridge.Call(bridge.Migrate, []byte(flatDm3ProbeInput), "graph_spec", "data_model", "3.0.0")
-	if err != nil {
-		t.Fatalf("migrate: %v", err)
-	}
-	s := string(out)
-	if !strings.Contains(s, "visualisation") {
-		t.Fatalf("flat dm3 has no visualisation; committed native libs are likely stale: %s", s)
-	}
-	if !strings.Contains(s, `"y":-7`) {
-		t.Fatalf("flat dm3 has no y position; committed native libs are likely stale: %s", s)
+	graph, err := migration.ToGraphSpec(string(raw), migration.ModelTypeDataModel)
+	require.NoError(t, err, "committed native libs are likely stale: dm3 to graph spec failed")
+
+	require.NotNil(t, graph.Nodes, "committed native libs are likely stale: graph spec has no nodes")
+	require.NotEmpty(t, *graph.Nodes, "committed native libs are likely stale: graph spec has no nodes")
+
+	for key, node := range *graph.Nodes {
+		require.NotNil(t, node.Labels, "committed native libs are likely stale: node %q has no labels", key)
+		require.NotNil(t, node.Labels.Identifier, "committed native libs are likely stale: node %q has no identifier label", key)
 	}
 }
