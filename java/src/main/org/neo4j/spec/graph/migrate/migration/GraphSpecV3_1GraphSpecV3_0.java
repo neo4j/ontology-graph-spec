@@ -22,9 +22,10 @@ import org.neo4j.spec.graph.codec.schema.SchemaMap;
 import org.neo4j.spec.graph.migrate.Migration;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
-import org.neo4j.spec.graph.validate.length.StringLength;
 
 public final class GraphSpecV3_1GraphSpecV3_0 extends Migration {
+    private static final int LEGACY_DESCRIPTION_LENGTH = 1024;
+
     public GraphSpecV3_1GraphSpecV3_0() {
         super(Type.GRAPH_SPEC, Version.V3_1, Type.GRAPH_SPEC, Version.V3_0);
     }
@@ -45,7 +46,7 @@ public final class GraphSpecV3_1GraphSpecV3_0 extends Migration {
                 return;
             }
             String value = literal.getString();
-            int max = StringLength.INSTANCE.LEGACY_DESCRIPTION_LENGTH;
+            int max = LEGACY_DESCRIPTION_LENGTH;
             if (value.codePointCount(0, value.length()) <= max) {
                 return;
             }

@@ -21,7 +21,6 @@ import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.migrate.Migration
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
-import org.neo4j.spec.graph.validate.length.StringLength
 
 class GraphSpecV31GraphSpecV30 :
     Migration(fromType = Type.GRAPH_SPEC, from = Version.V3_1, toType = Type.GRAPH_SPEC, to = Version.V3_0) {
@@ -35,7 +34,7 @@ class GraphSpecV31GraphSpecV30 :
         val key = path[index]
         if (index == path.lastIndex) {
             val literal = map.literalOrNull(key) ?: return
-            val truncated = truncateCodePoints(literal.string, StringLength.LEGACY_DESCRIPTION_LENGTH)
+            val truncated = truncateCodePoints(literal.string, LEGACY_DESCRIPTION_LENGTH)
             if (truncated != literal.string) {
                 map[key] = SchemaLiteral(truncated, literal.identifier, literal.isString)
             }
@@ -62,6 +61,8 @@ class GraphSpecV31GraphSpecV30 :
     }
 
     private companion object {
+        const val LEGACY_DESCRIPTION_LENGTH = 1024
+
         val DESCRIPTION_PATHS = listOf(
             arrayOf("nodes", "*", "description"),
             arrayOf("nodes", "*", "properties", "*", "description"),

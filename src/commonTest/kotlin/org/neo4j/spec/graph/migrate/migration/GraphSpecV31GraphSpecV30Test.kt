@@ -19,7 +19,6 @@ package org.neo4j.spec.graph.migrate.migration
 import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.model.Version
 import org.neo4j.spec.graph.validate.length.StringLength
-import org.neo4j.spec.graph.validate.length.StringLength.LEGACY_DESCRIPTION_LENGTH
 import kotlin.test.Test
 import kotlin.test.assertEquals
 import kotlin.test.assertTrue
@@ -116,5 +115,9 @@ class GraphSpecV31GraphSpecV30Test {
 
         assertEquals(Version.schemaUrl(Version.LATEST), upgraded.schema)
         assertEquals("a".repeat(LEGACY_DESCRIPTION_LENGTH), upgraded.nodes.getValue("n").description)
+    }
+
+    private companion object {
+        const val LEGACY_DESCRIPTION_LENGTH = 1024
     }
 }

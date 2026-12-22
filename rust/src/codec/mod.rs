@@ -43,7 +43,6 @@ pub(crate) mod yaml_writer;
 
 use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2, V2_0, V3_0};
 use crate::model::GraphModel;
-use crate::validate::length::StringLength;
 use std::collections::HashMap;
 
 /// Which format to decode from or encode to.
@@ -870,6 +869,8 @@ pub fn model_to_json_value_as(
     Ok(value)
 }
 
+const LEGACY_DESCRIPTION_LENGTH: usize = 1024;
+
 const DESCRIPTION_PATHS: [&[&str]; 7] = [
     &["nodes", "*", "description"],
     &["nodes", "*", "properties", "*", "description"],
@@ -904,7 +905,7 @@ fn truncate_at(map: &mut serde_json::Map<String, serde_json::Value>, path: &[&st
         let Some(serde_json::Value::String(text)) = map.get(*key) else {
             return;
         };
-        let max = StringLength::LEGACY_DESCRIPTION_LENGTH;
+        let max = LEGACY_DESCRIPTION_LENGTH;
         if text.chars().count() > max {
             let truncated: String = text.chars().take(max).collect();
             map.insert((*key).to_owned(), serde_json::Value::String(truncated));
