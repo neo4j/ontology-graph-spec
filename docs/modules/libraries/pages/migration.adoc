@@ -119,8 +119,6 @@ Data model `3.0.0` carries these fields, and they are preserved in both directio
 * `pattern` and `one_of` on properties.
 * `mappingFilter` on node and relationship mappings, which becomes the `file_filter` entry of the mapping's `custom`
 data, kept as is.
-* Node `display` positions: `x` and `y` become the `position` of the node's entry in `visualisation`, and back. A
-visualisation entry refers to its node by the node's id, with or without a leading `#`.
 * `vectorIndexConfigurations` under `graphSchemaExtensionsRepresentation`. Each entry belongs to one vector index.
 Its `dimensions`, `similarityFunction`, `quantizationEnabled`, `hnswM` and `hnswEfConstruction` map to the index options
 `vector.dimensions`, `vector.similarity_function`, `vector.quantization.enabled`, `vector.hnsw.m` and
