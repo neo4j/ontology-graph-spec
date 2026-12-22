@@ -850,8 +850,10 @@ pub fn model_to_json_value_as(
     let preserve_schema = model.schema.contains(version::SCHEMA_BASE)
         && !version::is_released_schema_url(&model.schema);
     let mut value = model_to_json_value(model)?;
-    if target != LATEST {
+    if LEGACY_DESCRIPTION_VERSIONS.contains(&target.as_str()) {
         truncate_descriptions(&mut value);
+    }
+    if target != LATEST {
         if target != V3_0 {
             // 3.0.0 added LIST<UUID>, which older versions read as LIST<STRING>.
             map_types(&mut value, replace_list_uuid);
@@ -870,6 +872,9 @@ pub fn model_to_json_value_as(
 }
 
 const LEGACY_DESCRIPTION_LENGTH: usize = 1024;
+
+/// Versions whose description limit is [LEGACY_DESCRIPTION_LENGTH]. 3.1.0 raised it.
+const LEGACY_DESCRIPTION_VERSIONS: [&str; 5] = [V1, V1_1, V1_2, V2_0, V3_0];
 
 const DESCRIPTION_PATHS: [&[&str]; 7] = [
     &["nodes", "*", "description"],

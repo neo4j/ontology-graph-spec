@@ -849,7 +849,18 @@ fn downgrade_truncates_nested_descriptions_to_the_old_limit() {
                 "type": "R",
                 "from": { "node": "n" },
                 "to": { "node": "n" },
-                "description": long
+                "description": long,
+                "properties": { "p": { "type": "STRING", "description": long } },
+                "extensions": {
+                    "tools": {
+                        "t": {
+                            "type": "CANONICAL_READ_QUERY",
+                            "name": "Rel tool",
+                            "description": long,
+                            "query": "RETURN 1"
+                        }
+                    }
+                }
             }
         },
         "extensions": {
@@ -883,6 +894,14 @@ fn downgrade_truncates_nested_descriptions_to_the_old_limit() {
         expected
     );
     assert_eq!(value["relationships"]["r"]["description"], expected);
+    assert_eq!(
+        value["relationships"]["r"]["properties"]["p"]["description"],
+        expected
+    );
+    assert_eq!(
+        value["relationships"]["r"]["extensions"]["tools"]["t"]["description"],
+        expected
+    );
     assert_eq!(
         value["extensions"]["tools"]["root"]["description"],
         expected
