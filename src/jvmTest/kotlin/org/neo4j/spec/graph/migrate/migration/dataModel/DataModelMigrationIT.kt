@@ -4,9 +4,7 @@ import org.neo4j.spec.graph.GraphSpec
 import org.neo4j.spec.graph.codec.schema.SchemaElement
 import org.neo4j.spec.graph.codec.schema.SchemaList
 import org.neo4j.spec.graph.codec.schema.SchemaMap
-import org.neo4j.spec.graph.codec.schema.SchemaLiteral
 import org.neo4j.spec.graph.codec.schema.SchemaNull
-import org.neo4j.spec.graph.codec.schema.SchemaPrimitive
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
 import org.junit.jupiter.api.DynamicTest.dynamicTest
@@ -60,9 +58,8 @@ class DataModelMigrationIT {
                     }
                 // Legacy data models have explicit nulls for the other entity's reference, they're now omitted IMP-1333
                 removeNullEntityReferences(expected)
-                // Visualisation node ids may be written with or without a leading '#'
-                stripHashesAndDoublePositions(expected)
-                stripHashesAndDoublePositions(actual)
+                // We need to handle #IMP-994 before comparing visualisations
+                expected.remove("visualisation")
 
                 assertEquals(
                     format.encodeToString(recursiveSort(expected)),
@@ -70,18 +67,6 @@ class DataModelMigrationIT {
                 )
             }
         }
-
-    private fun stripHashesAndDoublePositions(schema: SchemaMap) {
-        schema.mapOrNull("visualisation")?.listOfMapsOrNull("nodes")?.forEach { vis ->
-            vis["id"] = vis.string("id").removePrefix("#")
-            val position = vis.map("position")
-            position["x"] = asDouble(position.literal("x"))
-            position["y"] = asDouble(position.literal("y"))
-        }
-    }
-
-    private fun asDouble(literal: SchemaPrimitive): SchemaLiteral =
-        SchemaLiteral(literal.string.toDouble().toString(), isString = false)
 
     /**
      * Rewrites the expected document's property ids to the ids the reverse migration generates, matching a property

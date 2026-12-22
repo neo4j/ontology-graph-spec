@@ -18,6 +18,7 @@ package org.neo4j.spec.graph.migrate.migration.dataModel
 
 import org.neo4j.spec.graph.codec.schema.SchemaMap
 import org.neo4j.spec.graph.codec.schema.schemaMapOf
+import org.neo4j.spec.graph.codec.schema.toNotEmpty
 import org.neo4j.spec.graph.migrate.Migration
 import org.neo4j.spec.graph.model.Type
 import org.neo4j.spec.graph.model.Version
@@ -41,6 +42,7 @@ class GraphSpecDataModelWrappedMigration :
         val model = dataModel.migrate(schema)
         model.putAll(
             schemaMapOf(
+                "visualisation" toNotEmpty dataModel.convertVisualisation(schema),
                 "description" to schema.literalOrNull("description")
             )
         )
