@@ -1,11 +1,13 @@
 = Upgrading to 3.0
 :description: What changes between version 2.0.0 and 3.0.0 of the Neo4j Ontology Graph Specification, and how to upgrade your documents and code.
 
-Version 3.0.0 of the specification and version 3.0.0 of the libraries are released together. This page covers what
-changed since specification 2.0.0 (libraries 2.0.0), and what to do about it.
+Version 3.0.0 of the specification and version 3.0.0 of the libraries were released together. This page covers what
+changed since specification 2.0.0 (libraries 2.0.0), and what to do about it. The current 3.x release is 3.1.0; see
+xref:format:versioning.adoc[] for what changed after 3.0.0.
 
-Documents written in 2.0.0 or earlier keep working: every library migrates them to the latest version (3.1.0) when it reads them. Code that
-uses the libraries needs more care, because the enum members for the removed types are gone.
+Documents written in 2.0.0 or earlier keep working: every library migrates them to the latest version (currently
+3.1.0) when it reads them. Code that uses the libraries needs more care, because the enum members for the removed
+types are gone.
 
 == Summary
 
@@ -20,6 +22,11 @@ the property types.
 
 | <<list-uuid,`LIST<UUID>` is added>>.
 | Nothing, unless you write 3.0.0 models as 2.0.0: it is written as `LIST<STRING>` there.
+| No
+
+| <<_description_lengths,Description length limits are raised>>.
+| Nothing for documents. Writing back as 3.0.0 or earlier truncates node, relationship, property and tool
+descriptions to 1,024 code points.
 | No
 
 | <<_go_module_path,The Go module path ends in `/v3`>>.
@@ -110,6 +117,14 @@ An `ANY` property has the same meaning as one with no `type`, so its `type` is o
 `UUID` now has a list form, `LIST<UUID>`, like every other type except `ANY` and the `VECTOR` types. It can be used
 as a property's `type` and in a column's `suggested` and `supported`.
 
+[#_description_lengths]
+== Description lengths
+
+3.1.0 raises the maximum length of the `description` of a node, relationship, property and tool from 1,024 to 8,192
+Unicode code points. The model's own `description` remains capped at 65,536 code points. Writing a model as 3.0.0 or
+earlier truncates those descriptions to their first 1,024 code points. See xref:format:rules.adoc[] and
+xref:libraries:migration.adoc[].
+
 == Upgrading documents
 
 The quickest upgrade is to read the document with a library and write it back. The result is a 3.1.0 document.
@@ -126,9 +141,10 @@ catches anything you missed.
 
 == Writing for 2.0.0 readers
 
-Every library can write a 3.0.0 model as 2.0.0. The `schema` URL changes, and `LIST<UUID>`, which 2.0.0 doesn't have,
-is written as `LIST<STRING>`; a column's `supported` list is deduplicated again afterwards. Every other type is
-written unchanged. See xref:libraries:migration.adoc[].
+Every library can write a 3.1.0 model as 2.0.0. The `schema` URL changes, and `LIST<UUID>`, which 2.0.0 doesn't have,
+is written as `LIST<STRING>`; a column's `supported` list is deduplicated again afterwards. Node, relationship,
+property and tool descriptions are truncated to 1,024 code points. Every other type is written unchanged. See
+xref:libraries:migration.adoc[].
 
 The reverse isn't true. A document migrated from 2.0.0 keeps `FLOAT` where it had `FLOAT32`, so writing it back as 2.0.0
 doesn't restore the original type.

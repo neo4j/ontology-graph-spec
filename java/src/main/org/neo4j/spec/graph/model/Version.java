@@ -58,6 +58,8 @@ public final class Version {
      * - `docs/modules/format/pages/versioning.adoc`
      * - `docs/modules/format/pages/reference/model.adoc`
      * - `docs/modules/libraries/pages/migration.adoc`
+     * - `docs/modules/ROOT/pages/upgrading-to-3.adoc`
+     * - `docs/antora.yml`
      */
     public static List<String> graphSpecVersions() {
         return Version.graphSpecVersions;

@@ -59,6 +59,8 @@ object Version {
      *    - `docs/modules/format/pages/versioning.adoc`
      *    - `docs/modules/format/pages/reference/model.adoc`
      *    - `docs/modules/libraries/pages/migration.adoc`
+     *    - `docs/modules/ROOT/pages/upgrading-to-3.adoc`
+     *    - `docs/antora.yml`
      */
     @JvmStatic
     val GRAPH_SPEC_VERSIONS = listOf(V1, V1_1, V1_2, V2_0, V3_0, LATEST)
