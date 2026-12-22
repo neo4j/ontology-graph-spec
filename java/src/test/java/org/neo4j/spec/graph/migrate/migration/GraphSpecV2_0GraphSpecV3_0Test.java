@@ -33,7 +33,7 @@ import org.neo4j.spec.graph.model.Version;
 import org.neo4j.spec.graph.model.extension.source.TableColumn;
 import org.neo4j.spec.graph.model.property.Neo4jType;
 
-class GraphSpecV20GraphSpecV30Test {
+class GraphSpecV2_0GraphSpecV3_0Test {
     private static String document(
             List<String> propertyTypes, String suggested, List<String> supported, String version) {
         List<String> properties = new ArrayList<>();
