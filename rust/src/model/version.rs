@@ -18,7 +18,7 @@
 //! Released versions of the format and the schema urls that identify them.
 
 /// Every released graph spec version, oldest first, ending with [LATEST].
-pub const GRAPH_SPEC_VERSIONS: [&str; 5] = [V1, V1_1, V1_2, V2_0, LATEST];
+pub const GRAPH_SPEC_VERSIONS: [&str; 6] = [V1, V1_1, V1_2, V2_0, V3_0, LATEST];
 
 /// Graph spec version 1.0.0.
 pub const V1: &str = "1.0.0";
@@ -35,8 +35,11 @@ pub const V2_0: &str = "2.0.0";
 /// Graph spec version 3.0.0.
 pub const V3_0: &str = "3.0.0";
 
+/// Graph spec version 3.1.0.
+pub const V3_1: &str = "3.1.0";
+
 /// The latest released graph spec version.
-pub const LATEST: &str = V3_0;
+pub const LATEST: &str = V3_1;
 
 /// The base of every schema url; the spec version is always the path segment before schema.json.
 pub const SCHEMA_BASE: &str = "https://neo4j.com/docs/ontology-graph-spec/";
@@ -52,6 +55,17 @@ pub fn schema_url(version: &str) -> String {
 /// The schema url of [LATEST].
 pub fn latest_schema_url() -> String {
     schema_url(LATEST)
+}
+
+/// Whether `schema` is the url of a released graph spec version, tolerating trailing slashes
+/// and a missing `schema.json` but not surrounding whitespace.
+pub fn is_released_schema_url(schema: &str) -> bool {
+    let base = schema.trim_end_matches('/');
+    let base = base.strip_suffix(SCHEMA_FILE).unwrap_or(base);
+    let base = base.trim_end_matches('/');
+    GRAPH_SPEC_VERSIONS
+        .iter()
+        .any(|version| format!("{SCHEMA_BASE}{version}") == base)
 }
 
 /// The schema url without surrounding whitespace, trailing slashes and the schema file name —

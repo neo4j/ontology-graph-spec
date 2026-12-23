@@ -26,7 +26,7 @@ import org.neo4j.spec.graph.GraphSpec;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
 
-class GraphSpecV20GraphSpecV12Test {
+class GraphSpecV2_0GraphSpecV1_2Test {
     private static String document(String mappings) {
         return """
                 {

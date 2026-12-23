@@ -7,7 +7,7 @@ Migration converts models between this specification and the Aura Data Importer 
 |===
 | Type | Format | Read | Write
 
-| `graph_spec` | This specification | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 3.0.0 | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 3.0.0
+| `graph_spec` | This specification | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 3.0.0, 3.1.0 | 1.0.0, 1.1.0, 1.2.0, 2.0.0, 3.0.0, 3.1.0
 | `data_model` | Aura Data Importer graph data model | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
 | `data_model_wrapped` | Aura Data Importer model file, which wraps the data model with user interface
 information | 2.3.0, 2.4.0, 3.0.0 | 3.0.0
@@ -103,6 +103,13 @@ When importing a data model, the property's `token` becomes its graph spec key. 
 and data source mappings use that key too. On export, each property key becomes its `token` and is used to generate
 its `$id`. Property keys shared by more than one label or relationship type get owner-scoped `$id`s, so the
 references stay unambiguous. The original data model property `$id`s are not retained.
+
+== Description lengths
+
+Writing a model as 3.0.0 or earlier truncates the `description` of each node, relationship, property and tool to its
+first 1,024 Unicode code points. The model's own `description` is not truncated. Data model 3.0.0 has no description
+length limit, so converting the latest graph spec to and from a data model preserves descriptions up to the graph spec
+limit.
 
 == Tools
 

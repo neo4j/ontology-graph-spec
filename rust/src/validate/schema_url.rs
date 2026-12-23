@@ -20,7 +20,7 @@
 //! [parse_schema_version](crate::model::version::parse_schema_version).
 
 use super::{ptr, Issue, Validation};
-use crate::model::version::{GRAPH_SPEC_VERSIONS, SCHEMA_BASE, SCHEMA_FILE};
+use crate::model::version::is_released_schema_url;
 use crate::model::GraphModel;
 
 pub(crate) struct SchemaUrl;
@@ -32,15 +32,7 @@ impl Validation for SchemaUrl {
 
     fn validate(&self, model: &GraphModel, issues: &mut Vec<Issue>) {
         let schema = &model.schema;
-        // Trailing slashes and a missing schema.json are tolerated, surrounding whitespace is
-        // not (unlike version parsing, which tolerates it): build the base without trimming.
-        let base = schema.trim_end_matches('/');
-        let base = base.strip_suffix(SCHEMA_FILE).unwrap_or(base);
-        let base = base.trim_end_matches('/');
-        let released = GRAPH_SPEC_VERSIONS
-            .iter()
-            .any(|version| format!("{SCHEMA_BASE}{version}") == base);
-        if !released {
+        if !is_released_schema_url(schema) {
             issues.push(Issue::new(
                 "invalid_schema_url",
                 format!("Schema '{schema}' is not the url of a released graph spec schema"),

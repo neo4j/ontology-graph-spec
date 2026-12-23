@@ -40,7 +40,7 @@ An excerpt of a model describing actors, movies and the relationship between the
 
 ```json
 {
-  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.1.0/schema.json",
   "version": "1",
   "id": "movies",
   "name": "Movies",
@@ -252,6 +252,9 @@ Use `npm run build:preview` to build without serving, or `npm run serve` to serv
 The format covers the parts of RDFS and SHACL that describe a domain, not all of either. See
 [docs/modules/format/pages/interoperability.adoc](docs/modules/format/pages/interoperability.adoc) for the
 construct-by-construct tables and what each verdict means.
+
+The format's validation rules cap node, relationship, property and tool descriptions at 8,192 Unicode code points
+and the model description at 65,536. This does not change any construct verdict.
 
 Construct counts by verdict:
 

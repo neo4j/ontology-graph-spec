@@ -27,7 +27,8 @@ optional other JSON/YAML files in the same directoy, representing the same model
 * Decoding any JSON or YAML file then encoding gives `model.json` or `model.yaml`
 * Core validation returns no issues
 * Encoding `model.json` for an older spec version gives each `as-<version>.json` or `as-<version>.yaml` in the
-  directory (e.g. `as-1.2.0.json`), which exercises the reverse migrations
+  directory (e.g. `as-1.2.0.json`), which exercises the reverse migrations. `as-*` files are not decoded as
+  alternative forms of the model, so reverse migrations may be lossy.
 * The reference (Kotlin) runner checks each JSON file against the JSON Schema
 
 > [!NOTE]

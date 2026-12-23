@@ -32,27 +32,11 @@ public final class SchemaUrl implements Validation {
     @Override
     public void validate(GraphModel model, List<Issue> issues) {
         String schema = model.getSchema();
-        String base = stripTrailingSlashes(schema);
-        if (base.endsWith(Version.SCHEMA_FILE)) {
-            base = base.substring(0, base.length() - Version.SCHEMA_FILE.length());
+        if (!Version.isReleasedSchemaUrl(schema)) {
+            issues.add(new Issue(
+                    "invalid_schema_url",
+                    "Schema '" + schema + "' is not the url of a released graph spec schema",
+                    Issue.jsonPointerOf("schema")));
         }
-        base = stripTrailingSlashes(base);
-        for (String version : Version.graphSpecVersions()) {
-            if ((Version.SCHEMA_BASE + version).equals(base)) {
-                return;
-            }
-        }
-        issues.add(new Issue(
-                "invalid_schema_url",
-                "Schema '" + schema + "' is not the url of a released graph spec schema",
-                Issue.jsonPointerOf("schema")));
-    }
-
-    private static String stripTrailingSlashes(String value) {
-        int end = value.length();
-        while (end > 0 && value.charAt(end - 1) == '/') {
-            end--;
-        }
-        return value.substring(0, end);
     }
 }

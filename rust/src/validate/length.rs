@@ -31,7 +31,7 @@ impl StringLength {
     pub(crate) const MAX_NAME_LENGTH: usize = 256;
     pub(crate) const MAX_CONSTRAINT_INDEX_NAME_LENGTH: usize = 800;
     pub(crate) const MAX_MODEL_DESCRIPTION_LENGTH: usize = 64 * 1024;
-    pub(crate) const MAX_DESCRIPTION_LENGTH: usize = 1024;
+    pub(crate) const MAX_DESCRIPTION_LENGTH: usize = 8 * 1024;
 }
 
 impl Validation for StringLength {

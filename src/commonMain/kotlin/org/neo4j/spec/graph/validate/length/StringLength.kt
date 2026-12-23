@@ -35,7 +35,7 @@ object StringLength : Validation {
     const val MAX_NAME_LENGTH = 256
     const val MAX_CONSTRAINT_INDEX_NAME_LENGTH = 800
     const val MAX_MODEL_DESCRIPTION_LENGTH = 64 * 1024
-    const val MAX_DESCRIPTION_LENGTH = 1024
+    const val MAX_DESCRIPTION_LENGTH = 8 * 1024
 
     override fun validate(model: GraphModel, issues: MutableList<Issue>) {
         check("name", model.name, MAX_NAME_LENGTH, issues, "name")

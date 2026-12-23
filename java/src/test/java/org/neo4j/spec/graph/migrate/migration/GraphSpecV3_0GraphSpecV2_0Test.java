@@ -24,7 +24,7 @@ import org.neo4j.spec.graph.GraphSpec;
 import org.neo4j.spec.graph.model.Type;
 import org.neo4j.spec.graph.model.Version;
 
-class GraphSpecV30GraphSpecV20Test {
+class GraphSpecV3_0GraphSpecV2_0Test {
     private static final String DOCUMENT = """
             {
               "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.0/schema.json",
@@ -58,7 +58,7 @@ class GraphSpecV30GraphSpecV20Test {
         assertEquals(
                 GraphSpec.json()
                         .encodeToString(GraphSpec.json().decodeFromString(DOCUMENT))
-                        .replace("/3.0.0/", "/2.0.0/"),
+                        .replace("/3.1.0/", "/2.0.0/"),
                 encoded);
     }
 

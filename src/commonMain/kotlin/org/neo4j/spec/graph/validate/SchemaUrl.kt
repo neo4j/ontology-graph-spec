@@ -26,8 +26,7 @@ import org.neo4j.spec.graph.model.Version
 object SchemaUrl : Validation {
     override fun validate(model: GraphModel, issues: MutableList<Issue>) {
         val schema = model.schema
-        val base = schema.trimEnd('/').removeSuffix(Version.SCHEMA_FILE).trimEnd('/')
-        if (Version.GRAPH_SPEC_VERSIONS.none { "${Version.SCHEMA_BASE}$it" == base }) {
+        if (!Version.isReleasedSchemaUrl(schema)) {
             issues.add(
                 Issue(
                     code = "invalid_schema_url",

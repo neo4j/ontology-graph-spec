@@ -183,7 +183,11 @@ class SpecTests {
 
     private fun documentFiles(dir: File): List<File> =
         listOf(dir.resolve("model.json"), dir.resolve("model.yaml")) +
-            dir.listFiles { file -> file.extension in setOf("json", "yaml") && !file.name.startsWith("model.") }!!.sorted()
+            dir.listFiles { file ->
+                file.extension in setOf("json", "yaml") &&
+                    !file.name.startsWith("model.") &&
+                    !file.name.startsWith("as-")
+            }!!.sorted()
 
     /**
      * The `as-<version>.json` and `.yaml` files of a documents case, which `model.json` is encoded as when

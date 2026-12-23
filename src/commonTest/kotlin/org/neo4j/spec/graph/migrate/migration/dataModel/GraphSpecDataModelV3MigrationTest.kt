@@ -1058,4 +1058,27 @@ class GraphSpecDataModelV3MigrationTest {
         assertEquals(5, rel.map("to").int("maxCount"))
         assertNull(rel.map("to").literalOrNull("count"))
     }
+
+    @Test
+    fun `long descriptions survive a data model round trip`() {
+        val description = "a".repeat(1500)
+        val input = schemaMapOf(
+            "schema" to Version.schemaUrl(Version.LATEST),
+            "nodes" to schemaMapOf(
+                "n" to schemaMapOf(
+                    "labels" to schemaMapOf("identifier" to "N"),
+                    "description" to description,
+                    "properties" to schemaMapOf(
+                        "p" to schemaMapOf("type" to "STRING", "description" to description)
+                    )
+                )
+            )
+        )
+
+        val dataModel = migration.migrate(input)
+        val graphSpec = DataModelV3GraphSpecMigration().migrate(dataModel)
+
+        assertEquals(description, graphSpec.map("nodes").map("n").string("description"))
+        assertEquals(description, graphSpec.map("nodes").map("n").map("properties").map("p").string("description"))
+    }
 }

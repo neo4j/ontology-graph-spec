@@ -31,10 +31,12 @@ public final class Version {
 
     public static final String V3_0 = "3.0.0";
 
-    public static final String LATEST = Version.V3_0;
+    public static final String V3_1 = "3.1.0";
+
+    public static final String LATEST = Version.V3_1;
 
     private static final List<String> graphSpecVersions =
-            List.of(Version.V1, Version.V1_1, Version.V1_2, Version.V2_0, Version.LATEST);
+            List.of(Version.V1, Version.V1_1, Version.V1_2, Version.V2_0, Version.V3_0, Version.LATEST);
 
     public static final String SCHEMA_BASE = "https://neo4j.com/docs/ontology-graph-spec/";
 
@@ -56,6 +58,8 @@ public final class Version {
      * - `docs/modules/format/pages/versioning.adoc`
      * - `docs/modules/format/pages/reference/model.adoc`
      * - `docs/modules/libraries/pages/migration.adoc`
+     * - `docs/modules/ROOT/pages/upgrading-to-3.adoc`
+     * - `docs/antora.yml`
      */
     public static List<String> graphSpecVersions() {
         return Version.graphSpecVersions;
@@ -63,6 +67,20 @@ public final class Version {
 
     public static String schemaUrl(String version) {
         return Version.SCHEMA_BASE + version + "/" + Version.SCHEMA_FILE;
+    }
+
+    public static boolean isReleasedSchemaUrl(String schema) {
+        String base = trimTrailingSlashes(schema);
+        if (base.endsWith(Version.SCHEMA_FILE)) {
+            base = base.substring(0, base.length() - Version.SCHEMA_FILE.length());
+        }
+        base = trimTrailingSlashes(base);
+        for (String version : Version.graphSpecVersions) {
+            if ((Version.SCHEMA_BASE + version).equals(base)) {
+                return true;
+            }
+        }
+        return false;
     }
 
     public static String parseSchemaVersion(String schema) {

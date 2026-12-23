@@ -227,7 +227,7 @@ fn document_files(dir: &Path) -> Vec<PathBuf> {
             ) && !path
                 .file_name()
                 .and_then(|name| name.to_str())
-                .is_some_and(|name| name.starts_with("model."))
+                .is_some_and(|name| name.starts_with("model.") || name.starts_with("as-"))
         })
         .collect();
     others.sort();

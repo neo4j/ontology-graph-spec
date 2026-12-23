@@ -1,0 +1,6 @@
+{
+  "schema": "https://neo4j.com/docs/ontology-graph-spec/3.0.5/schema.json",
+  "version": "1",
+  "id": "schema-url-unreleased-older-version",
+  "description": "A schema url on the right base for an older spec with a patch version that hasn't been released, which is not a released version."
+}

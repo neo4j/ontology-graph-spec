@@ -41,7 +41,7 @@ pub(crate) mod schema;
 pub(crate) mod yaml_quotes;
 pub(crate) mod yaml_writer;
 
-use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2, V2_0};
+use crate::model::version::{self, GRAPH_SPEC_VERSIONS, LATEST, V1, V1_1, V1_2, V2_0, V3_0};
 use crate::model::GraphModel;
 use std::collections::HashMap;
 
@@ -257,7 +257,7 @@ fn migrate_value(value: &mut serde_json::Value, version: &str) -> Result<(), ser
             migrate_target_mapping(mapping, "to_node", "to_node_identifier", &base)?;
         }
     }
-    if version != LATEST {
+    if version != LATEST && version != V3_0 {
         // 2.0.0 -> 3.0.0: the types removed in 3.0.0 become their closest remaining type.
         migrate_removed_types(value);
     }
@@ -792,10 +792,13 @@ fn schema_version(schema: &str) -> Result<String, Error> {
 
 /// The latest schema url when [schema] names an older released graph spec version, so the
 /// format of an older released version reads at the latest one. `None` when the model is already
-/// at the latest version; an error when the url names an unreleased or unrelated version no
-/// migration path covers.
+/// at the latest version, or when [schema] contains the schema base but is not a released schema
+/// url; the original url is kept for validation. An error when the url names an unrelated
+/// version no migration path covers.
 fn migrated_schema_url(schema: &str) -> Result<Option<String>, Error> {
-    if schema_version(schema)? == LATEST {
+    if schema_version(schema)? == LATEST
+        || (schema.contains(version::SCHEMA_BASE) && !version::is_released_schema_url(schema))
+    {
         return Ok(None);
     }
     Ok(Some(version::latest_schema_url()))
@@ -844,17 +847,84 @@ pub fn model_to_json_value_as(
             "the version {target} isn't a released spec version"
         )));
     }
+    let preserve_schema = model.schema.contains(version::SCHEMA_BASE)
+        && !version::is_released_schema_url(&model.schema);
     let mut value = model_to_json_value(model)?;
+    if LEGACY_DESCRIPTION_VERSIONS.contains(&target.as_str()) {
+        truncate_descriptions(&mut value);
+    }
     if target != LATEST {
-        // 3.0.0 added LIST<UUID>, which older versions read as LIST<STRING>.
-        map_types(&mut value, replace_list_uuid);
-        // 3.0.0 -> 2.0.0 changes nothing but the schema url; older versions also need 1.2.0.
-        if target != V2_0 {
-            downgrade_value(&mut value)?;
+        if target != V3_0 {
+            // 3.0.0 added LIST<UUID>, which older versions read as LIST<STRING>.
+            map_types(&mut value, replace_list_uuid);
+            // 3.0.0 -> 2.0.0 changes nothing but the schema url; older versions also need 1.2.0.
+            if target != V2_0 {
+                downgrade_value(&mut value)?;
+            }
         }
-        value["schema"] = serde_json::Value::String(version::schema_url(&target));
+        value["schema"] = serde_json::Value::String(if preserve_schema {
+            model.schema.clone()
+        } else {
+            version::schema_url(&target)
+        });
     }
     Ok(value)
+}
+
+const LEGACY_DESCRIPTION_LENGTH: usize = 1024;
+
+/// Versions whose description limit is [LEGACY_DESCRIPTION_LENGTH]. 3.1.0 raised it.
+const LEGACY_DESCRIPTION_VERSIONS: [&str; 5] = [V1, V1_1, V1_2, V2_0, V3_0];
+
+const DESCRIPTION_PATHS: [&[&str]; 7] = [
+    &["nodes", "*", "description"],
+    &["nodes", "*", "properties", "*", "description"],
+    &["nodes", "*", "extensions", "tools", "*", "description"],
+    &["relationships", "*", "description"],
+    &["relationships", "*", "properties", "*", "description"],
+    &[
+        "relationships",
+        "*",
+        "extensions",
+        "tools",
+        "*",
+        "description",
+    ],
+    &["extensions", "tools", "*", "description"],
+];
+
+fn truncate_descriptions(value: &mut serde_json::Value) {
+    let Some(root) = value.as_object_mut() else {
+        return;
+    };
+    for path in DESCRIPTION_PATHS {
+        truncate_at(root, path);
+    }
+}
+
+fn truncate_at(map: &mut serde_json::Map<String, serde_json::Value>, path: &[&str]) {
+    let Some((key, rest)) = path.split_first() else {
+        return;
+    };
+    if rest.is_empty() {
+        let Some(serde_json::Value::String(text)) = map.get(*key) else {
+            return;
+        };
+        let max = LEGACY_DESCRIPTION_LENGTH;
+        if text.chars().count() > max {
+            let truncated: String = text.chars().take(max).collect();
+            map.insert((*key).to_owned(), serde_json::Value::String(truncated));
+        }
+    } else if *key == "*" {
+        for child in map
+            .values_mut()
+            .filter_map(serde_json::Value::as_object_mut)
+        {
+            truncate_at(child, rest);
+        }
+    } else if let Some(child) = map.get_mut(*key).and_then(serde_json::Value::as_object_mut) {
+        truncate_at(child, rest);
+    }
 }
 
 /// Rewrites a latest version document value to 1.2.0, the reverse of [`migrate_value`]: the

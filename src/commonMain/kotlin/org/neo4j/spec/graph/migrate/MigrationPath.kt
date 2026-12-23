@@ -25,13 +25,22 @@ import org.neo4j.spec.graph.model.VersionException
 class MigrationPath(val migrations: Map<String, List<Migration>>) {
 
     fun migrate(schema: SchemaMap, type: String, targetVersion: String, targetType: String): SchemaMap {
-        val from = version(schema, sourceType(schema, type))
+        val source = sourceType(schema, type)
+        val originalSchema = if (source == Type.GRAPH_SPEC) schema.stringOrNull("schema") else null
+        val from = version(schema, source)
         val to = version(targetVersion, targetType)
         val path = findPath(from, to) ?: throw VersionException("Unsupported migration from $from to $to")
         var map = schema
         for (migration in path) {
             map = migration.migrate(map)
             stampVersion(map, migration)
+        }
+        if (originalSchema != null &&
+            targetType == Type.GRAPH_SPEC &&
+            originalSchema.contains(Version.SCHEMA_BASE) &&
+            !Version.isReleasedSchemaUrl(originalSchema)
+        ) {
+            map["schema"] = originalSchema
         }
         return map
     }
